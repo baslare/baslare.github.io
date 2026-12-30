@@ -37,6 +37,9 @@ input::placeholder{color:#6b7a80}
 #hard[aria-checked=true] i{background:var(--acc)}
 #hard[aria-checked=true] i::before{transform:translateX(16px)}
 #msg.bad{color:#a8432f}
+.rare{display:inline-block;margin-left:4px;padding:1px 9px;border-radius:10px;font-size:13px;line-height:20px;white-space:nowrap;background:#ece6d6}
+.rare.r1,.rare.r0{background:#74506b;color:#fff}.rare.r2{background:#dcb765}.rare.r3{background:#b7cbb1}
+.ring.r0,.ring.r1{stroke:#74506b;stroke-width:4}.ring.r2{stroke:#b98a2e;stroke-width:4}
 .map{position:relative;overflow:hidden;background:var(--sea);height:clamp(300px,calc(100dvh - 278px),50vw)}
 .map svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #land{fill:var(--land);stroke:var(--land);stroke-width:2.5;stroke-linejoin:round}
@@ -129,11 +132,11 @@ dialog .main{background:var(--acc);border-color:var(--acc);color:#fff}
 <script>{
 const $=i=>document.getElementById(i),KEY='ilce-game-v1';
 const TX={
-tr:{title:"Türkiye'nin ilçelerini bil",end:'Bitir',again:'Yeni oyun',time:'süre',go:'Tahmin et',prov:'İllere göre',board:'Skor tablosu',saveIt:'Kaydet',nm:'Adın',saved:n=>`Kaydedildi. Sıran: ${n}`,failS:'Kaydedilemedi. Biraz sonra tekrar dene.',failB:'Skor tablosuna ulaşılamadı.',none:'Henüz skor yok. İlk sen ol.',most:'En çok bilinenler',least:'En az bilinenler',lock:'Bilinen ilçe listeleri oyunu bitirince açılır.',games:n=>`${n} biten oyuna göre`,saveMy:'Skorumu kaydet',anon:'Biten oyunlar isimsiz olarak istatistiğe eklenir.',ph:'Bir ilçe yaz',of:'/ 973 ilçe',ofil:'/ 81 il',pop:'nüfus',ppl:'kişi',hard:'Zor mod',hardOn:'Zor mod açık: ipuçları gizli.',hardOff:'Zor mod kapalı: ipuçları görünür.',hint:n=>`${n} kişi`,won:p=>`${p} tamamlandı!`,wonP:(k,n)=>`${k} ilçenin hepsi bulundu. ${n} / 81 il`,start:'İlk tahmininle süre başlar. Yakınlaşmak için bir ile tıkla.',load:'Harita yükleniyor…',fail:'Harita yüklenemedi. Sayfayı yenile.',
+tr:{title:"Türkiye'nin ilçelerini bil",end:'Bitir',again:'Yeni oyun',time:'süre',go:'Tahmin et',prov:'İllere göre',board:'Skor tablosu',saveIt:'Kaydet',nm:'Adın',saved:n=>`Kaydedildi. Sıran: ${n}`,failS:'Kaydedilemedi. Biraz sonra tekrar dene.',failB:'Skor tablosuna ulaşılamadı.',none:'Henüz skor yok. İlk sen ol.',most:'En çok bilinenler',least:'En az bilinenler',lock:'Bilinen ilçe listeleri oyunu bitirince açılır.',games:n=>`${n} biten oyuna göre`,saveMy:'Skorumu kaydet',rare:['İlk bilen sensin!','Çok nadir','Nadir','Az bilinen',''],share:p=>`${p} bildi`,anon:'Biten oyunlar isimsiz olarak istatistiğe eklenir.',ph:'Bir ilçe yaz',of:'/ 973 ilçe',ofil:'/ 81 il',pop:'nüfus',ppl:'kişi',hard:'Zor mod',hardOn:'Zor mod açık: ipuçları gizli.',hardOff:'Zor mod kapalı: ipuçları görünür.',hint:n=>`${n} kişi`,won:p=>`${p} tamamlandı!`,wonP:(k,n)=>`${k} ilçenin hepsi bulundu. ${n} / 81 il`,start:'İlk tahmininle süre başlar. Yakınlaşmak için bir ile tıkla.',load:'Harita yükleniyor…',fail:'Harita yüklenemedi. Sayfayı yenile.',
  no:q=>`“${q}” diye bir ilçe yok.`,near:q=>`“${q}” çok yakın, yazımını kontrol et.`,dup:q=>`${q} zaten bulundu.`,isprov:q=>`${q} bir il, ama bu adda ilçesi yok. İlçelerini dene.`,merkez:'Merkez ilçeler için ilin adını yaz.',
  sure:'Oyunu bitirelim mi?',sureP:'Bulamadığın ilçeler haritada gösterilir ve bu oyuna dönemezsin. Ara vermek için duraklatman yeterli.',yes:'Bitir',back:'Devam et',pause:'Duraklat',paused:'Oyun duraklatıldı',pausedP:'Süre durdu ve oyunun bu tarayıcıda kayıtlı. Sayfayı kapatıp sonra kaldığın yerden devam edebilirsin.',cont:'Kaldığın yerden devam.',done:'Oyun bitti',copy:'Sonucu kopyala',copied:'Kopyalandı',see:'Haritaya bak',res:(n,p,k,t,i)=>`${n} / 973 ilçe\n${i} / 81 il tamamlandı\n${k} kişi (nüfus payı: ${p})\nSüre ${t}`,
  note:'Aynı adlı ilçelerin hepsi tek tahminle açılır. Türkçe harf kullanmak şart değil. Nüfus: TÜİK, 31 Aralık 2025. Bazı ilçe merkezleri yaklaşıktır. Veri kaynakları:'},
-en:{title:"Name Türkiye's ilçe",end:'Finish',again:'New game',time:'time',go:'Guess',prov:'By province',board:'Highscores',saveIt:'Save',nm:'Your name',saved:n=>`Saved. Your rank: ${n}`,failS:'Could not save. Try again in a moment.',failB:'Could not reach the highscores.',none:'No scores yet. Be the first.',most:'Guessed most often',least:'Guessed least often',lock:'The most and least guessed lists open when you finish your game.',games:n=>`Based on ${n} finished ${n===1?'game':'games'}`,saveMy:'Save my score',anon:'Finished games are added to the statistics without a name.',ph:'Type an ilçe',of:'/ 973 ilçe',ofil:'/ 81 il',pop:'population',ppl:'people',hard:'Hard mode',hardOn:'Hard mode on: hints are hidden.',hardOff:'Hard mode off: hints are shown.',hint:n=>`${n} people`,won:p=>`${p} complete!`,wonP:(k,n)=>`All ${k} ilçe found. ${n} of 81 il`,start:'The clock starts with your first guess. Click an il to zoom in.',load:'Loading the map…',fail:'The map could not load. Refresh the page.',
+en:{title:"Name Türkiye's ilçe",end:'Finish',again:'New game',time:'time',go:'Guess',prov:'By province',board:'Highscores',saveIt:'Save',nm:'Your name',saved:n=>`Saved. Your rank: ${n}`,failS:'Could not save. Try again in a moment.',failB:'Could not reach the highscores.',none:'No scores yet. Be the first.',most:'Guessed most often',least:'Guessed least often',lock:'The most and least guessed lists open when you finish your game.',games:n=>`Based on ${n} finished ${n===1?'game':'games'}`,saveMy:'Save my score',rare:['You are the first!','Very rare','Rare','Uncommon',''],share:p=>`${p} guessed it`,anon:'Finished games are added to the statistics without a name.',ph:'Type an ilçe',of:'/ 973 ilçe',ofil:'/ 81 il',pop:'population',ppl:'people',hard:'Hard mode',hardOn:'Hard mode on: hints are hidden.',hardOff:'Hard mode off: hints are shown.',hint:n=>`${n} people`,won:p=>`${p} complete!`,wonP:(k,n)=>`All ${k} ilçe found. ${n} of 81 il`,start:'The clock starts with your first guess. Click an il to zoom in.',load:'Loading the map…',fail:'The map could not load. Refresh the page.',
  no:q=>`There is no ilçe called “${q}”.`,near:q=>`“${q}” is very close. Check the spelling.`,dup:q=>`You already have ${q}.`,isprov:q=>`${q} is a province with no ilçe of that name. Try its ilçe.`,merkez:'For a central ilçe, type the name of its province.',
  sure:'Finish this game?',sureP:'The ilçe you missed will be shown on the map, and you cannot go back to this game. To take a break, just pause.',yes:'Finish',back:'Keep playing',pause:'Pause',paused:'Game paused',pausedP:'The clock has stopped and your game is saved in this browser. You can close the page and pick it up later.',cont:'Picking up where you left off.',done:'Game over',copy:'Copy result',copied:'Copied',see:'See the map',res:(n,p,k,t,i)=>`${n} of 973 ilçe\n${i} of 81 il completed\n${k} people, ${p} of the population\nTime ${t}`,
  note:'One guess opens every ilçe that shares the name. Turkish letters are optional. Population: TÜİK, 31 December 2025. Some town centres are approximate. Data from'}};
@@ -152,7 +155,12 @@ const ALIAS={afyon:'afyonkarahisar',eyup:'eyupsultan',kazan:'kahramankazan',urfa
 const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60,z=x=>String(x).padStart(2,'0');return h?`${h}:${z(m)}:${z(s%60)}`:`${m}:${z(s%60)}`};
 const near=(a,b)=>{if(Math.abs(a.length-b.length)>1||a.length<4)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;let j=0;while(j<Math.min(a.length,b.length)-i&&a[a.length-1-j]===b[b.length-1-j])j++;return Math.max(a.length,b.length)-i-j<=1};
 let D=[],byId=new Map(),byName=new Map(),provs=new Map(),total=1,path,sel,msgF=()=>T().load,bad=false,k=1,focus=null,zoomOut=()=>{},cheerT=0,merged=new Map(),col=new Map(),opened=new Set();
-const say=(f,b=false)=>{msgF=f;bad=b;$('msg').textContent=f();$('msg').className=b?'bad':''};
+let rareT=null;
+const drawMsg=()=>{$('msg').textContent=msgF();$('msg').className=bad?'bad':'';if(rareT){const {t,p}=rareT,e=document.createElement('span');e.className='rare r'+t;e.textContent=[T().rare[t],t?T().share(pct(p)):''].filter(Boolean).join(' · ');$('msg').append(' ',e)}};
+const say=(f,b=false,rare=null)=>{msgF=f;bad=b;rareT=rare;drawMsg()};
+// How rare a guess is, from finished games. Needs a few games before a share means anything.
+const MINGAMES=10;
+const rarity=ds=>{if(!B?.tally||B.games<MINGAMES)return null;const n=Math.min(...ds.map(d=>B.tally[d.id]||0)),p=n/B.games;return {p,t:!n?0:p<=.01?1:p<=.1?2:p<=.25?3:4}};
 const popOf=()=>S.found.reduce((a,i)=>a+byId.get(i).population,0);
 const PAL=['#c18b75','#cdae70','#8fa588','#9f8a9e'];
 const wonIl=()=>{const f=new Set(S.found);return [...provs].filter(([,ds])=>ds.every(d=>f.has(d.id))).map(([p])=>p)};
@@ -165,7 +173,7 @@ const list=()=>{const f=new Set(S.found);$('list').replaceChildren(...[...provs]
  const show=ds.filter(d=>S.over||f.has(d.id));if(!show.length)t.textContent='–';show.forEach((d,i)=>{const x=document.createElement(f.has(d.id)?'span':'s');x.textContent=d.name;t.append(i?', ':'',x)});
  e.open=opened.has(p);e.addEventListener('toggle',()=>e.open?opened.add(p):opened.delete(p));e.append(s,t);return e}))};
 const stats=()=>{const n=S.found.length,p=popOf();$('n').textContent=n;$('nl').textContent=T().of;$('nb').style.width=n/973*100+'%';$('p').textContent=pct(p/total);const w=wonIl().length;$('il').textContent=w;$('ill').textContent=T().ofil;$('ilb').style.width=w/81*100+'%';const x=document.createElement('span');x.className='wide';x.textContent=`${fmt(p)} ${T().ppl}, `;$('pl').replaceChildren(x,T().pop);chip();$('pb').style.width=p/total*100+'%';$('t').textContent=clock(S.ms)};
-const texts=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T()[e.dataset.t]);$('q').placeholder=T().ph;$('nm').placeholder=T().nm;$('nm').setAttribute('aria-label',T().nm);$('anon').textContent=API?T().anon+' ':'';$('lang').textContent=lang==='tr'?'EN':'TR';$('end').textContent=S.over?T().again:T().end;$('q').disabled=$('go').disabled=S.over||paused||!D.length;pz();$('msg').textContent=msgF();$('hard').setAttribute('aria-checked',hard)};
+const texts=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T()[e.dataset.t]);$('q').placeholder=T().ph;$('nm').placeholder=T().nm;$('nm').setAttribute('aria-label',T().nm);$('anon').textContent=API?T().anon+' ':'';$('lang').textContent=lang==='tr'?'EN':'TR';$('end').textContent=S.over?T().again:T().end;$('q').disabled=$('go').disabled=S.over||paused||!D.length;pz();drawMsg();$('hard').setAttribute('aria-checked',hard)};
 const el=(t,x,...k)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;e.append(...k);return e};
 const drawBoard=()=>{$('board').hidden=!API||!D.length;if($('board').hidden)return;const a=el('div'),f=new Set(S.found);
  if(!B){a.append(el('p',Bbad?T().failB:'…'));$('bin').replaceChildren(a);return}
@@ -184,17 +192,17 @@ const hardGame=()=>S.hard??(hard&&!S.hinted);
 const pz=()=>{const on=S.started&&!S.over&&D.length>0,l=paused?T().back:T().pause;$('pz').hidden=!on;$('pz').className=paused?'on':'';$('pzt').textContent=l;$('pz').setAttribute('aria-label',l);$('cover').hidden=!paused};
 const pause=v=>{if(v===paused||v&&(!S.started||S.over||!D.length))return;paused=v;save();if(!v)say(()=>T().cont);texts();if(v)$('res').focus({preventScroll:true});else if(matchMedia('(hover:hover)').matches)$('q').focus()};
 const all=()=>{texts();stats();paint();list();wons();drawBoard()};
-const ring=d=>{const [x,y]=path.centroid(d.f),c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('class','ring');c.style.setProperty('--a',4/k+'px');c.style.setProperty('--b',46/k+'px');c.addEventListener('animationend',()=>c.remove());$('g').append(c);setTimeout(()=>c.remove(),1500)};
+const ring=(d,t)=>{const [x,y]=path.centroid(d.f),c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('class','ring r'+(t??4));c.style.setProperty('--a',4/k+'px');c.style.setProperty('--b',46/k+'px');c.addEventListener('animationend',()=>c.remove());$('g').append(c);setTimeout(()=>c.remove(),1500)};
 const guess=raw=>{const q=raw.trim(),key=norm(q);if(!key||S.over||paused)return;
  if(!S.started){S.started=true;pz()}
  const hit=byName.get(key)||byName.get(ALIAS[key]);$('q').value='';
  if(!hit){save();const pv=[...provs.keys()].find(p=>[key,ALIAS[key]].includes(norm(p)));
   if(key==='merkez')say(()=>T().merkez,true);else if(pv)say(()=>T().isprov(pv),true);
   else if([...byName.keys()].some(b=>near(key,b)))say(()=>T().near(q),true);else say(()=>T().no(q),true);return}
- const add=hit.filter(d=>!S.found.includes(d.id));const was=wonIl();hit.forEach(ring);
+ const add=hit.filter(d=>!S.found.includes(d.id));const was=wonIl(),rare=add.length?rarity(add):null;hit.forEach(d=>ring(d,rare?.t));
  if(!add.length){say(()=>T().dup(hit[0].name),true);return}
  S.found.push(...add.map(d=>d.id));save();paint();stats();list();const nw=wonIl().filter(p=>!was.includes(p));wons(nw);if(nw.length)cheer(nw);
- say(()=>add.map(d=>`${d.name}${d.name===d.province?'':', '+d.province} +${fmt(d.population)}`).join(' · '));
+ say(()=>add.map(d=>`${d.name}${d.name===d.province?'':', '+d.province} +${fmt(d.population)}`).join(' · '),false,rare);
  if(S.found.length===973)finish()};
 const ask=(h,p,bs)=>{$('sf').hidden=$('sm').hidden=true;$('dh').textContent=h;$('dp').textContent=p;$('db').replaceChildren(...bs.map(([t,fn,m])=>{const b=document.createElement('button');b.textContent=t;if(m)b.className='main';b.onclick=()=>fn(b);return b}));if(!$('dlg').open)$('dlg').showModal()};
 const close=()=>$('dlg').close();
@@ -204,7 +212,7 @@ const result=()=>{const r=T().res(S.found.length,pct(popOf()/total),fmt(popOf())
 const finish=()=>{S.hard=hard&&!S.hinted;S.over=true;S.gid=crypto.randomUUID();paused=false;save();say(()=>T().done);all();result();send().catch(()=>{})};
 $('sf').addEventListener('submit',async e=>{e.preventDefault();const n=$('nm').value.trim(),b=$('sf').querySelector('button');if(!n){$('nm').focus();return}b.disabled=true;
  try{const k=await send(n);try{localStorage.setItem(KEY+'-name',n)}catch{}$('sf').hidden=true;$('sm').textContent=T().saved(k)}catch{$('sm').textContent=T().failS}$('sm').hidden=false;b.disabled=false});
-const reset=()=>{S=fresh();paused=false;opened.clear();$('cheer').replaceChildren();save();zoomOut();say(()=>T().start);all();$('q').focus()};
+const reset=()=>{S=fresh();paused=false;opened.clear();$('cheer').replaceChildren();save();zoomOut();say(()=>T().start);all();$('q').focus();load()};
 $('f').addEventListener('submit',e=>{e.preventDefault();guess($('q').value)});
 $('lang').onclick=()=>{lang=lang==='tr'?'en':'tr';try{localStorage.setItem(KEY+'-lang',lang)}catch{};if(D.length)all();else texts()};
 $('end').onclick=()=>{if(!D.length)return;if(S.over)reset();else ask(T().sure,T().sureP,[[T().yes,finish,1],[T().back,close]])};
