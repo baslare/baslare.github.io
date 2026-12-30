@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Europe region painter</title>
+<meta name="claude:search" content="A map of Europe and Türkiye split into about 8,700 districts (ilçe, Landkreis, arrondissement, powiat and similar). Click or brush over districts to join them into your own named, coloured regions, then save, export or re-open the map. A full-screen map with a region list beside it; also called a map painter, region builder or custom map maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Join districts from anywhere in Europe and Türkiye into your own coloured regions.">
+<meta property="og:title" content="Paint your own regions of Europe">
+<meta property="og:description" content="Join districts from anywhere in Europe and Türkiye into your own coloured regions.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://blog.baslare.net/games/europe-regions/">
+<meta property="og:image" content="https://blog.baslare.net/games/cards/map-europe.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="400">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://blog.baslare.net/games/europe-regions/">
+<script>if(!self.claude)try{document.documentElement.dataset.theme=localStorage.getItem('ilce-game-v1-dark')==='1'?'dark':'light'}catch{}</script>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8f8fb,#1b1d2b);--sea:light-dark(#cfd9e8,#141723);--land:light-dark(#f4f3f6,#33364a);--ctx:light-dark(#dcdfe8,#222537);--line:light-dark(#dedde6,#3a3d54);--ink:light-dark(#262a42,#eceaf4);--soft:light-dark(#5e6178,#a9abc2);--acc:light-dark(#5b4f88,#b3a5e6);--on:light-dark(#fff,#1b1d2b);--card:light-dark(#fff,#25283a);--field:light-dark(#adacbf,#5d6080);--tint:light-dark(#ebe8f5,#38355a);--unit:light-dark(#b9bacb,#50546e);--prov:light-dark(#8f90a8,#747896);--coast:light-dark(#7f8eac,#6c7596);--ctry:light-dark(#454a68,#c3c5da)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button,select{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text],input[type=search]{height:40px;padding:0 12px;border:1px solid var(--field);border-radius:10px;background:var(--card);width:100%}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:500}
+header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{margin:0 8px 0 0;font-size:19px;font-weight:500;white-space:nowrap}
+#home{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 8px;color:var(--soft);text-decoration:none;white-space:nowrap}#home:hover{color:var(--ink)}#dark{width:42px;padding:0;font-size:18px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:2px}
+.seg button{border:0;min-height:36px;border-radius:8px;background:none;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:500}
+.find{position:relative;flex:1 1 180px;max-width:360px;margin-left:auto}
+#hits{position:absolute;z-index:9;top:44px;left:0;right:0;max-height:min(420px,60vh);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003}
+#hits div{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 0;border-bottom:1px solid var(--line)}
+#hits div:last-child{border:0}
+#hits .go{flex:1;border:0;background:none;text-align:left;padding:6px 12px;line-height:1.25}
+#hits small{display:block;color:var(--soft);font-size:13px}
+#hits p{margin:0;padding:12px;color:var(--soft)}
+#map{position:relative;overflow:hidden;background:var(--sea);touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+canvas.drag{cursor:grabbing}canvas.brush{cursor:crosshair}
+.zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}.zoom button{width:42px;height:42px;padding:0;font-size:20px}
+#tip{position:absolute;pointer-events:none;max-width:260px;padding:7px 11px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.3}
+#tip b{font-weight:500;display:block}#tip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;background:var(--sea)}
+#load i{display:block;width:220px;height:6px;border-radius:3px;background:var(--card);overflow:hidden}#load i::before{content:"";display:block;height:100%;width:var(--w,4%);background:var(--acc)}
+#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:calc(100% - 32px);padding:9px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:15px}
+aside{display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--bg)}
+.sec{padding:12px 14px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>.fix{flex:none}.row>button{padding:0 8px}#add,#share,#exp{flex:1 1 auto}
+#mt{font-weight:500}
+#list{flex:1;overflow:auto;padding:10px 14px;display:grid;gap:6px;align-content:start}
+.r{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px}
+.r.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.r .row{gap:6px}
+.sw{flex:none!important;width:40px;padding:0;border-color:#0003;border-radius:8px}
+.r input[type=text]{border-color:transparent;background:none;padding:0 6px;font-weight:500}
+.r input[type=text]:hover,.r input[type=text]:focus{border-color:var(--field)}
+.st{margin:2px 0 0 52px;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums;cursor:pointer}
+.more{display:grid;gap:8px;padding:8px 2px 2px}
+.pal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.pal button,.pal label{min-height:34px;padding:0;border-radius:8px;border-color:#0002;position:relative;display:grid;place-items:center;font-size:13px;cursor:pointer}
+.pal label{border:1px dashed var(--field)}.pal input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.pal [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.ex{margin:0 0 8px;color:var(--soft);font-size:14px}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:15px}.chk label{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.src{margin:8px 0 0;font-size:13px;color:var(--soft)}.src a{color:inherit}
+dialog{width:min(420px,calc(100vw - 32px));border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:18px}
+dialog::backdrop{background:#0007}dialog h2{margin:0 0 12px;font-size:19px;font-weight:500}dialog .g{display:grid;gap:8px}dialog .g button{text-align:left;min-height:52px;line-height:1.25;padding:8px 12px}dialog small{display:block;color:var(--soft);font-size:13px}
+#hs{display:none}
+.x{flex:none!important;width:40px;padding:0;border-color:transparent;background:none;color:var(--soft);font-size:17px}
+@media(max-width:1500px){#undo span,#redo span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:820px){
+ body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}h1{display:none}
+ header{padding:6px 8px;gap:6px}.seg button{padding:0 8px;font-size:15px}#tools{order:1}#edit{order:2;margin-left:auto}#size{order:3;margin-right:auto}#home{order:4;margin-left:-4px}#home span{display:none}.find{order:5;flex:1 1 150px;max-width:none;margin:0}#dark{order:6}#lang{order:7}
+ aside{border-left:0;border-top:1px solid var(--line);max-height:46vh;overflow:auto}#list{flex:none;overflow:visible}
+ #hs{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:0;background:var(--bg);min-height:48px;text-align:left}#hs i{width:22px;height:22px;border-radius:6px;flex:none}#hs span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ aside:not(.open)>:not(#hs){display:none}
+}
+</style></head><body>
+<header><a id="home" href="../" hidden>←<span data-t="home"></span></a><h1 data-t="title">Europe region painter</h1>
+ <div class="seg" id="tools" role="group"><button data-v="click" data-t="click">Click</button><button data-v="brush" data-t="brush">Brush</button><button data-v="erase" data-t="erase">Erase</button></div>
+ <div class="seg" id="size" role="group"><button data-v="0" data-t="area">District</button><button data-v="1" data-t="prov">Province</button><button data-v="2" data-t="ctry">Country</button></div>
+ <div class="seg" id="edit"><button id="undo">↶ <span data-t="undo">Undo</span></button><button id="redo">↷ <span data-t="redo">Redo</span></button><button id="reset" data-t="reset">Reset</button></div>
+ <div class="find"><input type="search" id="q" autocomplete="off" spellcheck="false"><div id="hits" hidden></div></div>
+ <button id="dark" role="switch" hidden>◐</button><button id="lang">TR</button>
+</header>
+<div id="map"><canvas id="cv"></canvas>
+ <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Show all">⤢</button></div>
+ <div id="tip" hidden></div><div id="toast" role="status" hidden></div>
+ <div id="load"><b id="lt">Loading the map…</b><i id="lb"></i></div></div>
+<aside id="side"><button id="hs" aria-expanded="false"><i></i><span></span><b>▴</b></button>
+ <div class="sec"><div class="row"><input type="text" id="mt" maxlength="60"><button id="maps" class="fix" data-t="maps">Maps</button></div></div>
+ <div id="list"></div>
+ <div class="sec" style="border-top:1px solid var(--line)"><p class="ex" id="ex" hidden></p><div class="row"><button id="add" class="pri" data-t="add">New region</button><button id="share" data-t="share">Share</button><button id="exp" data-t="exp">Export</button></div></div>
+ <div class="sec" style="border:0"><div class="chk"><label><input type="checkbox" id="oN"><span data-t="oN"></span></label><label><input type="checkbox" id="oI"><span data-t="oI"></span></label><label><input type="checkbox" id="oU"><span data-t="oU"></span></label><label><input type="checkbox" id="oC"><span data-t="oC"></span></label></div>
+ <p class="src"><span data-t="src"></span> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps</a> (ODbL), <a href="https://www.naturalearthdata.com/">Natural Earth</a></p></div>
+</aside>
+<dialog id="dlg"><h2 id="dh"></h2><div class="g" id="db"></div></dialog>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script src="app.js"></script>
+</body></html>
