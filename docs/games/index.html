@@ -328,10 +328,11 @@ const ring=(d,t)=>{const [x,y]=path.centroid(d.f),c=document.createElementNS('ht
 const guess=raw=>{const q=raw.trim(),key=norm(PACK.src==='de'?q.replace(/^(landkreis|kreis|stadt|lk|kreisfreie stadt)\s+(?=\S)/i,''):q);if(!key||S.over||paused)return;
  if(!S.started){S.started=true;pz()}
  let hit=byName.get(key)||byName.get(ALIAS[key]);$('q').value='';
+ // A close guess stays in the box, to be corrected.
  if(!hit){save();const pv=[...provs.keys()].find(p=>[key,ALIAS[key]].includes(norm(p)));
   if(key==='merkez')say(()=>T().merkez,true);else if(pv)say(()=>T().isprov(pv),true);
-  else if(PACK.parts&&D.some(d=>(d.base||d.name).split(/[- ]/).some(w=>norm(w)===key)))say(()=>T().part(q),true);
-  else if([...byName.keys()].some(b=>near(key,b)))say(()=>T().near(q),true);else say(()=>T().no(q),true);return}
+  else if(PACK.parts&&D.some(d=>(d.base||d.name).split(/[- ]/).some(w=>norm(w)===key))){$('q').value=q;say(()=>T().part(q),true)}
+  else if([...byName.keys()].some(b=>near(key,b))){$('q').value=q;say(()=>T().near(q),true)}else say(()=>T().no(q),true);return}
  if(one()){hit=hit.filter(d=>d.province===S.p);if(!hit.length){save();say(()=>T().other(q),true);return}}
  const add=hit.filter(d=>!S.found.includes(d.id));const was=wonIl(),rare=add.length?rarity(add):null;hit.forEach(d=>ring(d,rare?.t));
  if(!add.length){say(()=>T().dup(hit[0].name),true);return}
