@@ -91,8 +91,9 @@ input::placeholder{color:#6b7a80}
 #pz{display:flex;align-items:center;gap:8px}
 #pz i{width:11px;height:14px;border:solid currentColor;border-width:0 4px}
 #pz.on i{width:0;border-width:7px 0 7px 12px;border-color:transparent transparent transparent currentColor}
-#tip{position:absolute;pointer-events:none;padding:2px 7px;border-radius:6px;background:#22333bb8;color:#fff;font-size:12px;line-height:1.4;width:max-content;max-width:230px}
-#tip small{display:block;font-size:12px;opacity:.9}
+#tip,#rt{position:absolute;pointer-events:none;padding:2px 7px;border-radius:6px;background:#22333bb8;color:#fff;font-size:12px;line-height:1.4;width:max-content;max-width:230px}
+#rt{z-index:4;background:#22333be6}
+#tip small,#rt small{display:block;font-size:12px;opacity:.9}
 .low{padding:28px max(16px,2.5vw) 48px}
 .low h2{font-size:22px;font-weight:500;margin:0;display:inline}
 #list{columns:270px;column-gap:28px}
@@ -173,7 +174,7 @@ dialog .main{background:var(--acc);border-color:var(--acc);color:#fff}
  <div class="row"><p id="msg" role="status"></p><button id="hard" role="switch" aria-checked="false"><i></i><span data-t="hard">Zor mod</span></button></div>
 </div>
 <div class="play" id="play"><div class="map" id="map"><svg id="svg" role="img"><g id="g"><path id="land"/><path id="base"/><g id="ds"></g><path id="mesh"/><path id="lakes"/><path id="fl"/><g id="wons"></g><g id="dots" hidden><path class="dot"/><path class="dot"/></g></g></svg><div id="tip" hidden></div><div id="cheer" role="status"></div><button id="chip" hidden></button><button id="revb" data-t="missed" hidden></button><div id="rev" hidden><b id="rn"></b><p id="rp"></p><div><span id="rc"></span><button id="rl" aria-label="←">←</button><button id="rr" aria-label="→">→</button><button id="rx" aria-label="✕">✕</button></div></div><div id="cover" hidden><b id="cb"></b><p id="cp"></p><button id="res"></button></div>
- <div class="zoom" id="zb"><button id="zi" aria-label="+">+</button><button id="zo" aria-label="−">−</button><button id="zr" aria-label="Reset">⟲</button></div></div><button id="rk" data-t="rank" aria-expanded="false" aria-controls="ro" hidden></button><ol id="ro" tabindex="0" hidden></ol></div>
+ <div class="zoom" id="zb"><button id="zi" aria-label="+">+</button><button id="zo" aria-label="−">−</button><button id="zr" aria-label="Reset">⟲</button></div></div><button id="rk" data-t="rank" aria-expanded="false" aria-controls="ro" hidden></button><ol id="ro" tabindex="0" hidden></ol><div id="rt" hidden></div></div>
 <div class="low"><details class="fold" id="board" open hidden><summary><h2 data-t="board"></h2></summary><div class="in" id="bin"></div></details><details class="fold" id="byil"><summary><h2 data-t="prov">İllere göre</h2></summary><div id="list"></div></details>
 <p class="note"><span id="anon"></span><span data-t="note"></span> <span id="src"><a href="https://github.com/ubeydeozdmr/turkiye-api">TurkiyeAPI</a> · <a href="https://data.humdata.org/dataset/cod-ab-tur">OCHA / HDX</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://tr.wikipedia.org/">Vikipedi</a></span></p></div>
 <dialog id="dlg"><h2 id="dh"></h2><p id="dp"></p><img id="pic" hidden alt=""><select id="ps" hidden></select><form id="sf" hidden><input id="nm" maxlength="20" autocomplete="nickname"><button data-t="saveIt"></button></form><p id="sm" role="status" hidden></p><div id="db"></div></dialog>
@@ -239,7 +240,7 @@ const ALIAS={afyon:'afyonkarahisar',eyup:'eyupsultan',kazan:'kahramankazan',urfa
 const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60,z=x=>String(x).padStart(2,'0');return h?`${h}:${z(m)}:${z(s%60)}`:`${m}:${z(s%60)}`};
 const near=(a,b)=>{if(Math.abs(a.length-b.length)>1||a.length<4)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;let j=0;while(j<Math.min(a.length,b.length)-i&&a[a.length-1-j]===b[b.length-1-j])j++;return Math.max(a.length,b.length)-i-j<=1};
 let D=[],byId=new Map(),byName=new Map(),provs=new Map(),total=1,path,sel,msgF=()=>T().load,bad=false,k=1,focus=null,zoomOut=()=>{},cheerT=0,merged=new Map(),col=new Map(),opened=new Set();
-let rareT=null,R=null,home=()=>{},goIl=()=>{},spot=()=>{},look=()=>{},retip=()=>{},pin=null;
+let rareT=null,R=null,home=()=>{},goIl=()=>{},spot=()=>{},look=()=>{},retip=()=>{},pin=null,tipFor=()=>false;
 const drawMsg=()=>{$('msg').textContent=msgF();$('msg').className=bad?'bad':'';if(rareT){const {t,p}=rareT,e=document.createElement('span');e.className='rare r'+t;e.textContent=[T().rare[t],t?T().share(pct(p)):''].filter(Boolean).join(' · ');if(mode==='full'&&worth(p)>1){const w=document.createElement('span');w.className='wide';w.textContent=' · '+T().pts(worth(p));e.append(w)}$('msg').append(' ',e)}};
 const say=(f,b=false,rare=null)=>{msgF=f;bad=b;rareT=rare;drawMsg()};
 // How rare a guess is, from finished games. Needs a few games before a share means anything.
@@ -260,12 +261,17 @@ const paint=()=>{const f=new Set(S.found),w=new Set(wonIl());sel.attr('class',d=
 // Every place from most to least populous. A name shows once it is found; the rest show after the game.
 let rkOpen=false;try{rkOpen=localStorage.getItem(SET+'-rank')==='1'}catch{}
 $('rk').onclick=()=>{rkOpen=!rkOpen;try{localStorage.setItem(SET+'-rank',rkOpen?'1':'0')}catch{}rank(S.found.slice(-1))};
-const rank=(add=[])=>{const no=intro()||!D.length,o=rkOpen&&!no;$('rk').hidden=no;$('ro').hidden=!o;$('rk').setAttribute('aria-expanded',o);$('play').classList.toggle('open',o);if(!o)return;const f=new Set(S.found),nw=new Set(add);let at=null;
+const rank=(add=[])=>{const no=intro()||!D.length,o=rkOpen&&!no;$('rk').hidden=no;$('ro').hidden=!o;$('rk').setAttribute('aria-expanded',o);$('play').classList.toggle('open',o);$('rt').hidden=true;if(!o)return;const f=new Set(S.found),nw=new Set(add);let at=null;
  $('ro').replaceChildren(...[...pool()].sort((a,b)=>b.population-a.population).map((d,i)=>{const h=f.has(d.id),b=el('b',h||S.over?d.name:null),bt=el('button',null,el('i',i+1),b),li=el('li',null,bt);if(h||S.over)bt.append(el('span',fmt(d.population)));else{b.setAttribute('role','img');b.setAttribute('aria-label',T().hid)}
   bt.tabIndex=-1;bt.onclick=e=>{if(paused)return;if(hard&&!h&&!S.over)say(()=>T().rankH,true);else look(d);if(e.detail&&matchMedia('(pointer:fine)').matches&&!S.over)$('q').focus({preventScroll:true})};
   li.dataset.id=d.id;li.className=(h?nw.has(d.id)?'new':'':S.over?'miss':'no')+(d.id===pin?' on':'');if(nw.has(d.id)&&!at)at=li;return li}));
  if(at)$('ro').scrollTop=at.offsetTop-$('ro').clientHeight/2+12};
 // Up and down move through the rows, and Enter shows the place.
+// Pointing at a row shows the same hint as pointing at the map, next to the row.
+const rowTip=li=>{const d=li&&!paused&&li.dataset.id!==pin&&byId.get(li.dataset.id),t=$('rt');if(!d||!tipFor(t,d)){t.hidden=true;return}t.hidden=false;
+ const a=li.getBoundingClientRect(),b=$('play').getBoundingClientRect(),side=b.right-a.left<300;t.style.right=side?b.right-a.left+4+'px':'12px';t.style.top=Math.min(b.height-t.offsetHeight-4,side?a.top-b.top+a.height/2-t.offsetHeight/2:a.top-b.top-t.offsetHeight-4)+'px'};
+$('ro').addEventListener('pointerover',e=>{if(e.pointerType==='mouse')rowTip(e.target.closest('li'))});$('ro').addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))rowTip(e.target.closest('li'))});
+for(const t of ['pointerleave','focusout','scroll','click'])$('ro').addEventListener(t,()=>rowTip());
 $('ro').onkeydown=e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const l=document.activeElement.closest('#ro li'),n=l?e.key==='ArrowDown'?l.nextSibling:l.previousSibling:$('ro').firstChild;if(n){e.preventDefault();n.firstChild.focus()}};
 const list=()=>{const f=new Set(S.found);$('byil').hidden=intro()||!!PACK.solo;$('list').replaceChildren(...[...provs].filter(([p])=>!one()||p===S.p).map(([p,ds])=>{const e=document.createElement('details'),s=document.createElement('summary'),b=document.createElement('b'),c=document.createElement('span'),t=document.createElement('p'),n=ds.filter(d=>f.has(d.id)).length;
  const sw=document.createElement('i');e.style.setProperty('--c',col.get(p));b.textContent=p;c.textContent=`${n} / ${ds.length}`;s.append(sw,b,c);if(n===ds.length)e.className='all';
@@ -420,9 +426,10 @@ if(!HOME)(async()=>{try{
   tip.style.left=Math.max(4,Math.min(x-tip.offsetWidth/2,b.width-tip.offsetWidth-4))+'px';tip.style.top=Math.max(4,Math.min(y-tip.offsetHeight-10<4?y+10:y-tip.offsetHeight-10,b.height-tip.offsetHeight-4))+'px'};
  const unpin=()=>{if(!pin)return;pin=null;if(!R)sel.classed('look',false);$('ro').querySelector('.on')?.classList.remove('on')};
  const hide=()=>{unpin();cur=null;tip.hidden=true;$('dots').setAttribute('hidden','')};
+ tipFor=(t,d)=>{const ok=S.over||S.found.includes(d.id);if(!ok&&hard)return false;if(!ok&&S.started&&!S.hinted){S.hinted=true;save()}t.textContent=ok?`${d.name}, ${d.province}: ${fmt(d.population)}`:T().hint(fmt(d.population));if(facts[d.id]){const x=document.createElement('small');const f=facts[d.id][LI[lang]];x.textContent=ok?f:f.replace(new RegExp('(?<!\\p{L})'+(d.base||d.name)+'(?!\\p{L})','gu'),'•••');t.append(x)}return true};
  // A place picked in the list stays outlined; pointing at others shows their fact for a moment.
  const rest=d=>pin&&d?.id!==pin?show(null,byId.get(pin)):hide();
- const show=(e,d)=>{if(R||one()&&d.province!==S.p)return;if(e?.type==='click'&&d.id!==pin)unpin();if(e?.type==='pointermove'&&!e.movementX&&!e.movementY)return;const ok=S.over||S.found.includes(d.id);if(!ok&&(hard||focus&&d.province!==focus))return rest(d);if(!ok&&S.started&&!S.hinted){S.hinted=true;save()}cur=d;tip.textContent=ok?`${d.name}, ${d.province}: ${fmt(d.population)}`:T().hint(fmt(d.population));if(facts[d.id]){const x=document.createElement('small');const f=facts[d.id][LI[lang]];x.textContent=ok?f:f.replace(new RegExp('(?<!\\p{L})'+(d.base||d.name)+'(?!\\p{L})','gu'),'•••');tip.append(x)}tip.hidden=false;
+ const show=(e,d)=>{if(R||one()&&d.province!==S.p)return;if(e?.type==='click'&&d.id!==pin)unpin();if(e?.type==='pointermove'&&!e.movementX&&!e.movementY)return;const ok=S.over||S.found.includes(d.id);if(!ok&&(hard||focus&&d.province!==focus))return rest(d);cur=d;tipFor(tip,d);tip.hidden=false;
   for(const o of $('dots').children)o.setAttribute('d',`M${d.at}h0`);$('dots').style.setProperty('--c',col.get(d.province));$('dots').toggleAttribute('hidden',!d.lon);place()};
  sel.on('pointermove click',show).on('pointerleave',()=>rest());
  const zoom=d3.zoom().scaleExtent([1,40]).translateExtent([[-W/2,-H/2],[W*1.5,H*1.5]]).on('zoom',e=>{k=e.transform.k;g.attr('transform',e.transform);place()});
