@@ -137,8 +137,8 @@ en:{title:"Name Türkiye's ilçe",end:'Finish',again:'New game',time:'time',go:'
  no:q=>`There is no ilçe called “${q}”.`,near:q=>`“${q}” is very close. Check the spelling.`,dup:q=>`You already have ${q}.`,isprov:q=>`${q} is a province with no ilçe of that name. Try its ilçe.`,merkez:'For a central ilçe, type the name of its province.',
  sure:'Finish this game?',sureP:'The ilçe you missed will be shown on the map, and you cannot go back to this game. To take a break, just pause.',yes:'Finish',back:'Keep playing',pause:'Pause',paused:'Game paused',pausedP:'The clock has stopped and your game is saved in this browser. You can close the page and pick it up later.',cont:'Picking up where you left off.',done:'Game over',copy:'Copy result',copied:'Copied',see:'See the map',res:(n,p,k,t,i)=>`${n} of 973 ilçe\n${i} of 81 il completed\n${k} people, ${p} of the population\nTime ${t}`,
  note:'One guess opens every ilçe that shares the name. Turkish letters are optional. Population: TÜİK, 31 December 2025. Some town centres are approximate. Data from'}};
-// Score service. Empty means highscores are off.
-const API=location.hostname==='localhost'?'http://localhost:8787/games':'';
+// Score service (Cloudflare Worker + D1). Empty means highscores are off.
+const API=location.hostname==='localhost'?'http://localhost:8787/games':['blog.baslare.net','baslare.github.io'].includes(location.hostname)?'https://ilce-scores.baslare.workers.dev/games':'';
 let B=null,Bbad=false;
 const fresh=()=>({found:[],ms:0,started:false,over:false,hinted:false});
 let hard=false,paused=false;
