@@ -2,10 +2,15 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Oyunlar</title>
-<meta name="description" content="Haritada yer adı tahmin oyunları: Türkiye'nin il ve ilçeleri, Almanya'nın eyalet ve Kreis'leri.">
+<meta name="description" content="Haritada yer adı tahmin oyunları: Türkiye'nin il ve ilçeleri, Almanya'nın eyalet ve Kreis'leri, Berlin'in semtleri, İstanbul'un metro durakları.">
 <meta property="og:title" content="Haritada kaç yer biliyorsun?">
-<meta property="og:description" content="Türkiye ve Almanya haritasında yer adlarını yaz, bölgeler açılsın.">
+<meta property="og:description" content="Türkiye, Almanya, Berlin ve İstanbul haritalarında yer adlarını yaz, bildiklerin açılsın.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://blog.baslare.net/games/">
+<meta property="og:image" content="https://blog.baslare.net/games/cards/map-ilce-dusk.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="400">
+<meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f8f8fb;--sea:#cfd9e8;--shore:#9fb1cc;--land:#eeedf2;--line:#dedde6;--ink:#262a42;--soft:#5e6178;--acc:#5b4f88;--on:#fff;--card:#ffffff;--un:#ffffff;--halo:#ffffff;--track:#e7e6ee;--knob:#c3c2d0;--field:#adacbf;--mesh:#85869c;--coast:#8f9cb8;--focus:#9a90c8;--bad:#a63a48;--tip:#262a42;--tipt:#fff;--u:20%;--h:40%;--e:52%;--d:88%;--dm:#000000;--r1:#6d3f78;--r2:#e2b3b8;--r3:#c3d3e8;--lm:100%;--p1:#6f93c0;--p2:#c0686f;--p3:#6d578f;--p4:#c8a0c0;--cs:light}
@@ -292,6 +297,8 @@ const LAND={1:[],2:['Freie und Hansestadt Hamburg'],3:['Lower Saxony','Aşağı 
 // Without a game in the address this page is the list. Links to the daily il or one il came before the list, so they still open the ilçe game.
 const HOME=!new URLSearchParams(location.search).get('oyun')&&!/^#(gunun-ili|il=\d+)$/.test(location.hash);
 const GAME=Object.keys(PACKS).find(k=>PACKS[k].url===new URLSearchParams(location.search).get('oyun'))||'tr-ilce',PACK=PACKS[GAME],KEY=PACK.key,SET='ilce-game-v1',LANGS=HOME?['tr','en','de']:PACK.langs||['tr','en'],TT=Object.fromEntries(LANGS.map(l=>[l,{...TX[l],...PACK[l]}])),LI={tr:0,en:1,de:2},RAIL=!!PACK.rail,BOX=PACK.box||[1000,430];
+// The address bar shows the game's own page (istanbul/), because chat apps read the title and picture of a link from there. That page leads back to ?oyun=istanbul.
+const ROOT=new URL('.',location.href).href,LINK=ROOT+PACK.url+'/';if(!HOME){history.replaceState(null,'',LINK+location.hash);document.getElementById('games').href=ROOT}
 document.documentElement.classList.toggle('tall',!!PACK.box);document.documentElement.classList.toggle('rail',RAIL);
 const HOST=location.hostname==='localhost'?'http://localhost:8787':['blog.baslare.net','baslare.github.io'].includes(location.hostname)?'https://ilce-scores.baslare.workers.dev':'',API=HOST&&HOST+'/games?game='+GAME;
 let B=null,Bbad=false,Q=null,Qbad=false,rankBy='pop'; // B: whole country, Q: daily il
@@ -415,7 +422,7 @@ const picture=()=>new Promise(ok=>{const c=document.createElement('canvas'),x=c.
  if(RAIL){const lc=c=>mix(c,'#ffffff',parseFloat(css('--lm'))/100),l=P(at('lakes')),z=o?1.5:1;x.fillStyle=css('--sea');x.fill(l);x.lineCap='round';for(const [p,c] of col){x.globalAlpha=o&&p!==S.p?.18:1;line(P(merged.get(p)),lc(c),4*z)}x.globalAlpha=1;for(const d of D){if(o&&!on(d,S.p))continue;const c=d.gs.length>1&&d.province!=='M1A, M1B'?css('--ink'):lc(col.get(d.gs[0])),p=P(`M${d.at}h.01`);line(p,c,(d.gs.length>1?11:9)*z);if(!f.has(d.id))line(p,css('--card'),(d.gs.length>1?7:5.4)*z)}x.restore();return c.toBlob(ok,'image/png')}
  for(const d of D){const c0=hex(col.get(d.province)),out=o&&d.province!==S.p,p=P(path(d.f));x.fillStyle=out?css('--land'):f.has(d.id)?c0:mix(c0,css('--un'),parseFloat(css('--u'))/100);x.fill(p);line(p,out?css('--line'):mix(c0,css('--un'),parseFloat(css('--e'))/100),o?1.6:.7)}
  line(P(at('mesh')),css('--mesh'),o?1.6:1);const l=P(at('lakes'));x.fillStyle=css('--sea');x.fill(l);line(l,css('--shore'),.8);if(o)line(P(merged.get(S.p)),css('--ink'),2.5);x.restore();c.toBlob(ok,'image/png')});
-const shareText=()=>{const n=S.found.length,t=clock(S.ms),N=pool().length,l=location.origin+location.pathname+'?oyun='+PACK.url;
+const shareText=()=>{const n=S.found.length,t=clock(S.ms),N=pool().length,l=LINK;
  if(mode==='day')return T().shD(dayName(),n,N,t)+'\n'+'🟩'.repeat(n)+'⬜'.repeat(N-n)+(API?`\n${l}#gunun-ili`:'');
  if(mode==='il')return T().shO(S.p,n,N,t)+(API?`\n${l}#il=${plate(S.p)}`:'');
  return T().title+'\n'+T().shT(T().cntO(n,D.length),groups(),pct(popOf()/tot()),t)+(API?'\n'+l:'')};
@@ -458,7 +465,7 @@ const go=(m,p)=>{endReview();save();if(S.view)history.replaceState(null,'',locat
 // The link to a result carries the result itself: the region (0 for all), how many places there are, seconds, hard mode, a bit for every place in the order of the ids, and the name if the score was saved with one.
 const bitIds=()=>pool().map(d=>d.id).sort();
 const resultLink=()=>{const ids=bitIds(),f=new Set(S.found),b=new Uint8Array(Math.ceil(ids.length/8));ids.forEach((id,i)=>{if(f.has(id))b[i>>3]|=1<<(i&7)});let n='';if(S.saved)try{n=localStorage.getItem(SET+'-name')||''}catch{}
- return location.origin+location.pathname+'?oyun='+PACK.url+'#sonuc='+[one()?plate(S.p):0,ids.length.toString(36),Math.round(S.ms/1000).toString(36),hardGame()?1:0,btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),encodeURIComponent(n)].join('.')};
+ return LINK+'#sonuc='+[one()?plate(S.p):0,ids.length.toString(36),Math.round(S.ms/1000).toString(36),hardGame()?1:0,btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),encodeURIComponent(n)].join('.')};
 const readResult=h=>{const m=h.match(/^#sonuc=(\d+)\.([0-9a-z]+)\.([0-9a-z]{1,6})\.([01])\.([\w-]+)\.?(.*)$/);if(!m)return null;try{
  const p=+m[1]?[...provs.keys()].find(p=>plate(p)===+m[1]):null;if(+m[1]&&(!p||!MODES.includes('il')))return null;const ids=(p?provs.get(p):D).map(d=>d.id).sort(),b=atob(m[5].replace(/-/g,'+').replace(/_/g,'/'));
  if(parseInt(m[2],36)!==ids.length||b.length!==Math.ceil(ids.length/8))return null;const found=ids.filter((id,i)=>b.charCodeAt(i>>3)>>(i&7)&1);if(!found.length)return null;
@@ -499,7 +506,7 @@ en:{h:'Games',tr:'Türkiye',de:'Germany',be:'Berlin',ist:'İstanbul',day:'Daily 
 de:{h:'Spiele',tr:'Türkei',de:'Deutschland',be:'Berlin',ist:'İstanbul',day:'Provinz des Tages',dayA:'Jeden Tag dieselbe Provinz für alle, ein Versuch.',going:t=>`Weiterspielen: ${t}`,over:t=>`Letztes Spiel: ${t}`,dayOver:t=>`Heute: ${t}`,ready:'Die heutige Provinz ist bereit',src:'Grenzen:'}};
 const home0=()=>{palBtns();const H=HX[lang],get=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch{return {}}};document.documentElement.lang=lang;document.title=$('hh').textContent=H.h;$('hl').textContent=LANGS[(LANGS.indexOf(lang)+1)%LANGS.length].toUpperCase();
  const card=(href,pic,name,about,st)=>{const a=el('a',null,...(pic?[Object.assign(el('img'),{src:pic,alt:'',width:800,height:400})]:[]),el('div',null,el('b',name),el('span',about),...(st?[el('em',st)]:[])));a.href=href;return a};
- $('hg').replaceChildren(...['tr','ist','de','be'].flatMap(c=>{const g=el('div');g.className='cards';for(const p of Object.values(PACKS).filter(p=>p.land===c)){const o=get(p.key),n=o.found?.length,t=`${n} / ${p.n}, ${clock(o.ms||0)}`;g.append(card('?oyun='+p.url,'cards/'+p.pic.replace('.jpg',`-${PAL_NOW}${dark?'-dark':''}.jpg`),p[lang].name,p[lang].about,n?(o.over?H.over:H.going)(t):''))}
+ $('hg').replaceChildren(...['tr','ist','de','be'].flatMap(c=>{const g=el('div');g.className='cards';for(const p of Object.values(PACKS).filter(p=>p.land===c)){const o=get(p.key),n=o.found?.length,t=`${n} / ${p.n}, ${clock(o.ms||0)}`;g.append(card(p.url+'/','cards/'+p.pic.replace('.jpg',`-${PAL_NOW}${dark?'-dark':''}.jpg`),p[lang].name,p[lang].about,n?(o.over?H.over:H.going)(t):''))}
   if(c==='tr'){const o=get('ilce-game-v1-day'),td=o.day===today(),n=o.found?.length||0,a=card('?oyun=ilceler#gunun-ili','',H.day,H.dayA,td&&o.over?H.dayOver(`${o.p}, ${n} ilçe, ${clock(o.ms)}`):td&&o.started?H.going(`${n} ilçe, ${clock(o.ms)}`):H.ready);a.className='day';g.append(a)}
   return [el('h2',H[c]),g]}));
  $('hn').innerHTML=H.src+' <a href="https://data.humdata.org/dataset/cod-ab-tur">OCHA / HDX</a> · © <a href="https://www.bkg.bund.de">BKG</a> (2025) <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a> · <a href="https://gdi.berlin.de">Geoportal Berlin</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL)'};
@@ -523,7 +530,7 @@ const drawRail=(topo,g)=>{const [W,H]=BOX,poly=r=>path({type:'MultiPolygon',coor
 if(HOME){document.documentElement.classList.add('home');$('home').hidden=false;home0();$('hl').onclick=()=>{lang=LANGS[(LANGS.indexOf(lang)+1)%LANGS.length];try{localStorage.setItem(SET+'-lang',lang)}catch{}home0()};addEventListener('pageshow',e=>{if(e.persisted)home0()})}
 else texts();
 if(!HOME)(async()=>{try{
- const [topo,water,facts]=await Promise.all((RAIL?[PACK.topo]:[PACK.topo||'turkey-ilce.json',PACK.water||'water.json',PACK.facts]).map(async u=>{const r=await fetch(u);if(!r.ok)throw r.status;return r.json()}));
+ const [topo,water,facts]=await Promise.all((RAIL?[PACK.topo]:[PACK.topo||'turkey-ilce.json',PACK.water||'water.json',PACK.facts]).map(async u=>{const r=await fetch(ROOT+u);if(!r.ok)throw r.status;return r.json()}));
  FACTS=facts||{};PACK.shape?.(topo);const pt=at=>({type:'Point',coordinates:at}),fc=RAIL?{type:'FeatureCollection',features:topo.stations.map(({at,lines,...d})=>({type:'Feature',geometry:pt(at),properties:{...d,gs:lines,province:lines.join(', '),population:1}}))}:topojson.feature(topo,topo.objects.ilce);D=fc.features.map(f=>({...f.properties,f}));for(const d of D)if(typeof d.keys==='string')d.keys=d.keys.split('|').filter(Boolean);
  D.sort((a,b)=>a.name.localeCompare(b.name,'tr'));total=d3.sum(D,d=>d.population);
  for(const d of D){byId.set(d.id,d);for(const n of new Set([d.base||d.name,...d.keys||[]].flatMap(x=>[norm(x),norm(x.replace(/ä/gi,'ae').replace(/ö/gi,'oe').replace(/ü/gi,'ue'))])))byName.has(n)?byName.get(n).push(d):byName.set(n,[d])}
