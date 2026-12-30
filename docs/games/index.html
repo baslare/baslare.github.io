@@ -8,39 +8,39 @@
 <meta property="og:type" content="website">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#faf6ec;--sea:#ccdbdc;--shore:#a3babd;--land:#efe9da;--line:#ddd8c9;--ink:#22333b;--soft:#5d6d74;--acc:#35605f}
+:root{--bg:#faf6ec;--sea:#ccdbdc;--shore:#a3babd;--land:#efe9da;--line:#ddd8c9;--ink:#22333b;--soft:#5d6d74;--acc:#35605f;--on:#fff;--card:#fffdf8;--un:#fffdf8;--halo:#fffdf8;--track:#e9e3d3;--knob:#cfc8b6;--field:#bdbaa9;--mesh:#8d8f86;--coast:#8fa3a3;--focus:#7fb0b8;--bad:#a8432f;--tip:#22333b;--tipt:#fff;--u:32%;--h:50%;--e:62%;--d:82%;--dm:#22333b;--p1:#c18b75;--p2:#cdae70;--p3:#8fa588;--p4:#9f8a9e;--cs:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{color-scheme:light}
-body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+html{color-scheme:var(--cs)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
-button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:#fffdf8;cursor:pointer}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
 button:hover{border-color:var(--acc)}
-:focus-visible{outline:3px solid #7fb0b8;outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .top{position:sticky;top:0;z-index:3;display:grid;gap:8px;background:var(--bg);padding:6px max(16px,2.5vw) 4px}
 .top .row{margin:-4px 0 0}
 .head{display:flex;align-items:center;gap:8px}
 h1{flex:1;margin:0;font-size:clamp(18px,2.2vw,22px);line-height:1.1;font-weight:500}
-.stats{position:relative;display:flex;align-items:center;overflow:hidden;min-height:34px;border:1px solid var(--line);border-radius:10px;background:#fffdf8;font-size:14px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stats{position:relative;display:flex;align-items:center;overflow:hidden;min-height:34px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
 .stats>div{flex:auto;padding:4px 10px;text-align:center}
 .stats>div+div{border-left:1px solid var(--line)}
 .stats b{font-weight:500}
 .stats span{margin-left:4px;color:var(--soft);font-size:13px}
-.bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#e9e3d3}
+.bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--track)}
 .bar i{display:block;height:100%;width:0;background:var(--acc)}
 form{display:flex;gap:8px}
-input{flex:1;height:44px;padding:0 16px;border:1px solid #bdbaa9;border-radius:10px;background:#fffdf8;font-size:18px}
-input::placeholder{color:#6b7a80}
-#go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:500}
+input{flex:1;height:44px;padding:0 16px;border:1px solid var(--field);border-radius:10px;background:var(--card);font-size:18px}
+input::placeholder{color:var(--soft)}
+#go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:500}
 #msg{flex:1;margin:0;font-weight:500}
 .row{display:flex;align-items:center;gap:12px;margin-top:2px;min-height:38px}
 #hard{min-height:38px;display:flex;align-items:center;gap:8px;flex:none;padding:0;border:0;background:none;font-size:15px}
-#hard i{width:36px;height:20px;border-radius:10px;background:#cfc8b6;padding:2px}
-#hard i::before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#fffdf8;transition:transform .15s}
+#hard i{width:36px;height:20px;border-radius:10px;background:var(--knob);padding:2px}
+#hard i::before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:var(--card);transition:transform .15s}
 #hard[aria-checked=true] i{background:var(--acc)}
 #hard[aria-checked=true] i::before{transform:translateX(16px)}
-#msg.bad{color:#a8432f}
-.rare{display:inline-block;margin-left:4px;padding:1px 9px;border-radius:10px;font-size:13px;line-height:20px;white-space:nowrap;background:#ece6d6}
+#msg.bad{color:var(--bad)}
+.rare{display:inline-block;margin-left:4px;padding:1px 9px;border-radius:10px;font-size:13px;line-height:20px;white-space:nowrap;background:var(--track)}
 .rare.r1,.rare.r0{background:#74506b;color:#fff}.rare.r2{background:#dcb765}.rare.r3{background:#b7cbb1}
 .ring.r0,.ring.r1{stroke:#74506b;stroke-width:4}.ring.r2{stroke:#b98a2e;stroke-width:4}
 .map{position:relative;overflow:hidden;background:var(--sea);height:max(340px,calc(100dvh - 296px))}
@@ -49,17 +49,17 @@ input::placeholder{color:#6b7a80}
 @media(max-width:999px){.open .map{height:max(300px,calc(100dvh - 446px))}}
 .map svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #land{fill:var(--land);stroke:var(--land);stroke-width:2.5;stroke-linejoin:round}
-.d{fill:color-mix(in srgb,var(--c) 32%,#fffdf8);stroke:color-mix(in srgb,var(--c) 62%,#fffdf8);stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer;}
-.d:hover{fill:color-mix(in srgb,var(--c) 50%,#fffdf8)}
+.d{fill:color-mix(in srgb,var(--c) var(--u),var(--un));stroke:color-mix(in srgb,var(--c) var(--e),var(--un));stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer;}
+.d:hover{fill:color-mix(in srgb,var(--c) var(--h),var(--un))}
 .d.hit{fill:var(--c)}
-.d.hit.done{fill:color-mix(in srgb,var(--c) 82%,#22333b)}
+.d.hit.done{fill:color-mix(in srgb,var(--c) var(--d),var(--dm))}
 #mesh,.won,#lakes,#fl{vector-effect:non-scaling-stroke;pointer-events:none;fill:none;stroke-linejoin:round}
-#mesh{stroke:#8d8f86;stroke-width:.8}
+#mesh{stroke:var(--mesh);stroke-width:.8}
 #lakes{fill:var(--sea);stroke:var(--shore);stroke-width:.7}
-#base{fill:#fff;stroke:#8fa3a3;stroke-width:1.6;vector-effect:non-scaling-stroke}
+#base{fill:var(--card);stroke:var(--coast);stroke-width:1.6;vector-effect:non-scaling-stroke}
 #fl{stroke:var(--ink);stroke-width:1.4}
-#rn{fill:var(--ink);opacity:.38;font-weight:500;letter-spacing:.08em;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
-.dot{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none;stroke:#fffdf8;stroke-width:7}
+#rg{fill:var(--ink);opacity:.38;font-weight:500;letter-spacing:.08em;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.dot{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none;stroke:var(--halo);stroke-width:7}
 .dot+.dot{stroke:color-mix(in srgb,var(--c) 55%,var(--ink));stroke-width:5}
 .won{stroke:var(--ink);stroke-width:1.5;opacity:0;animation:w 2.2s ease-out}
 @keyframes w{0%,50%{opacity:1}to{opacity:0}}
@@ -74,31 +74,31 @@ input::placeholder{color:#6b7a80}
 #ro{position:relative;margin:0;padding:0 max(16px,2.5vw);list-style:none;height:150px;overflow-y:auto;overscroll-behavior:contain;font-size:13px;border-bottom:1px solid var(--line)}
 #ro li{margin:0 -6px}
 #ro li button{display:flex;align-items:center;gap:8px;width:100%;height:24px;min-height:0;padding:0 6px;border:0;border-radius:4px;background:none;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}
-#ro li button:hover{background:#ece6d6}
+#ro li button:hover{background:var(--track)}
 #ro li button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 #ro li i{flex:none;width:24px;font-style:normal;color:var(--soft);font-size:12px}
 #ro li b{flex:1;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ro li span{color:var(--soft);font-size:12px}
-#ro li.no b::before{content:'';display:block;width:64px;height:6px;border-radius:3px;background:#e4ddca}
-#ro li.miss b{color:#a8432f}
-#ro li.new{background:#cdae7055}
-#ro li.on button{background:#22333b;color:#fff}#ro li.on i,#ro li.on span,#ro li.on b{color:#fff}
+#ro li.no b::before{content:'';display:block;width:64px;height:6px;border-radius:3px;background:var(--track)}
+#ro li.miss b{color:var(--bad)}
+#ro li.new{background:color-mix(in srgb,var(--p2) 33%,transparent)}
+#ro li.on button{background:var(--tip);color:var(--tipt)}#ro li.on i,#ro li.on span,#ro li.on b{color:var(--tipt)}
 @media(min-width:1000px){.play.open{padding-right:220px}.open #rk{top:0;right:0;width:219px;justify-content:space-between;border:0;border-radius:0;background:none}.open #ro{position:absolute;top:44px;right:0;bottom:0;width:220px;height:auto;padding:0 12px;border-left:1px solid var(--line)}.open::after{content:'';position:absolute;top:0;right:219px;height:44px;border-left:1px solid var(--line)}}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
 .zoom button{width:44px;padding:0;font-size:20px}
 #chip{position:absolute;left:12px;bottom:12px;font-weight:500}
-#cheer{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:12px 20px;border-radius:12px;background:var(--ink);color:#fff;text-align:center;pointer-events:none}
+#cheer{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:12px 20px;border-radius:12px;background:var(--tip);color:var(--tipt);text-align:center;pointer-events:none}
 #cheer b{display:block;font-weight:500;font-size:20px;line-height:1.2}
 #cheer:empty{display:none}
-#cover{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;text-align:center;background:#faf6ece6;backdrop-filter:blur(10px)}
+#cover{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;text-align:center;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px)}
 #cover b{font-size:26px;font-weight:500;line-height:1.2}
 #cover p{margin:0 0 12px;max-width:44ch;color:var(--soft)}
-#cover button{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:500;padding:0 24px}
+#cover button{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:500;padding:0 24px}
 #pz{display:flex;align-items:center;gap:8px}
 #pz i{width:11px;height:14px;border:solid currentColor;border-width:0 4px}
 #pz.on i{width:0;border-width:7px 0 7px 12px;border-color:transparent transparent transparent currentColor}
-#tip,#rt{position:absolute;pointer-events:none;padding:2px 7px;border-radius:6px;background:#22333bb8;color:#fff;font-size:12px;line-height:1.4;width:max-content;max-width:230px}
-#rt{z-index:4;background:#22333be6}
+#tip,#rt{position:absolute;pointer-events:none;padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--tip) 76%,transparent);color:var(--tipt);font-size:12px;line-height:1.4;width:max-content;max-width:230px}
+#rt{z-index:4;background:color-mix(in srgb,var(--tip) 92%,transparent)}
 #tip small,#rt small{display:block;font-size:12px;opacity:.9}
 .low{padding:28px max(16px,2.5vw) 48px}
 .low h2{font-size:22px;font-weight:500;margin:0;display:inline}
@@ -106,13 +106,13 @@ input::placeholder{color:#6b7a80}
 details{break-inside:avoid;border-bottom:1px solid var(--line)}
 summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary i{width:14px;height:14px;border-radius:4px;background:color-mix(in srgb,var(--c) 32%,#fffdf8);border:1px solid var(--c)}
+summary i{width:14px;height:14px;border-radius:4px;background:color-mix(in srgb,var(--c) var(--u),var(--un));border:1px solid var(--c)}
 summary b{flex:1;font-weight:400}
 summary span{color:var(--soft);font-variant-numeric:tabular-nums}
 details.all summary i{background:var(--c)}
 details.all summary b,details.all summary span{font-weight:700;color:var(--ink)}
 details p{margin:0 0 12px;color:var(--soft);font-size:15px}
-details p s{color:#a8432f;text-decoration:none}
+details p s{color:var(--bad);text-decoration:none}
 .fold{border:0}.fold>summary{width:fit-content;gap:12px}.fold>summary::before{content:'';width:8px;height:8px;margin:0 2px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(-45deg)}.fold[open]>summary::before{transform:rotate(45deg)}.fold>#list,.fold>.in{margin-top:8px}
 #board{margin-bottom:20px}
 .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 40px;align-items:start}
@@ -124,19 +124,19 @@ details p s{color:#a8432f;text-decoration:none}
 .in li>b{flex:1;font-weight:500;overflow-wrap:anywhere}
 .in li>span{color:var(--soft);text-align:right}
 .in li small{margin-left:8px;color:var(--soft);font-weight:400;font-size:13px}
-.in li.me{background:#cdae7033}
+.in li.me{background:color-mix(in srgb,var(--p2) 20%,transparent)}
 .in p{margin:0;color:var(--soft)}
-#sf{margin:0 0 18px}#sf input{height:44px;font-size:16px}#sf button{background:var(--acc);border-color:var(--acc);color:#fff}
+#sf{margin:0 0 18px}#sf input{height:44px;font-size:16px}#sf button{background:var(--acc);border-color:var(--acc);color:var(--on)}
 #sm{margin:-8px 0 18px;font-weight:500}
 .tabs>*{flex:none}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:10px max(16px,2.5vw) 0}
-#games{flex:none;display:flex;align-items:center;min-height:40px;border:1px solid;border-radius:10px;text-decoration:none;padding:0 12px;border-color:var(--line);background:#fffdf8;color:var(--ink);margin-right:4px}
+#games{flex:none;display:flex;align-items:center;min-height:40px;border:1px solid;border-radius:10px;text-decoration:none;padding:0 12px;border-color:var(--line);background:var(--card);color:var(--ink);margin-right:4px}
 .home .tabs,.home .top,.home .play,.home .low{display:none}
 #home{max-width:1080px;margin:0 auto;padding:clamp(20px,4vw,48px) max(16px,2.5vw) 40px}
 #home header{display:flex;align-items:center;gap:12px}#home h1{font-size:clamp(28px,4.5vw,42px)}
 #home h2{margin:clamp(24px,4vw,40px) 0 12px;font-size:20px;font-weight:500}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:600px){.cards{grid-template-columns:1fr}}
-.cards a{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fffdf8;color:inherit;text-decoration:none}
+.cards a{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);color:inherit;text-decoration:none}
 .cards a:hover{border-color:var(--acc)}
 .cards img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;background:var(--sea)}
 .cards div{padding:12px 16px 14px}.cards b{display:block;font-weight:500;font-size:18px}.cards span{color:var(--soft)}
@@ -144,29 +144,41 @@ details p s{color:#a8432f;text-decoration:none}
 .cards .day{grid-column:1/-1}
 @media(max-width:600px){.tabs button{padding:0 9px;font-size:15px}}
 .tabs button,.seg button{min-height:40px;padding:0 14px;border-color:transparent;background:none;color:var(--soft);white-space:nowrap}
-.tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:#e9e3d3;color:var(--ink);font-weight:500}
+.tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--track);color:var(--ink);font-weight:500}
 .seg{display:flex;gap:6px;margin:0 0 6px -14px}
 .one .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.one #ilc{display:none}
-.d.out{fill:var(--land);stroke:#ddd6c4;cursor:default}
+.d.out{fill:var(--land);stroke:var(--line);cursor:default}
 .d.look{stroke:var(--ink);stroke-width:2}
 #revb{position:absolute;left:12px;bottom:12px;font-weight:500}
 #chip:not([hidden])~#revb{bottom:62px}
-#rev{position:absolute;left:12px;bottom:12px;width:min(440px,calc(100% - 24px));padding:12px 14px;border-radius:12px;background:#fffdf8;border:1px solid var(--line)}
+#rev{position:absolute;left:12px;bottom:12px;width:min(440px,calc(100% - 24px));padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
 #rev b{display:block;font-weight:500;font-size:18px;line-height:1.3}
 #rev p{margin:2px 0 8px;font-size:14px;line-height:1.4}
 #rev div{display:flex;align-items:center;gap:6px}#rev div span{flex:1;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
 #rev button{min-width:44px;padding:0 12px}
 #pic{display:block;width:100%;margin:0 0 16px;border-radius:10px;border:1px solid var(--line)}
-select{font:inherit;color:inherit;width:100%;height:50px;margin:0 0 16px;padding:0 12px;border:1px solid #bdbaa9;border-radius:10px;background:#fffdf8;font-size:18px}
-dialog{max-height:calc(100dvh - 24px);width:min(440px,calc(100vw - 32px));border:0;border-radius:16px;padding:24px;background:#fffdf8;color:var(--ink)}
+select{font:inherit;color:inherit;width:100%;height:50px;margin:0 0 16px;padding:0 12px;border:1px solid var(--field);border-radius:10px;background:var(--card);font-size:18px}
+dialog{max-height:calc(100dvh - 24px);width:min(440px,calc(100vw - 32px));border:0;border-radius:16px;padding:24px;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#22333b80}
 dialog h2{margin:0 0 8px;font-size:26px;line-height:1.1;font-weight:500}
 dialog p{margin:0 0 18px;white-space:pre-line}
 dialog div{display:flex;flex-wrap:wrap;gap:8px}
-dialog .main{background:var(--acc);border-color:var(--acc);color:#fff}
+dialog .main{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .note{margin:28px 0 0;color:var(--soft);font-size:14px;max-width:70ch}.note a{color:var(--acc)}
 @media(max-width:600px){.wide,#pl{display:none}.stats>div{padding:4px 6px}}
 @media(max-width:360px){.stats,.stats span{font-size:12px}h1{font-size:15px}.head button{padding:0 11px}.head{gap:6px}}
+.rail #fl,.rail #rg,.rail .stats>div:nth-child(3){display:none}
+#ls path,.rail .d path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+#ls,#bs{cursor:pointer}
+#ls .hl{stroke:var(--land);stroke-width:calc(6px*var(--z))}#ls .ln{stroke:var(--c);stroke-width:calc(3.2px*var(--z))}#ls .full .ln{stroke-width:calc(4.6px*var(--z))}
+#ls .ht{stroke:transparent;stroke-width:14}#ls .dim{opacity:.25}#ls .off{opacity:.16;pointer-events:none}
+.rail .d,.rail .d:hover,.rail .d.hit,.rail .d.hit.done{fill:none;stroke:none}
+.rail .d .o{stroke:var(--c);stroke-width:calc(8px*var(--z))}.rail .d .i{stroke:var(--card);stroke-width:calc(4.6px*var(--z))}.rail .d.x .o{stroke-width:calc(10px*var(--z))}.rail .d.x .i{stroke-width:calc(6px*var(--z))}
+.rail .d.hit .i{stroke:var(--c)}.rail .d .ht{stroke:transparent;stroke-width:18}.rail .d:hover .o{stroke-width:calc(12px*var(--z))}
+.rail .d.look .o{stroke:var(--acc);stroke-width:calc(17px*var(--z))}.rail .d.out{display:none}.rail .d.dm{opacity:.35}
+#bs rect{fill:var(--c);stroke:var(--card);stroke-width:1.5}#bs text{font-size:11.5px;font-weight:500;text-anchor:middle;dominant-baseline:central}
+.rail .won{stroke-width:9;stroke-linecap:round}
+#ro .ln{display:flex;align-items:center;gap:8px;margin:0;padding:8px 0 3px;font-size:13px}#ro .ln::before{content:'';width:14px;height:6px;border-radius:3px;background:var(--c)}#ro .ln b{font-weight:500}
 </style></head><body>
 <main id="home" hidden><header><h1 id="hh"></h1><button id="hl"></button></header><div id="hg"></div><p class="note" id="hn"></p></main>
 <div class="tabs" role="group"><a id="games" href="./"></a><button id="m_full" data-t="mFull"></button><button id="m_il" data-t="mIl"></button><button id="m_day" data-t="mDay"></button></div>
@@ -181,7 +193,7 @@ dialog .main{background:var(--acc);border-color:var(--acc);color:#fff}
  <form id="f"><input id="q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="İlçe" disabled><button id="go" data-t="go">Tahmin et</button></form>
  <div class="row"><p id="msg" role="status"></p><button id="hard" role="switch" aria-checked="false"><i></i><span data-t="hard">Zor mod</span></button></div>
 </div>
-<div class="play" id="play"><div class="map" id="map"><svg id="svg" role="img"><g id="g"><path id="land"/><path id="base"/><g id="ds"></g><path id="mesh"/><path id="lakes"/><path id="fl"/><text id="rn"></text><g id="wons"></g><g id="dots" hidden><path class="dot"/><path class="dot"/></g></g></svg><div id="tip" hidden></div><div id="cheer" role="status"></div><button id="chip" hidden></button><button id="revb" data-t="missed" hidden></button><div id="rev" hidden><b id="rn"></b><p id="rp"></p><div><span id="rc"></span><button id="rl" aria-label="←">←</button><button id="rr" aria-label="→">→</button><button id="rx" aria-label="✕">✕</button></div></div><div id="cover" hidden><b id="cb"></b><p id="cp"></p><button id="res"></button></div>
+<div class="play" id="play"><div class="map" id="map"><svg id="svg" role="img"><g id="g"><path id="land"/><path id="base"/><g id="ds"></g><path id="mesh"/><path id="lakes"/><path id="fl"/><text id="rg"></text><g id="wons"></g><g id="dots" hidden><path class="dot"/><path class="dot"/></g></g></svg><div id="tip" hidden></div><div id="cheer" role="status"></div><button id="chip" hidden></button><button id="revb" data-t="missed" hidden></button><div id="rev" hidden><b id="rn"></b><p id="rp"></p><div><span id="rc"></span><button id="rl" aria-label="←">←</button><button id="rr" aria-label="→">→</button><button id="rx" aria-label="✕">✕</button></div></div><div id="cover" hidden><b id="cb"></b><p id="cp"></p><button id="res"></button></div>
  <div class="zoom" id="zb"><button id="zi" aria-label="+">+</button><button id="zo" aria-label="−">−</button><button id="zr" aria-label="Reset">⟲</button></div></div><button id="rk" data-t="rank" aria-expanded="false" aria-controls="ro" hidden></button><ol id="ro" tabindex="0" hidden></ol><div id="rt" hidden></div></div>
 <div class="low"><details class="fold" id="board" open hidden><summary><h2 data-t="board"></h2></summary><div class="in" id="bin"></div></details><details class="fold" id="byil"><summary><h2 data-t="prov">İllere göre</h2></summary><div id="list"></div></details>
 <p class="note"><span id="anon"></span><span data-t="note"></span> <span id="src"><a href="https://github.com/ubeydeozdmr/turkiye-api">TurkiyeAPI</a> · <a href="https://data.humdata.org/dataset/cod-ab-tur">OCHA / HDX</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://tr.wikipedia.org/">Vikipedi</a></span></p></div>
@@ -227,14 +239,19 @@ const PACKS={
  shape(topo){const by=d3.group(topo.objects.ilce.geometries,g=>g.properties.plate);topo.objects.ilce={type:'GeometryCollection',geometries:[...by].map(([k,g])=>({...topojson.mergeArcs(topo,g),properties:{id:'Z'+String(k).padStart(2,'0'),name:g[0].properties.province,province:g[0].properties.province,keys:[g[0].properties.province.split('-').reverse().join('-')],plate:k,population:d3.sum(g,x=>x.properties.population)}}))}},
  de:{name:'Bezirke',about:'12 Bezirke. Kurz und leicht.',title:'Berlins Bezirke',part:q=>`„${q}“ ist nur ein Teil des Namens.`,inIl:n=>`/ ${n} Bezirke`,cnt:n=>`${n} ${n===1?'Bezirk':'Bezirke'}`,cntO:(n,N)=>`${n} von ${N} Bezirken`,ph:'Bezirk eingeben',start:'Die Zeit läuft ab dem ersten Tipp.',no:q=>`Es gibt keinen Bezirk namens „${q}“.`,sureP:'Fehlende Bezirke erscheinen auf der Karte, und du kannst nicht zu diesem Spiel zurück. Für eine Unterbrechung reicht die Pause.',rareP:'Ein Bezirk, den höchstens 1 % der Spiele haben, zählt 10 Punkte, bis 10 % 5, bis 25 % 3 und alle anderen 1. Alle Punkte ändern sich mit neuen Spielen.',note:'Umlaute sind nicht nötig. Gemeldete Einwohner am 30.6.2026. Daten:'},
  en:{name:'Boroughs',about:'The 12 Bezirke. Short and easy.',title:"Name Berlin's Bezirke",part:q=>`“${q}” is only part of the name.`,inIl:n=>`/ ${n} Bezirke`,cnt:n=>`${n} ${n===1?'Bezirk':'Bezirke'}`,cntO:(n,N)=>`${n} of ${N} Bezirke`,ph:'Type a Bezirk',start:'The clock starts with your first guess.',no:q=>`There is no Bezirk called “${q}”.`,sureP:'The Bezirke you missed will be shown on the map, and you cannot go back to this game. To take a break, just pause.',rareP:'A Bezirk found in at most 1% of games is worth 10 points, at most 10% is 5, at most 25% is 3, and the rest are 1. Everyone’s points update as more games are played.',note:'You can leave out umlauts. Registered residents on 30 June 2026. Data from'},
- tr:{name:'İlçeler',about:'12 ilçe (Bezirk). Kısa ve kolay.',title:"Berlin'in ilçelerini bil",part:q=>`“${q}” adın yalnızca bir parçası.`,inIl:n=>`/ ${n} ilçe`,cnt:n=>`${n} ilçe`,cntO:(n,N)=>`${n} / ${N} ilçe`,lock:'En çok ve en az bilinenler oyunu bitirince açılır.',ph:'Bir ilçe yaz',start:'İlk tahmininle süre başlar.',no:q=>`“${q}” diye bir ilçe yok.`,sureP:'Bulamadığın ilçeler haritada gösterilir ve bu oyuna dönemezsin. Ara vermek için duraklatman yeterli.',rareP:'Oyunların en çok %1 kadarında bilinen ilçe 10, %10 kadarında bilinen 5, %25 kadarında bilinen 3, diğerleri 1 puan. Herkesin puanı yeni oyunlarla güncellenir.',note:'Almanca harf kullanmak şart değil. Kayıtlı nüfus, 30 Haziran 2026. Veri kaynakları:'}}};
+ tr:{name:'İlçeler',about:'12 ilçe (Bezirk). Kısa ve kolay.',title:"Berlin'in ilçelerini bil",part:q=>`“${q}” adın yalnızca bir parçası.`,inIl:n=>`/ ${n} ilçe`,cnt:n=>`${n} ilçe`,cntO:(n,N)=>`${n} / ${N} ilçe`,lock:'En çok ve en az bilinenler oyunu bitirince açılır.',ph:'Bir ilçe yaz',start:'İlk tahmininle süre başlar.',no:q=>`“${q}” diye bir ilçe yok.`,sureP:'Bulamadığın ilçeler haritada gösterilir ve bu oyuna dönemezsin. Ara vermek için duraklatman yeterli.',rareP:'Oyunların en çok %1 kadarında bilinen ilçe 10, %10 kadarında bilinen 5, %25 kadarında bilinen 3, diğerleri 1 puan. Herkesin puanı yeni oyunlarla güncellenir.',note:'Almanca harf kullanmak şart değil. Kayıtlı nüfus, 30 Haziran 2026. Veri kaynakları:'}},
+// Lines take the place of regions here, and a station can be on several. Everything else asks RAIL.
+'ist-rail':{url:'istanbul',land:'ist',pic:'map-istanbul.jpg',key:'ist-rail-v1',topo:'istanbul.json',rail:true,modes:['full','il'],n:233,parts:true,box:[1000,640],src:'osm',
+ tr:{name:'Raylı sistem ve Metrobüs',about:'233 durak: metro, Marmaray ve Metrobüs.',title:"İstanbul'un duraklarını bil",rank:'Hat hat',mFull:'Bütün hatlar',mIl:'Bir hat',stop:(l,i,n)=>`${l}: ${i}. durak (${n} içinde)`,part:q=>`“${q}” adın yalnızca bir parçası.`,h1:(p,n)=>`${p}: ${n} durak`,inIl:n=>`/ ${n} durak`,ofil:n=>`/ ${n} hat`,cnt:n=>`${n} durak`,cntO:(n,N)=>`${n} / ${N} durak`,cntG:(n,N)=>N?`${n} / ${N} hat`:`${n} hat`,other:q=>`${q} bu hatta değil.`,pick:'Hangi hat?',pickP:'Hattın bütün duraklarını süreye karşı bul.',otherIl:'Başka hat',prov:'Hatlara göre',lock:'En çok ve en az bilinen duraklar oyunu bitirince açılır.',ph:'Bir durak yaz',won:p=>`${p} tamamlandı!`,wonP:(k,n,N)=>`${k} durağın hepsi bulundu. ${n} / ${N} hat`,resOne:(p,a,b,k,t)=>`${p}: ${a} / ${b} durak\nSüre ${t}`,res:(n,p,k,t,i)=>`${n}\n${i?i+' tamamlandı\n':''}Süre ${t}`,shT:(a,b,k,t)=>`${a}${b?' · '+b:''}\nSüre ${t}`,shO:(p,a,b,t)=>`${p}: ${a} / ${b} durak · ${t}\nSen kaçını bilirsin?`,byPop:'Durak sayısına göre',start:'İlk tahmininle süre başlar. Yakınlaşmak için bir hatta tıkla.',no:q=>`“${q}” diye bir durak yok.`,isprov:q=>`${q} bir hat. Duraklarını dene.`,merkez:'Bir durak adı yaz.',rankH:'Zor modda bulmadığın duraklar haritada gösterilmez.',sureP:'Bulamadığın duraklar haritada gösterilir ve bu oyuna dönemezsin. Ara vermek için duraklatman yeterli.',sureOne:'Bulamadığın duraklar haritada gösterilir.',rareP:'Oyunların en çok %1 kadarında bilinen durak 10, %10 kadarında bilinen 5, %25 kadarında bilinen 3, diğerleri 1 puan. Herkesin puanı yeni oyunlarla güncellenir.',note:'Aktarma durakları bütün hatlarında birden, aynı adlı durakların hepsi tek tahminle açılır. Türkçe harf kullanmak şart değil. 30 Aralık 2026 itibarıyla açık olan duraklar. Veri kaynağı:'},
+ en:{name:'Metro, Marmaray and Metrobüs',about:'233 stations on 14 lines.',title:"Name İstanbul's stations",rank:'Line by line',mFull:'All lines',mIl:'One line',stop:(l,i,n)=>`${l}: stop ${i} of ${n}`,part:q=>`“${q}” is only part of the name.`,h1:(p,n)=>`${p}: ${n} stations`,inIl:n=>`/ ${n} stations`,ofil:n=>`/ ${n} lines`,cnt:n=>`${n} ${n===1?'station':'stations'}`,cntO:(n,N)=>`${n} of ${N} stations`,cntG:(n,N)=>N?`${n} of ${N} lines`:`${n} ${n===1?'line':'lines'}`,other:q=>`${q} is not on this line.`,pick:'Which line?',pickP:'Find every station of one line against the clock.',otherIl:'Another line',prov:'By line',lock:'The most and least guessed lists open when you finish your game.',ph:'Type a station',wonP:(k,n,N)=>`All ${k} stations found. ${n} of ${N} lines`,resOne:(p,a,b,k,t)=>`${p}: ${a} of ${b} stations\nTime ${t}`,res:(n,p,k,t,i)=>`${n}\n${i?i+' completed\n':''}Time ${t}`,shT:(a,b,k,t)=>`${a}${b?' · '+b:''}\nTime ${t}`,shO:(p,a,b,t)=>`${p}: ${a} of ${b} stations · ${t}\nHow many can you name?`,byPop:'By stations',start:'The clock starts with your first guess. Click a line to zoom in.',no:q=>`There is no station called “${q}”.`,isprov:q=>`${q} is a line. Try its stations.`,merkez:'Type the name of a station.',rankH:'Hard mode does not show stations you have not found.',sureP:'The stations you missed will be shown on the map, and you cannot go back to this game. To take a break, just pause.',sureOne:'The stations you missed will be shown on the map.',rareP:'A station found in at most 1% of games is worth 10 points, at most 10% is 5, at most 25% is 3, and the rest are 1. Everyone’s points update as more games are played.',note:'An interchange counts for all of its lines at once, and one guess opens every station that shares the name. Turkish letters are optional. Stations open on 30 December 2026. Data from'},
+ de:{name:'Metro, Marmaray und Metrobüs',about:'233 Stationen auf 14 Linien.'}}};
 // Other names that count for the Bundesländer, by their official number
 const LAND={1:[],2:['Freie und Hansestadt Hamburg'],3:['Lower Saxony','Aşağı Saksonya'],4:['Freie Hansestadt Bremen'],5:['NRW','North Rhine-Westphalia','Kuzey Ren-Vestfalya','Kuzey Ren Vestfalya'],6:['Hesse'],7:['Rhineland-Palatinate','Renanya-Palatina','Rheinland Palatinate'],8:['Baden Württemberg'],9:['Bavaria','Bavyera','Freistaat Bayern'],10:['Saar'],11:[],12:[],13:['Mecklenburg-Western Pomerania','Meck-Pomm','MV','Mecklenburg-Batı Pomeranya'],14:['Saxony','Saksonya','Freistaat Sachsen'],15:['Saxony-Anhalt','Saksonya-Anhalt'],16:['Thuringia','Türingiya','Freistaat Thüringen']};
 // Score service (Cloudflare Worker + D1). Empty means highscores are off.
 // Without a game in the address this page is the list. Links to the daily il or one il came before the list, so they still open the ilçe game.
 const HOME=!new URLSearchParams(location.search).get('oyun')&&!/^#(gunun-ili|il=\d+)$/.test(location.hash);
-const GAME=Object.keys(PACKS).find(k=>PACKS[k].url===new URLSearchParams(location.search).get('oyun'))||'tr-ilce',PACK=PACKS[GAME],KEY=PACK.key,SET='ilce-game-v1',LANGS=HOME?['tr','en','de']:PACK.langs||['tr','en'],TT=Object.fromEntries(LANGS.map(l=>[l,{...TX[l],...PACK[l]}])),LI={tr:0,en:1,de:2},BOX=PACK.box||[1000,430];
-document.documentElement.classList.toggle('tall',!!PACK.box);
+const GAME=Object.keys(PACKS).find(k=>PACKS[k].url===new URLSearchParams(location.search).get('oyun'))||'tr-ilce',PACK=PACKS[GAME],KEY=PACK.key,SET='ilce-game-v1',LANGS=HOME?['tr','en','de']:PACK.langs||['tr','en'],TT=Object.fromEntries(LANGS.map(l=>[l,{...TX[l],...PACK[l]}])),LI={tr:0,en:1,de:2},RAIL=!!PACK.rail,BOX=PACK.box||[1000,430];
+document.documentElement.classList.toggle('tall',!!PACK.box);document.documentElement.classList.toggle('rail',RAIL);
 const HOST=location.hostname==='localhost'?'http://localhost:8787':['blog.baslare.net','baslare.github.io'].includes(location.hostname)?'https://ilce-scores.baslare.workers.dev':'',API=HOST&&HOST+'/games?game='+GAME;
 let B=null,Bbad=false,Q=null,Qbad=false,rankBy='pop'; // B: whole country, Q: daily il
 // Three games, each with its own saved state: the whole country, one il, and the daily il.
@@ -256,6 +273,8 @@ const norm=s=>[...s.normalize('NFC')].map(c=>M[c]||c).join('').toLowerCase().rep
 const ALIAS={afyon:'afyonkarahisar',eyup:'eyupsultan',kazan:'kahramankazan',urfa:'sanliurfa',antep:'gaziantep',maras:'kahramanmaras',icel:'mersin','19mayis':'ondokuzmayis',ondokuzmayis:'19mayis',izmit:'kocaeli',adapazari:'sakarya',antakya:'hatay'};
 const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60,z=x=>String(x).padStart(2,'0');return h?`${h}:${z(m)}:${z(s%60)}`:`${m}:${z(s%60)}`};
 const near=(a,b)=>{if(Math.abs(a.length-b.length)>1||a.length<4)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;let j=0;while(j<Math.min(a.length,b.length)-i&&a[a.length-1-j]===b[b.length-1-j])j++;return Math.max(a.length,b.length)-i-j<=1};
+// The groups of a place: its region, or all of its lines.
+const on=(d,p)=>d.gs?d.gs.includes(p):d.province===p,plate=p=>RAIL?[...provs.keys()].indexOf(p)+1:provs.get(p)[0].plate,where=d=>d.gs.map(l=>T().stop(l,provs.get(l).indexOf(d)+1,provs.get(l).length)).join(' · ');
 let D=[],byId=new Map(),byName=new Map(),provs=new Map(),total=1,path,sel,msgF=()=>T().load,bad=false,k=1,focus=null,zoomOut=()=>{},cheerT=0,merged=new Map(),col=new Map(),opened=new Set();
 let rareT=null,R=null,home=()=>{},goIl=()=>{},spot=()=>{},look=()=>{},retip=()=>{},pin=null,tipFor=()=>false;
 const drawMsg=()=>{$('msg').textContent=msgF();$('msg').className=bad?'bad':'';if(rareT){const {t,p}=rareT,e=document.createElement('span');e.className='rare r'+t;e.textContent=[T().rare[t],t?T().share(pct(p)):''].filter(Boolean).join(' · ');if(mode==='full'&&worth(p)>1){const w=document.createElement('span');w.className='wide';w.textContent=' · '+T().pts(worth(p));e.append(w)}$('msg').append(' ',e)}};
@@ -269,18 +288,19 @@ const worth=p=>p<=.01?10:p<=.1?5:p<=.25?3:1;
 const points=()=>{if(!B?.tally||mode!=='full')return null;const o=S.sent?1:0,g=B.games-o;return g<MINGAMES?null:S.found.reduce((a,i)=>a+worth(((B.tally[i]||0)-o)/g),0)};
 const groups=()=>PACK.solo?'':T().cntG(wonIl().length,provs.size);
 const popOf=()=>S.found.reduce((a,i)=>a+byId.get(i).population,0);
-const PAL=['#c18b75','#cdae70','#8fa588','#9f8a9e'];
+const PAL=['var(--p1)','var(--p2)','var(--p3)','var(--p4)'],css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),hex=c=>css(c.slice(4,-1));
 const wonIl=()=>{const f=new Set(S.found);return [...provs].filter(([,ds])=>ds.every(d=>f.has(d.id))).map(([p])=>p)};
 const wons=(now=[])=>$('wons').replaceChildren(...now.map(p=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',merged.get(p));e.setAttribute('class','won');return e}));
 let rname=()=>{};
 const chip=()=>{rname();$('chip').hidden=!focus||one()||!!R;$('revb').hidden=!S.over||!!R||S.found.length>=pool().length||!D.length;if(!focus)return;const ds=provs.get(focus),f=new Set(S.found);$('chip').textContent=ds.length===1&&ds[0].name===focus&&!S.over&&!f.has(ds[0].id)?'?  ✕':`${focus} ${ds.filter(d=>f.has(d.id)).length} / ${ds.length}  ✕`};
 const cheer=ps=>{const n=wonIl().length,b=document.createElement('b');b.textContent=ps.map(p=>T().won(p)).join(' ');$('cheer').replaceChildren(b,ps.map(p=>T().wonP(provs.get(p).length,n,provs.size)).slice(-1)[0]);clearTimeout(cheerT);cheerT=setTimeout(()=>$('cheer').replaceChildren(),4500)};
-const paint=()=>{const f=new Set(S.found),w=new Set(wonIl());sel.attr('class',d=>'d'+(f.has(d.id)?' hit':'')+(w.has(d.province)?' done':'')+(one()&&d.province!==S.p?' out':''))};
+const paint=()=>{const f=new Set(S.found),w=new Set(wonIl());sel.attr('class',d=>'d'+(f.has(d.id)?' hit':'')+((d.gs||[d.province]).some(p=>w.has(p))?' done':'')+(one()&&!on(d,S.p)?' out':RAIL&&focus&&!on(d,focus)?' dm':''));if(RAIL)for(const e of $('ls').children)e.setAttribute('class',(w.has(e.dataset.l)?'full':'')+(one()?e.dataset.l===S.p?'':' off':focus&&e.dataset.l!==focus?' dim':''));badges()};
 // Every place from most to least populous. A name shows once it is found; the rest show after the game.
 let rkOpen=false;try{rkOpen=localStorage.getItem(SET+'-rank')==='1'}catch{}
 $('rk').onclick=()=>{rkOpen=!rkOpen;try{localStorage.setItem(SET+'-rank',rkOpen?'1':'0')}catch{}rank(S.found.slice(-1))};
 const rank=(add=[])=>{const no=intro()||!D.length,o=rkOpen&&!no;$('rk').hidden=no;$('ro').hidden=!o;$('rk').setAttribute('aria-expanded',o);$('play').classList.toggle('open',o);$('rt').hidden=true;if(!o)return;const f=new Set(S.found),nw=new Set(add);let at=null;
- $('ro').replaceChildren(...[...pool()].sort((a,b)=>b.population-a.population).map((d,i)=>{const h=f.has(d.id),b=el('b',h||S.over?d.name:null),bt=el('button',null,el('i',i+1),b),li=el('li',null,bt);if(h||S.over)bt.append(el('span',fmt(d.population)));else{b.setAttribute('role','img');b.setAttribute('aria-label',T().hid)}
+ const rows=RAIL?[...provs].filter(([p])=>!one()||p===S.p).flatMap(([p,ds])=>[p,...ds.map((d,i)=>[d,i])]):[...pool()].sort((a,b)=>b.population-a.population).map((d,i)=>[d,i]);
+ $('ro').replaceChildren(...rows.map(r=>{if(typeof r==='string'){const ds=provs.get(r),li=el('li',null,el('b',r),el('span',`${ds.filter(d=>f.has(d.id)).length} / ${ds.length}`));li.className='ln';li.style.setProperty('--c',col.get(r));return li}const [d,i]=r;const h=f.has(d.id),b=el('b',h||S.over?d.name:null),bt=el('button',null,el('i',i+1),b),li=el('li',null,bt);if(RAIL){if(!h&&!S.over){b.setAttribute('role','img');b.setAttribute('aria-label',T().hid)}}else if(h||S.over)bt.append(el('span',fmt(d.population)));else{b.setAttribute('role','img');b.setAttribute('aria-label',T().hid)}
   bt.tabIndex=-1;bt.onclick=e=>{if(paused)return;if(hard&&!h&&!S.over)say(()=>T().rankH,true);else look(d);if(e.detail&&matchMedia('(pointer:fine)').matches&&!S.over)$('q').focus({preventScroll:true})};
   li.dataset.id=d.id;li.className=(h?nw.has(d.id)?'new':'':S.over?'miss':'no')+(d.id===pin?' on':'');if(nw.has(d.id)&&!at)at=li;return li}));
  if(at)$('ro').scrollTop=at.offsetTop-$('ro').clientHeight/2+12};
@@ -290,13 +310,13 @@ const rowTip=li=>{const d=li&&!paused&&li.dataset.id!==pin&&byId.get(li.dataset.
  const a=li.getBoundingClientRect(),b=$('play').getBoundingClientRect(),side=b.right-a.left<300;t.style.right=side?b.right-a.left+4+'px':'12px';t.style.top=Math.min(b.height-t.offsetHeight-4,side?a.top-b.top+a.height/2-t.offsetHeight/2:a.top-b.top-t.offsetHeight-4)+'px'};
 $('ro').addEventListener('pointerover',e=>{if(e.pointerType==='mouse')rowTip(e.target.closest('li'))});$('ro').addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))rowTip(e.target.closest('li'))});
 for(const t of ['pointerleave','focusout','scroll','click'])$('ro').addEventListener(t,()=>rowTip());
-$('ro').onkeydown=e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const l=document.activeElement.closest('#ro li'),n=l?e.key==='ArrowDown'?l.nextSibling:l.previousSibling:$('ro').firstChild;if(n){e.preventDefault();n.firstChild.focus()}};
+$('ro').onkeydown=e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const l=document.activeElement.closest('#ro li'),st=e.key==='ArrowDown'?'nextSibling':'previousSibling';let n=l?l[st]:$('ro').firstChild;while(n?.className==='ln')n=n[l?st:'nextSibling'];if(n){e.preventDefault();n.firstChild.focus()}};
 const list=()=>{const f=new Set(S.found);$('byil').hidden=intro()||!!PACK.solo;$('list').replaceChildren(...[...provs].filter(([p])=>!one()||p===S.p).map(([p,ds])=>{const e=document.createElement('details'),s=document.createElement('summary'),b=document.createElement('b'),c=document.createElement('span'),t=document.createElement('p'),n=ds.filter(d=>f.has(d.id)).length;
  const sw=document.createElement('i');e.style.setProperty('--c',col.get(p));b.textContent=p;c.textContent=`${n} / ${ds.length}`;s.append(sw,b,c);if(n===ds.length)e.className='all';
- const show=ds.filter(d=>S.over||f.has(d.id));if(!show.length)t.textContent='–';show.forEach((d,i)=>{const x=document.createElement(f.has(d.id)?'span':'s');x.textContent=d.name;t.append(i?', ':'',x)});
+ const show=RAIL?ds:ds.filter(d=>S.over||f.has(d.id));if(!show.length)t.textContent='–';show.forEach((d,i)=>{const x=document.createElement(f.has(d.id)||!S.over?'span':'s');x.textContent=RAIL&&!S.over&&!f.has(d.id)?'•••':d.name;t.append(i?', ':'',x)});
  e.open=opened.has(p);e.addEventListener('toggle',()=>e.open?opened.add(p):opened.delete(p));e.append(s,t);return e}))};
 const stats=()=>{const n=S.found.length,p=popOf();$('n').textContent=n;const N=pool().length||PACK.n,P=tot()||1;$('nl').textContent=intro()?'':T().inIl(N);$('nb').style.width=n/N*100+'%';$('p').textContent=pct(p/P);const w=wonIl().length;$('il').textContent=w;$('ill').textContent=provs.size?T().ofil(provs.size):'';$('pl').textContent=T().pop;$('pl').parentNode.title=`${fmt(p)} ${T().ppl}`;chip();$('t').textContent=clock(S.ms)};
-const texts=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T()[e.dataset.t]);$('q').placeholder=T().ph;$('nm').placeholder=T().nm;$('nm').setAttribute('aria-label',T().nm);$('anon').textContent=API?T().anon+' ':'';$('lang').textContent=LANGS[(LANGS.indexOf(lang)+1)%LANGS.length].toUpperCase();$('end').textContent=S.over?T().again:T().end;$('q').disabled=$('go').disabled=S.over||paused||intro()||!D.length;$('end').hidden=intro()||mode==='day'&&S.over;$('h1').textContent=one()&&D.length?T().h1(S.p,pool().length):mode==='day'?T().mDay:T().title;document.body.classList.toggle('one',mode!=='full'||!!PACK.solo);for(const m of ['full','il','day']){$('m_'+m).hidden=MODES.length<2||!MODES.includes(m);$('m_'+m).setAttribute('aria-pressed',m===mode)}if(PACK.src==='be')$('src').innerHTML='<a href="https://gdi.berlin.de">Geoportal Berlin</a> (2026, <a href="https://www.govdata.de/dl-de/zero-2-0">dl-de/zero-2-0</a>), <a href="https://www.statistik-berlin-brandenburg.de">Amt für Statistik Berlin-Brandenburg</a> (<a href="https://creativecommons.org/licenses/by/3.0/de/">CC BY 3.0 DE</a>)';if(PACK.src==='de')$('src').innerHTML='© <a href="https://www.bkg.bund.de">BKG</a> (2025) <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a> ('+({de:'Daten verändert',en:'data modified',tr:'veri değiştirildi'})[lang]+') · <a href="https://www.naturalearthdata.com/">Natural Earth</a>';$('games').textContent='← '+T().games0;document.title=T().title;pz();drawMsg();$('hard').setAttribute('aria-checked',hard)};
+const texts=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T()[e.dataset.t]);$('q').placeholder=T().ph;$('nm').placeholder=T().nm;$('nm').setAttribute('aria-label',T().nm);$('anon').textContent=API?T().anon+' ':'';$('lang').textContent=LANGS[(LANGS.indexOf(lang)+1)%LANGS.length].toUpperCase();$('end').textContent=S.over?T().again:T().end;$('q').disabled=$('go').disabled=S.over||paused||intro()||!D.length;$('end').hidden=intro()||mode==='day'&&S.over;$('h1').textContent=one()&&D.length?T().h1(S.p,pool().length):mode==='day'?T().mDay:T().title;document.body.classList.toggle('one',mode!=='full'||!!PACK.solo);for(const m of ['full','il','day']){$('m_'+m).hidden=MODES.length<2||!MODES.includes(m);$('m_'+m).setAttribute('aria-pressed',m===mode)}if(PACK.src==='osm')$('src').innerHTML='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL)';if(PACK.src==='be')$('src').innerHTML='<a href="https://gdi.berlin.de">Geoportal Berlin</a> (2026, <a href="https://www.govdata.de/dl-de/zero-2-0">dl-de/zero-2-0</a>), <a href="https://www.statistik-berlin-brandenburg.de">Amt für Statistik Berlin-Brandenburg</a> (<a href="https://creativecommons.org/licenses/by/3.0/de/">CC BY 3.0 DE</a>)';if(PACK.src==='de')$('src').innerHTML='© <a href="https://www.bkg.bund.de">BKG</a> (2025) <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a> ('+({de:'Daten verändert',en:'data modified',tr:'veri değiştirildi'})[lang]+') · <a href="https://www.naturalearthdata.com/">Natural Earth</a>';$('games').textContent='← '+T().games0;document.title=T().title;pz();drawMsg();$('hard').setAttribute('aria-checked',hard)};
 const el=(t,x,...k)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;e.append(...k);return e};
 const row=(g,i,t)=>{const b=el('b',g.name);if(g.hard)b.append(el('small',T().hard));const li=el('li',null,el('i',i+1),b,el('span',t));if(g.id===S.gid)li.className='me';return li};
 const dayName=()=>new Date(S.day+'T00:00Z').toLocaleDateString(lang,{day:'numeric',month:'long',timeZone:'UTC'});
@@ -308,7 +328,7 @@ const drawBoard=()=>{$('board').hidden=!API||!D.length||mode==='il';if($('board'
  if(!B){a.append(el('p',Bbad?T().failB:'…'));$('bin').replaceChildren(a);return}
  if(B.rare){const sg=el('div');sg.className='seg';for(const [w,t] of [['pop',T().byPop],['rare',T().byRare]]){const b=el('button',t);b.setAttribute('aria-pressed',rankBy===w);b.onclick=()=>{rankBy=w;drawBoard()};sg.append(b)}a.append(sg)}
  const ol=el('ol');if(rankBy==='rare'&&B.rare){B.rare.forEach((g,i)=>ol.append(row(g,i,`${T().pts(g.pts)} · ${T().cnt(g.ilce)} · ${clock(g.ms)}`)));a.append(B.games<=MINGAMES?el('p',T().rareL(B.games)):B.rare.length?ol:el('p',T().none));if(B.games>MINGAMES){const n=el('p',T().rareP);n.style.cssText='margin-top:10px;font-size:14px;max-width:70ch';a.append(n)}}
- else{B.top.forEach((g,i)=>ol.append(row(g,i,`${pct(g.pop/total)} · ${T().cnt(g.ilce)}${PACK.solo?'':' · '+T().cntG(g.il)} · ${clock(g.ms)}`)));a.append(B.top.length?ol:el('p',T().none))}
+ else{B.top.forEach((g,i)=>ol.append(row(g,i,`${RAIL?'':pct(g.pop/total)+' · '}${T().cnt(g.ilce)}${PACK.solo?'':' · '+T().cntG(g.il)} · ${clock(g.ms)}`)));a.append(B.top.length?ol:el('p',T().none))}
  if(S.over&&S.found.length&&!S.saved){const b=el('button',T().saveMy);b.style.marginTop='12px';b.onclick=result;a.append(b)}
  const out=[a];
  if(!S.over)out.push(el('p',T().lock));
@@ -327,34 +347,35 @@ const all=()=>{texts();stats();paint();list();rank();wons();drawBoard()};
 const ring=(d,t)=>{const [x,y]=path.centroid(d.f),c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('class','ring r'+(t??4));c.style.setProperty('--a',4/k+'px');c.style.setProperty('--b',46/k+'px');c.addEventListener('animationend',()=>c.remove());$('g').append(c);setTimeout(()=>c.remove(),1500)};
 const guess=raw=>{const q=raw.trim(),key=norm(PACK.src==='de'?q.replace(/^(landkreis|kreis|stadt|lk|kreisfreie stadt)\s+(?=\S)/i,''):q);if(!key||S.over||paused)return;
  if(!S.started){S.started=true;pz()}
- let hit=byName.get(key)||byName.get(ALIAS[key]);$('q').value='';
+ let hit=byName.get(key)||!RAIL&&byName.get(ALIAS[key]);$('q').value='';
  // A close guess stays in the box, to be corrected.
- if(!hit){save();const pv=[...provs.keys()].find(p=>[key,ALIAS[key]].includes(norm(p)));
+ if(!hit){save();const pv=[...provs.keys()].find(p=>[key,RAIL?key:ALIAS[key]].includes(norm(p)));
   if(key==='merkez')say(()=>T().merkez,true);else if(pv)say(()=>T().isprov(pv),true);
   else if(PACK.parts&&D.some(d=>(d.base||d.name).split(/[- ]/).some(w=>norm(w)===key))){$('q').value=q;say(()=>T().part(q),true)}
   else if([...byName.keys()].some(b=>near(key,b))){$('q').value=q;say(()=>T().near(q),true)}else say(()=>T().no(q),true);return}
- if(one()){hit=hit.filter(d=>d.province===S.p);if(!hit.length){save();say(()=>T().other(q),true);return}}
+ if(one()){hit=hit.filter(d=>on(d,S.p));if(!hit.length){save();say(()=>T().other(q),true);return}}
  const add=hit.filter(d=>!S.found.includes(d.id));const was=wonIl(),rare=add.length?rarity(add):null;hit.forEach(d=>ring(d,rare?.t));
  if(!add.length){say(()=>T().dup(hit[0].name),true);return}
  S.found.push(...add.map(d=>d.id));save();paint();stats();list();rank(add.map(d=>d.id));retip();const nw=wonIl().filter(p=>!was.includes(p));wons(nw);if(nw.length&&!one()&&!PACK.solo)cheer(nw);
- say(()=>add.map(d=>`${d.name}${d.name===d.province?'':', '+d.province} +${fmt(d.population)}`).join(' · '),false,rare);
+ say(()=>add.map(d=>RAIL?`${d.name}: ${d.province}`:`${d.name}${d.name===d.province?'':', '+d.province} +${fmt(d.population)}`).join(' · '),false,rare);
  if(S.found.length===pool().length)finish()};
 const ask=(h,p,bs)=>{$('sf').hidden=$('sm').hidden=$('pic').hidden=$('ps').hidden=true;$('dh').textContent=h;$('dp').textContent=p;$('db').replaceChildren(...bs.map(([t,fn,m])=>{const b=document.createElement('button');b.textContent=t;if(m)b.className='main';b.onclick=()=>fn(b);return b}));if(!$('dlg').open)$('dlg').showModal()};
 const close=()=>$('dlg').close();
 const mix=(a,b,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*p+parseInt(b.slice(i,i+2),16)*(1-p)).toString(16).padStart(2,'0')).join('');
 // The share picture: the map with what was found, and no names on it.
 const picture=()=>new Promise(ok=>{const c=document.createElement('canvas'),x=c.getContext('2d'),W=1200,H=675,Y=150,f=new Set(S.found),o=one(),P=s=>new Path2D(s),at=i=>$(i).getAttribute('d')||'';c.width=W;c.height=H;
- x.fillStyle='#faf6ec';x.fillRect(0,0,W,H);x.fillStyle='#22333b';x.font='500 44px Rubik, system-ui, sans-serif';x.fillText(o?T().h1(S.p,pool().length):T().title,36,64);
- x.fillStyle='#5d6d74';{const t=o?`${T().cntO(S.found.length,pool().length)} · ${clock(S.ms)}`:`${T().cntO(S.found.length,D.length)}${groups()?' · '+groups():''} · ${T().pop} ${pct(popOf()/tot())} · ${clock(S.ms)}`;let z=36;do x.font=`400 ${z}px Rubik, system-ui, sans-serif`;while(x.measureText(t).width>W-72&&z-->18);x.fillText(t,36,120)};
- x.save();x.beginPath();x.rect(0,Y,W,H-Y);x.clip();x.fillStyle='#ccdbdc';x.fillRect(0,Y,W,H-Y);
- let s=Math.min(1180/BOX[0],507/BOX[1]),cx=BOX[0]/2,cy=BOX[1]/2;if(o){const b=pool().map(d=>path.bounds(d.f)),a=d3.min(b,q=>q[0][0]),e=d3.min(b,q=>q[0][1]),g=d3.max(b,q=>q[1][0]),h=d3.max(b,q=>q[1][1]);s=Math.min(1080/(g-a),455/(h-e));cx=(a+g)/2;cy=(e+h)/2}
+ x.fillStyle=css('--bg');x.fillRect(0,0,W,H);x.fillStyle=css('--ink');x.font='500 44px Rubik, system-ui, sans-serif';x.fillText(o?T().h1(S.p,pool().length):T().title,36,64);
+ x.fillStyle=css('--soft');{const t=o?`${T().cntO(S.found.length,pool().length)} · ${clock(S.ms)}`:`${T().cntO(S.found.length,D.length)}${groups()?' · '+groups():''}${RAIL?'':` · ${T().pop} ${pct(popOf()/tot())}`} · ${clock(S.ms)}`;let z=36;do x.font=`400 ${z}px Rubik, system-ui, sans-serif`;while(x.measureText(t).width>W-72&&z-->18);x.fillText(t,36,120)};
+ x.save();x.beginPath();x.rect(0,Y,W,H-Y);x.clip();x.fillStyle=css('--sea');x.fillRect(0,Y,W,H-Y);
+ let s=Math.min(1180/BOX[0],507/BOX[1]),cx=BOX[0]/2,cy=BOX[1]/2;if(o){const b=pool().map(d=>path.bounds(RAIL?{type:'Point',coordinates:d.f.geometry.coordinates}:d.f)),a=d3.min(b,q=>q[0][0]),e=d3.min(b,q=>q[0][1]),g=d3.max(b,q=>q[1][0]),h=d3.max(b,q=>q[1][1]);s=Math.min(1080/(g-a),455/(h-e));cx=(a+g)/2;cy=(e+h)/2}
  x.translate(W/2,Y+(H-Y)/2);x.scale(s,s);x.translate(-cx,-cy);x.lineJoin='round';const line=(p,col,w)=>{x.strokeStyle=col;x.lineWidth=w/s;x.stroke(p)};
- x.fillStyle='#efe9da';const land=P(at('land'));x.fill(land);line(land,'#efe9da',4);x.fill(P(at('base')));
- for(const d of D){const c0=col.get(d.province),out=o&&d.province!==S.p,p=P(path(d.f));x.fillStyle=out?'#efe9da':f.has(d.id)?c0:mix(c0,'#fffdf8',.3);x.fill(p);line(p,out?'#ddd6c4':mix(c0,'#fffdf8',.62),o?1.6:.7)}
- line(P(at('mesh')),'#8d8f86',o?1.6:1);const l=P(at('lakes'));x.fillStyle='#ccdbdc';x.fill(l);line(l,'#a3babd',.8);if(o)line(P(merged.get(S.p)),'#22333b',2.5);x.restore();c.toBlob(ok,'image/png')});
+ x.fillStyle=css('--land');const land=P(at('land'));x.fill(land);line(land,css('--land'),4);x.fill(P(at('base')));
+ if(RAIL){const l=P(at('lakes')),z=o?1.5:1;x.fillStyle=css('--sea');x.fill(l);x.lineCap='round';for(const [p,c] of col){x.globalAlpha=o&&p!==S.p?.18:1;line(P(merged.get(p)),c,4*z)}x.globalAlpha=1;for(const d of D){if(o&&!on(d,S.p))continue;const c=d.gs.length>1&&d.province!=='M1A, M1B'?css('--ink'):col.get(d.gs[0]),p=P(`M${d.at}h.01`);line(p,c,(d.gs.length>1?11:9)*z);if(!f.has(d.id))line(p,css('--card'),(d.gs.length>1?7:5.4)*z)}x.restore();return c.toBlob(ok,'image/png')}
+ for(const d of D){const c0=hex(col.get(d.province)),out=o&&d.province!==S.p,p=P(path(d.f));x.fillStyle=out?css('--land'):f.has(d.id)?c0:mix(c0,css('--un'),parseFloat(css('--u'))/100);x.fill(p);line(p,out?css('--line'):mix(c0,css('--un'),parseFloat(css('--e'))/100),o?1.6:.7)}
+ line(P(at('mesh')),css('--mesh'),o?1.6:1);const l=P(at('lakes'));x.fillStyle=css('--sea');x.fill(l);line(l,css('--shore'),.8);if(o)line(P(merged.get(S.p)),css('--ink'),2.5);x.restore();c.toBlob(ok,'image/png')});
 const shareText=()=>{const n=S.found.length,t=clock(S.ms),N=pool().length,l=location.origin+location.pathname+'?oyun='+PACK.url;
  if(mode==='day')return T().shD(dayName(),n,N,t)+'\n'+'🟩'.repeat(n)+'⬜'.repeat(N-n)+(API?`\n${l}#gunun-ili`:'');
- if(mode==='il')return T().shO(S.p,n,N,t)+(API?`\n${l}#il=${pool()[0].plate}`:'');
+ if(mode==='il')return T().shO(S.p,n,N,t)+(API?`\n${l}#il=${plate(S.p)}`:'');
  return T().title+'\n'+T().shT(T().cntO(n,D.length),groups(),pct(popOf()/tot()),t)+(API?'\n'+l:'')};
 let picUrl='';
 const result=()=>{const g=S,n=S.found.length,N=pool().length,hd=hardGame()?'\n'+T().hard:'',pt=points();
@@ -372,15 +393,15 @@ const result=()=>{const g=S,n=S.found.length,N=pool().length,hd=hardGame()?'\n'+
  // The daily il stays a surprise for friends, so it is shared as text only.
  if(mode!=='day')picture().then(x=>{if(!x||S!==g||!$('dlg').open||$('dh').textContent!==T().done)return;blob=x;URL.revokeObjectURL(picUrl);picUrl=URL.createObjectURL(x);$('pic').src=picUrl;$('pic').alt=body;$('pic').hidden=false})};
 const finish=()=>{S.hard=hard&&!S.hinted;S.over=true;S.gid=crypto.randomUUID();paused=false;
- if(mode==='il'){const k=pool()[0].plate,b=best[k],n=S.found.length;if(n&&(!b||n>b[0]||n===b[0]&&S.ms<b[1])){S.record=!!b;best[k]=[n,Math.round(S.ms)];try{localStorage.setItem(KEY+'-best',JSON.stringify(best))}catch{}}}
+ if(mode==='il'){const k=plate(S.p),b=best[k],n=S.found.length;if(n&&(!b||n>b[0]||n===b[0]&&S.ms<b[1])){S.record=!!b;best[k]=[n,Math.round(S.ms)];try{localStorage.setItem(KEY+'-best',JSON.stringify(best))}catch{}}}
  if(one())opened.add(S.p);save();say(()=>mode==='day'?T().dayDone:T().done);all();const g=S;result();send().then(()=>{if(S===g&&$('dlg').open&&$('sm').hidden&&!$('nm').matches(':focus')&&!$('sf').hidden&&points()&&!$('dp').textContent.includes(T().ptsR('').trim()))$('dp').textContent+='\n'+T().ptsR(points())}).catch(()=>{if(mode==='day')Qbad=true;drawBoard()})};
 // Goes through what was missed, the most populous first.
 const review=i=>{const f=new Set(S.found),ds=pool().filter(d=>!f.has(d.id)).sort((a,b)=>b.population-a.population).slice(0,50);if(!ds.length)return;$('cheer').replaceChildren();R=(i+ds.length)%ds.length+1;const d=ds[R-1];
- $('rn').textContent=d.name===d.province?d.name:`${d.name}, ${d.province}`;$('rp').textContent=T().ppl2(fmt(d.population))+(FACTS[d.id]?'. '+FACTS[d.id][LI[lang]]:'.');$('rc').textContent=`${R} / ${ds.length}`;
- $('rev').hidden=false;$('zb').hidden=true;{const m=$('map'),a=Math.min(m.clientWidth/BOX[0],m.clientHeight/BOX[1])*BOX[1],c=$('rev').offsetHeight+12,wide=m.clientWidth>1000;goIl(d.province,wide?.62:Math.min(.8,(m.clientHeight-c)*.85/a),wide?.1:c/2/a)}spot(d);chip()};
+ $('rn').textContent=d.name===d.province?d.name:`${d.name}${RAIL?': ':', '}${d.province}`;$('rp').textContent=RAIL?where(d):T().ppl2(fmt(d.population))+(FACTS[d.id]?'. '+FACTS[d.id][LI[lang]]:'.');$('rc').textContent=`${R} / ${ds.length}`;
+ $('rev').hidden=false;$('zb').hidden=true;{const m=$('map'),a=Math.min(m.clientWidth/BOX[0],m.clientHeight/BOX[1])*BOX[1],c=$('rev').offsetHeight+12,wide=m.clientWidth>1000;goIl(RAIL?one()?S.p:d.gs[0]:d.province,wide?.62:Math.min(.8,(m.clientHeight-c)*.85/a),wide?.1:c/2/a)}spot(d);chip()};
 const endReview=()=>{if(!R)return;R=null;$('rev').hidden=true;$('zb').hidden=false;spot(null);chip()};
 $('revb').onclick=()=>review(0);$('rl').onclick=()=>review(R-2);$('rr').onclick=()=>review(R);$('rx').onclick=()=>{endReview();home()};
-const pick=()=>{endReview();const o=[...provs].filter(([,ds])=>ds.length>2).map(([p,ds])=>{const e=el('option',`${p} (${ds.length})`+(best[ds[0].plate]?' · '+T().best(best[ds[0].plate][0],ds.length,clock(best[ds[0].plate][1])):''));e.value=p;return e});
+const pick=()=>{endReview();const o=[...provs].filter(([,ds])=>ds.length>2).map(([p,ds])=>{const e=el('option',`${p} (${ds.length})`+(best[plate(p)]?' · '+T().best(best[plate(p)][0],ds.length,clock(best[plate(p)][1])):''));e.value=p;return e});
  const play=p=>{close();go('il',p)};ask(T().pick,T().pickP,[[T().play,()=>play($('ps').value),1],[T().rnd,()=>{const a=[...provs.keys()].filter(p=>p!==S.p&&provs.get(p).length>2);play(a[Math.floor(Math.random()*a.length)])}]]);
  $('ps').replaceChildren(...o);$('ps').setAttribute('aria-label',T().pick);$('ps').value=(mode==='il'?S:read('il')).p||[...provs].sort((a,b)=>b[1].length-a[1].length)[0][0];$('ps').hidden=false};
 // Switches game. The one you leave stays saved and paused.
@@ -405,27 +426,45 @@ if(!HOME)addEventListener('pagehide',save);
 $('pz').onclick=()=>pause(!paused);$('res').onclick=()=>{if(!intro())return pause(false);if(S.day!==today())return go('day');S.started=true;save();say(()=>'');all();home();$('q').focus()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 // ---- The list of games
-const HX={tr:{h:'Oyunlar',tr:'Türkiye',de:'Almanya',be:'Berlin',day:'Günün ili',dayA:'Her gün herkese aynı il, tek hak.',going:t=>`Devam et: ${t}`,over:t=>`Son oyunun: ${t}`,dayOver:t=>`Bugün: ${t}`,ready:'Bugünkü il hazır',src:'Sınırlar:'},
-en:{h:'Games',tr:'Türkiye',de:'Germany',be:'Berlin',day:'Daily il',dayA:'The same province for everyone each day, one try.',going:t=>`Continue: ${t}`,over:t=>`Last game: ${t}`,dayOver:t=>`Today: ${t}`,ready:'Today’s il is ready',src:'Borders:'},
-de:{h:'Spiele',tr:'Türkei',de:'Deutschland',be:'Berlin',day:'Provinz des Tages',dayA:'Jeden Tag dieselbe Provinz für alle, ein Versuch.',going:t=>`Weiterspielen: ${t}`,over:t=>`Letztes Spiel: ${t}`,dayOver:t=>`Heute: ${t}`,ready:'Die heutige Provinz ist bereit',src:'Grenzen:'}};
+const HX={tr:{h:'Oyunlar',tr:'Türkiye',de:'Almanya',be:'Berlin',ist:'İstanbul',day:'Günün ili',dayA:'Her gün herkese aynı il, tek hak.',going:t=>`Devam et: ${t}`,over:t=>`Son oyunun: ${t}`,dayOver:t=>`Bugün: ${t}`,ready:'Bugünkü il hazır',src:'Sınırlar:'},
+en:{h:'Games',tr:'Türkiye',de:'Germany',be:'Berlin',ist:'İstanbul',day:'Daily il',dayA:'The same province for everyone each day, one try.',going:t=>`Continue: ${t}`,over:t=>`Last game: ${t}`,dayOver:t=>`Today: ${t}`,ready:'Today’s il is ready',src:'Borders:'},
+de:{h:'Spiele',tr:'Türkei',de:'Deutschland',be:'Berlin',ist:'İstanbul',day:'Provinz des Tages',dayA:'Jeden Tag dieselbe Provinz für alle, ein Versuch.',going:t=>`Weiterspielen: ${t}`,over:t=>`Letztes Spiel: ${t}`,dayOver:t=>`Heute: ${t}`,ready:'Die heutige Provinz ist bereit',src:'Grenzen:'}};
 const home0=()=>{const H=HX[lang],get=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch{return {}}};document.documentElement.lang=lang;document.title=$('hh').textContent=H.h;$('hl').textContent=LANGS[(LANGS.indexOf(lang)+1)%LANGS.length].toUpperCase();
  const card=(href,pic,name,about,st)=>{const a=el('a',null,...(pic?[Object.assign(el('img'),{src:pic,alt:'',width:800,height:400})]:[]),el('div',null,el('b',name),el('span',about),...(st?[el('em',st)]:[])));a.href=href;return a};
- $('hg').replaceChildren(...['tr','de','be'].flatMap(c=>{const g=el('div');g.className='cards';for(const p of Object.values(PACKS).filter(p=>p.land===c)){const o=get(p.key),n=o.found?.length,t=`${n} / ${p.n}, ${clock(o.ms||0)}`;g.append(card('?oyun='+p.url,p.pic,p[lang].name,p[lang].about,n?(o.over?H.over:H.going)(t):''))}
+ $('hg').replaceChildren(...['tr','ist','de','be'].flatMap(c=>{const g=el('div');g.className='cards';for(const p of Object.values(PACKS).filter(p=>p.land===c)){const o=get(p.key),n=o.found?.length,t=`${n} / ${p.n}, ${clock(o.ms||0)}`;g.append(card('?oyun='+p.url,p.pic,p[lang].name,p[lang].about,n?(o.over?H.over:H.going)(t):''))}
   if(c==='tr'){const o=get('ilce-game-v1-day'),td=o.day===today(),n=o.found?.length||0,a=card('?oyun=ilceler#gunun-ili','',H.day,H.dayA,td&&o.over?H.dayOver(`${o.p}, ${n} ilçe, ${clock(o.ms)}`):td&&o.started?H.going(`${n} ilçe, ${clock(o.ms)}`):H.ready);a.className='day';g.append(a)}
   return [el('h2',H[c]),g]}));
- $('hn').innerHTML=H.src+' <a href="https://data.humdata.org/dataset/cod-ab-tur">OCHA / HDX</a> · © <a href="https://www.bkg.bund.de">BKG</a> (2025) <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a> · <a href="https://gdi.berlin.de">Geoportal Berlin</a>'};
-let FACTS={};
+ $('hn').innerHTML=H.src+' <a href="https://data.humdata.org/dataset/cod-ab-tur">OCHA / HDX</a> · © <a href="https://www.bkg.bund.de">BKG</a> (2025) <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a> · <a href="https://gdi.berlin.de">Geoportal Berlin</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL)'};
+let FACTS={},badges=()=>{};
+// The rail map: coast, lines in their own colours, a dot for every station, and the name of each line at one of its ends.
+const drawRail=(topo,g)=>{const [W,H]=BOX,poly=r=>path({type:'MultiPolygon',coordinates:r})||'',xy=d=>path.projection()(d.f.geometry.coordinates);
+ $('land').setAttribute('d',poly(topo.land));$('lakes').setAttribute('d',poly(topo.lakes));$('ds').before($('lakes'));
+ const add=(id,before)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','g');e.id=id;before?$('ds').before(e):$('ds').after(e);return e};add('ls',true);add('bs',false);
+ for(const l of topo.lines){col.set(l.id,l.color);merged.set(l.id,path({type:'MultiLineString',coordinates:l.path}))}
+ d3.select('#ls').selectAll('g').data(topo.lines).join('g').attr('data-l',l=>l.id).style('--c',l=>l.color).html(l=>`<path class="hl"/><path class="ln"/><path class="ht"/>`).selectAll('path').attr('d',function(){return merged.get(this.parentNode.dataset.l)});
+ sel=d3.select('#ds').selectAll('g').data(D).join('g').style('--c',d=>d.gs.length>1&&d.province!=='M1A, M1B'?'var(--ink)':col.get(d.gs[0]));
+ sel.classed('x',d=>d.gs.length>1).html('<path class="o"/><path class="i"/><path class="ht"/>').selectAll('path').attr('d',function(){return `M${xy(this.parentNode.__data__)}h0`});
+ // Each name goes to the end of the line that is furthest from other stations, and points away from the line.
+ const P=D.map(d=>[d,xy(d)]),free=(d)=>d3.min(P.filter(([x])=>x!==d&&!x.gs.some(l=>d.gs.includes(l)&&d.gs.length===1)),([,q])=>Math.hypot(q[0]-xy(d)[0],q[1]-xy(d)[1]))??0,put=topo.lines.map(l=>{const ds=provs.get(l.id),[a,b]=[[ds[0],ds[1]],[ds.at(-1),ds.at(-2)]].sort((p,q)=>q[0].gs.length>1!==p[0].gs.length>1?p[0].gs.length-q[0].gs.length:free(q[0])-free(p[0]))[0],p=xy(a),o=xy(b),n=Math.hypot(p[0]-o[0],p[1]-o[1])||1;return {l,p,v:[(p[0]-o[0])/n,(p[1]-o[1])/n]}});
+ const bs=d3.select('#bs').selectAll('g').data(put).join('g').attr('data-l',x=>x.l.id).style('--c',x=>x.l.color);
+ bs.each(function(x){const w=x.l.id.length*6.6+10,c=d3.color(x.l.color),t=.299*c.r+.587*c.g+.114*c.b>150?'#1c1f23':'#fff';this.innerHTML=`<rect x="${-w/2}" y="-9" width="${w}" height="18" rx="4"/><text y=".5" fill="${t}">${x.l.id}</text>`;x.w=w});
+ // Names keep their size on screen. One that would cover another waits until there is room.
+ badges=()=>{const q0=Math.min($('map').clientWidth/W,$('map').clientHeight/H)||1,q=q0*k,seen=[];$('svg').style.setProperty('--z',Math.max(.7,Math.min(1.9,Math.sqrt(q)*.95)));
+  bs.each(function({l,p,v,w}){const wide=w>40,m=(w/2+4)/q0,x=Math.max(m,Math.min(W-m,p[0]+(wide?0:v[0]*(w/2+9)/q))),y=p[1]+(wide?-19:v[1]*18)/q,b=[x*q,y*q,w/2+1],off=seen.some(o=>Math.abs(o[0]-b[0])<o[2]+b[2]&&Math.abs(o[1]-b[1])<19)&&l.id!==focus||one()&&l.id!==S.p;
+   this.setAttribute('display',off?'none':'');if(!off)seen.push(b);this.setAttribute('transform',`translate(${x},${y}) scale(${1/q})`)})};badges()};
 if(HOME){document.documentElement.classList.add('home');$('home').hidden=false;home0();$('hl').onclick=()=>{lang=LANGS[(LANGS.indexOf(lang)+1)%LANGS.length];try{localStorage.setItem(SET+'-lang',lang)}catch{}home0()};addEventListener('pageshow',e=>{if(e.persisted)home0()})}
 else texts();
 if(!HOME)(async()=>{try{
- const [topo,water,facts]=await Promise.all([PACK.topo||'turkey-ilce.json',PACK.water||'water.json',PACK.facts].map(async u=>{const r=await fetch(u);if(!r.ok)throw r.status;return r.json()}));
- FACTS=facts;PACK.shape?.(topo);const fc=topojson.feature(topo,topo.objects.ilce);D=fc.features.map(f=>({...f.properties,f}));for(const d of D)if(typeof d.keys==='string')d.keys=d.keys.split('|').filter(Boolean);
+ const [topo,water,facts]=await Promise.all((RAIL?[PACK.topo]:[PACK.topo||'turkey-ilce.json',PACK.water||'water.json',PACK.facts]).map(async u=>{const r=await fetch(u);if(!r.ok)throw r.status;return r.json()}));
+ FACTS=facts||{};PACK.shape?.(topo);const pt=at=>({type:'Point',coordinates:at}),fc=RAIL?{type:'FeatureCollection',features:topo.stations.map(({at,lines,...d})=>({type:'Feature',geometry:pt(at),properties:{...d,gs:lines,province:lines.join(', '),population:1}}))}:topojson.feature(topo,topo.objects.ilce);D=fc.features.map(f=>({...f.properties,f}));for(const d of D)if(typeof d.keys==='string')d.keys=d.keys.split('|').filter(Boolean);
  D.sort((a,b)=>a.name.localeCompare(b.name,'tr'));total=d3.sum(D,d=>d.population);
  for(const d of D){byId.set(d.id,d);for(const n of new Set([d.base||d.name,...d.keys||[]].flatMap(x=>[norm(x),norm(x.replace(/ä/gi,'ae').replace(/ö/gi,'oe').replace(/ü/gi,'ue'))])))byName.has(n)?byName.get(n).push(d):byName.set(n,[d])}
- for(const d of [...D].sort((a,b)=>a.province.localeCompare(b.province,'tr')))provs.has(d.province)?provs.get(d.province).push(d):provs.set(d.province,[d]);
+ if(RAIL)for(const l of topo.lines)provs.set(l.id,l.ids.map(i=>byId.get(i)));
+ else for(const d of [...D].sort((a,b)=>a.province.localeCompare(b.province,'tr')))provs.has(d.province)?provs.get(d.province).push(d):provs.set(d.province,[d]);
  S.found=S.found.filter(i=>byId.has(i));
- const [W,H]=BOX;path=d3.geoPath(d3.geoIdentity().reflectY(true).fitExtent([[6,6],[W-6,H-6]],fc));
+ const [W,H]=BOX;path=d3.geoPath(d3.geoIdentity().reflectY(true).fitExtent(RAIL?[[40,34],[W-40,H-34]]:[[6,6],[W-6,H-6]],fc));
  const svg=d3.select('#svg').attr('viewBox',`0 0 ${W} ${H}`),g=d3.select('#g');
+ if(RAIL)drawRail(topo,g);else{
  const O=topo.objects.ilce,gs=O.geometries,adj=new Map([...provs.keys()].map(p=>[p,new Set()]));
  topojson.neighbors(gs).forEach((ns,i)=>ns.forEach(j=>{const a=gs[i].properties.province,b=gs[j].properties.province;if(a!==b)adj.get(a).add(b)}));
  // Four colours are enough for any map: always colour the il with the fewest choices left, and step back when stuck.
@@ -437,40 +476,40 @@ if(!HOME)(async()=>{try{
  for(const l of ['land','lakes'])$(l).setAttribute('d',path(topojson.feature(water,water.objects[l])));
  $('base').setAttribute('d',path(topojson.merge(topo,gs)));
  $('mesh').setAttribute('d',path(topojson.mesh(topo,O,(a,b)=>a.properties.province!==b.properties.province)));
- sel=d3.select('#ds').selectAll('path').data(D).join('path').attr('d',d=>path(d.f)).style('--c',d=>col.get(d.province));
+ sel=d3.select('#ds').selectAll('path').data(D).join('path').attr('d',d=>path(d.f)).style('--c',d=>col.get(d.province));}
  const tip=$('tip'),merc=(lon,lat)=>[6378137*lon*Math.PI/180,6378137*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))];
  for(const d of D)d.at=d.lon?path.projection()(merc(d.lon,d.lat)):path.centroid(d.f);
  let cur=null;
  const place=()=>{if(!cur)return;const m=$('g').getScreenCTM(),b=$('map').getBoundingClientRect(),q=new DOMPoint(...cur.at).matrixTransform(m),x=q.x-b.left,y=q.y-b.top;
   tip.style.left=Math.max(4,Math.min(x-tip.offsetWidth/2,b.width-tip.offsetWidth-4))+'px';tip.style.top=Math.max(4,Math.min(y-tip.offsetHeight-10<4?y+10:y-tip.offsetHeight-10,b.height-tip.offsetHeight-4))+'px'};
- const unpin=()=>{if(!pin)return;pin=null;if(!R)sel.classed('look',false);$('ro').querySelector('.on')?.classList.remove('on')};
+ const unpin=()=>{if(!pin)return;pin=null;if(!R)sel.classed('look',false);$('ro').querySelectorAll('.on').forEach(l=>l.classList.remove('on'))};
  const hide=()=>{unpin();cur=null;tip.hidden=true;$('dots').setAttribute('hidden','')};
- tipFor=(t,d)=>{const ok=S.over||S.found.includes(d.id);if(!ok&&hard)return false;if(!ok&&S.started&&!S.hinted){S.hinted=true;save()}t.textContent=ok?`${d.name}, ${d.province}: ${fmt(d.population)}`:T().hint(fmt(d.population));if(facts[d.id]){const x=document.createElement('small');const f=facts[d.id][LI[lang]];x.textContent=ok?f:f.replace(new RegExp('(?<!\\p{L})'+(d.base||d.name)+'(?!\\p{L})','gu'),'•••');t.append(x)}return true};
+ tipFor=(t,d)=>{const ok=S.over||S.found.includes(d.id);if(!ok&&hard)return false;if(!ok&&S.started&&!S.hinted){S.hinted=true;save()}t.textContent=ok?`${d.name}, ${d.province}: ${fmt(d.population)}`:T().hint(fmt(d.population));if(RAIL){t.textContent=ok?`${d.name}: ${d.province}`:'?';t.append(el('small',where(d)))}else if(facts[d.id]){const x=document.createElement('small');const f=facts[d.id][LI[lang]];x.textContent=ok?f:f.replace(new RegExp('(?<!\\p{L})'+(d.base||d.name)+'(?!\\p{L})','gu'),'•••');t.append(x)}return true};
  // A place picked in the list stays outlined; pointing at others shows their fact for a moment.
  const rest=d=>pin&&d?.id!==pin?show(null,byId.get(pin)):hide();
- const show=(e,d)=>{if(R||one()&&d.province!==S.p)return;if(e?.type==='click'&&d.id!==pin)unpin();if(e?.type==='pointermove'&&!e.movementX&&!e.movementY)return;const ok=S.over||S.found.includes(d.id);if(!ok&&(hard||focus&&d.province!==focus))return rest(d);cur=d;tipFor(tip,d);tip.hidden=false;
+ const show=(e,d)=>{if(R||one()&&!on(d,S.p))return;if(e?.type==='click'&&d.id!==pin)unpin();if(e?.type==='pointermove'&&!e.movementX&&!e.movementY)return;const ok=S.over||S.found.includes(d.id);if(!ok&&(hard||focus&&!on(d,focus)))return rest(d);cur=d;tipFor(tip,d);tip.hidden=false;
   for(const o of $('dots').children)o.setAttribute('d',`M${d.at}h0`);$('dots').style.setProperty('--c',col.get(d.province));$('dots').toggleAttribute('hidden',!d.lon);place()};
  sel.on('pointermove click',show).on('pointerleave',()=>rest());
- const zoom=d3.zoom().scaleExtent([1,40]).translateExtent([[-W/2,-H/2],[W*1.5,H*1.5]]).on('zoom',e=>{k=e.transform.k;g.attr('transform',e.transform);rsize();place()});
+ const zoom=d3.zoom().scaleExtent([1,40]).translateExtent([[-W/2,-H/2],[W*1.5,H*1.5]]).on('zoom',e=>{k=e.transform.k;g.attr('transform',e.transform);rsize();badges();place()});
  svg.call(zoom).on('dblclick.zoom',null);
  // The name of the region in view, faintly. A game about the regions themselves shows it only once it is found.
- const rsize=()=>{const t=$('rn');if(!t.textContent)return;const q=Math.min($('map').clientWidth/W,$('map').clientHeight/H)*k,w=(t._b[1][0]-t._b[0][0])*q;t.setAttribute('font-size',Math.max(11,Math.min(24,w*.9/t.textContent.length/.62))/q)};
- rname=()=>{const t=$('rn'),ds=focus&&!R?provs.get(focus):null,one1=ds?.length===1&&!S.over&&!S.found.includes(ds[0].id);t.textContent=ds&&!one1?focus:'';if(!t.textContent)return;const fc={type:'FeatureCollection',features:ds.map(d=>d.f)},c=path.centroid(fc);t._b=path.bounds(fc);t.setAttribute('x',c[0]);t.setAttribute('y',c[1]);rsize()};
- addEventListener('resize',rsize);
- const setFocus=p=>{focus=p;$('fl').setAttribute('d',p?merged.get(p):'');chip()};
+ const rsize=()=>{const t=$('rg');if(RAIL||!t.textContent)return;const q=Math.min($('map').clientWidth/W,$('map').clientHeight/H)*k,w=(t._b[1][0]-t._b[0][0])*q;t.setAttribute('font-size',Math.max(11,Math.min(24,w*.9/t.textContent.length/.62))/q)};
+ rname=()=>{if(RAIL)return;const t=$('rg'),ds=focus&&!R?provs.get(focus):null,one1=ds?.length===1&&!S.over&&!S.found.includes(ds[0].id);t.textContent=ds&&!one1?focus:'';if(!t.textContent)return;const fc={type:'FeatureCollection',features:ds.map(d=>d.f)},c=path.centroid(fc);t._b=path.bounds(fc);t.setAttribute('x',c[0]);t.setAttribute('y',c[1]);rsize()};
+ addEventListener('resize',()=>{rsize();badges()});
+ const setFocus=p=>{focus=p;$('fl').setAttribute('d',p?merged.get(p):'');if(RAIL)paint();chip()};
  zoomOut=()=>{hide();if(one()){endReview();return goIl(S.p)}endReview();setFocus(null);svg.transition().duration(450).call(zoom.transform,d3.zoomIdentity)};
  const zoomIl=(p,fit=.8,up=0)=>{const bs=provs.get(p).map(d=>path.bounds(d.f)),x0=d3.min(bs,b=>b[0][0]),y0=d3.min(bs,b=>b[0][1]),x1=d3.max(bs,b=>b[1][0]),y1=d3.max(bs,b=>b[1][1]),s=Math.min(40,fit/Math.max((x1-x0)/W,(y1-y0)/H));setFocus(p);
   svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(W/2-s*(x0+x1)/2,H*(.5-up)-s*(y0+y1)/2).scale(s))};
- goIl=zoomIl;home=zoomOut;retip=()=>{if(cur){const p=pin;show(null,cur);if(p)sel.classed('look',x=>x.id===p)}};
+ goIl=zoomIl;home=zoomOut;if(RAIL)for(const i of ['ls','bs'])$(i).onclick=e=>{const l=e.target.closest('[data-l]')?.dataset.l;if(!l||R||one())return;e.stopPropagation();hide();l===focus?zoomOut():zoomIl(l)};retip=()=>{if(cur){const p=pin;show(null,cur);if(p)sel.classed('look',x=>x.id===p)}};
  // A click in the list: centre the map on that place, outline it and show its fact.
- look=d=>{endReview();hide();const size=p=>{const b=path.bounds(p);return Math.max((b[1][0]-b[0][0])/W,(b[1][1]-b[0][1])/H)},own=size(d.f),all=provs.get(d.province).length>1?size({type:'FeatureCollection',features:provs.get(d.province).map(x=>x.f)}):2*own,s=Math.max(1,Math.min(40,Math.max(.8/all,.12/own),.5/own)),[x,y]=d.at;
-  setFocus(d.province);pin=d.id;show(null,d);
+ look=d=>{endReview();hide();const size=p=>{if(RAIL)return 1;const b=path.bounds(p);return Math.max((b[1][0]-b[0][0])/W,(b[1][1]-b[0][1])/H)},own=size(d.f),all=!RAIL&&provs.get(d.province).length>1?size({type:'FeatureCollection',features:provs.get(d.province).map(x=>x.f)}):2*own,s=RAIL?6:Math.max(1,Math.min(40,Math.max(.8/all,.12/own),.5/own)),[x,y]=d.at;
+  setFocus(RAIL?one()?S.p:null:d.province);pin=d.id;show(null,d);
   // On phones part of the map can be under the header or below the screen: centre in the part that shows, or scroll if too little does.
   const m=$('map').getBoundingClientRect(),hd=document.querySelector('.top').getBoundingClientRect().bottom;let a=Math.max(m.top,hd),z=Math.min(m.bottom,innerHeight);if(z-a<160){scrollBy({top:m.top-hd,behavior:'smooth'});a=m.top;z=m.bottom}const up=((a+z)/2-m.top-m.height/2)/Math.min(m.width/W,m.height/H);
- sel.classed('look',x=>x===d).filter(x=>x===d).raise();[...$('ro').children].find(l=>l.dataset.id===d.id)?.classList.add('on');
+ sel.classed('look',x=>x===d).filter(x=>x===d).raise();for(const l of $('ro').children)if(l.dataset.id===d.id)l.classList.add('on');
   svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(W/2-s*x,H/2+up-s*y).scale(s));};
  spot=d=>{sel.classed('look',x=>x===d);if(d){cur=null;tip.hidden=true;for(const o of $('dots').children)o.setAttribute('d',`M${d.at}h0`);$('dots').style.setProperty('--c',col.get(d.province));$('dots').toggleAttribute('hidden',!d.lon);sel.filter(x=>x===d).raise()}else $('dots').setAttribute('hidden','')};
- sel.on('click.il',(e,d)=>{e.stopPropagation();if(R||one())return;if(d.province!==focus){zoomIl(d.province);show(e,d)}});
+ sel.on('click.il',(e,d)=>{e.stopPropagation();if(R||one()||RAIL)return;if(d.province!==focus){zoomIl(d.province);show(e,d)}});
  svg.on('click',()=>{hide();if(focus&&!R&&!one())zoomOut()});$('chip').onclick=zoomOut;
  addEventListener('keydown',e=>{if(R&&!$('dlg').open&&!e.target.matches('input')){if(e.key==='ArrowLeft')return review(R-2);if(e.key==='ArrowRight')return review(R)}if(e.key==='Escape'&&focus&&!$('dlg').open)zoomOut()});
  const by=f=>svg.transition().duration(200).call(zoom.scaleBy,f);
@@ -479,7 +518,7 @@ if(!HOME)(async()=>{try{
  try{$('nm').value=localStorage.getItem(SET+'-name')||''}catch{}if(S.over&&!S.gid&&S.found.length)S.gid=crypto.randomUUID();
  // A shared link opens the daily il or one il; otherwise the last game played.
  const link=location.hash.match(/^#(gunun-ili|il=(\d+))$/);let m0='full';try{m0=localStorage.getItem(KEY+'-mode')}catch{}if(!MODES.includes(m0)||link&&MODES.length<2||m0==='il'&&!provs.has(read('il').p))m0='full';
- if(link)history.replaceState(null,'',location.pathname+location.search);const lp=link?.[2]&&[...provs].find(([,d])=>d[0].plate===+link[2])?.[0];
+ if(link)history.replaceState(null,'',location.pathname+location.search);const lp=link?.[2]&&[...provs.keys()].find(p=>plate(p)===+link[2]);
  if(MODES.length<2)go('full');else if(link&&!link[2]&&MODES.includes('day'))go('day');else if(lp)go('il',lp);else go(m0);
  if(!(mode==='full'&&S.over&&!S.sent&&S.found.length))load();
 }catch(e){console.error(e);say(()=>T().fail,true)}})();
