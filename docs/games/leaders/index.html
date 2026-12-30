@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Guess the leader</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="description" content="US presidents, Turkish presidents and German chancellors as pixel art figures on a timeline. Who is who?">
+<meta property="og:title" content="Guess the leader">
+<meta property="og:description" content="US presidents, Turkish presidents and German chancellors as pixel art figures on a timeline. Who is who?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://blog.baslare.net/games/leaders/">
+<meta property="og:image" content="https://blog.baslare.net/games/cards/leaders-us.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="400">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://blog.baslare.net/games/leaders/">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f8fb;--sea:#cfd9e8;--shore:#9fb1cc;--land:#eeedf2;--line:#dedde6;--ink:#262a42;--soft:#5e6178;--acc:#5b4f88;--on:#fff;--card:#ffffff;--un:#ffffff;--halo:#ffffff;--track:#e7e6ee;--knob:#c3c2d0;--field:#adacbf;--mesh:#85869c;--coast:#8f9cb8;--focus:#9a90c8;--bad:#a63a48;--tip:#262a42;--tipt:#fff;--u:20%;--h:40%;--e:52%;--d:88%;--dm:#000000;--r1:#6d3f78;--r2:#e2b3b8;--r3:#c3d3e8;--lm:100%;--p1:#6f93c0;--p2:#c0686f;--p3:#6d578f;--p4:#c8a0c0;--cs:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{color-scheme:var(--cs)}
+body{margin:0;height:var(--vh,100dvh);min-height:330px;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+button:hover{border-color:var(--acc)}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:500}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.top{display:grid;grid-template-columns:1fr auto auto auto;gap:6px 10px;align-items:center;padding:8px max(16px,2.5vw)}
+h1{margin:0;font-size:clamp(18px,2.2vw,22px);font-weight:700;line-height:1.15}
+.tabs{grid-column:1/-1;display:flex;gap:6px;align-items:center}.tabs button{min-height:36px;padding:0 14px}.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:500}
+#home{padding:6px 8px;color:var(--soft);text-decoration:none}#home:hover{color:var(--ink)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}.num b{font-size:22px;font-weight:700}
+#t{color:var(--soft)}
+form{grid-column:1/-1;display:flex;gap:8px}
+#q{flex:1;height:46px;padding:0 14px;border:1px solid var(--field);border-radius:10px;background:var(--card);font-size:18px}
+.row{grid-column:1/-1;display:flex;gap:8px;align-items:start}.row button{flex:none}
+#msg{flex:1;margin:0;height:2.8em;overflow:auto;font-size:15px;color:var(--soft)}
+#msg b{color:var(--ink);font-weight:500}
+#msg.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#stage{position:relative;overflow:hidden;background:var(--sky,var(--sea))}
+#bg{position:absolute;left:0;top:0;image-rendering:pixelated}
+#sc{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;touch-action:pan-x}
+#sc::-webkit-scrollbar{display:none}#sc.drag{cursor:grabbing}
+#in{position:relative;height:100%}
+.f{position:absolute;bottom:0;padding:0;border:0;border-radius:8px;background:none;min-height:0;display:grid;grid-template-rows:auto 66px;justify-items:center;cursor:inherit;transform:translateX(-50%);touch-action:pan-x}
+.f canvas{display:block;image-rendering:pixelated;width:calc(48px*var(--z));height:calc(82px*var(--z));margin:0 calc(-4px*var(--z))}
+.f.now canvas{animation:hop .5s}@keyframes hop{30%{transform:translateY(-22px)}60%{transform:none}80%{transform:translateY(-7px)}}
+.f span{display:block;align-self:start;margin-top:15px;font-size:13px;line-height:1.2;text-align:center;color:var(--soft);font-variant-numeric:tabular-nums}
+.f em{display:block;font-style:normal;white-space:nowrap}
+.f canvas{opacity:.5;transition:opacity .2s}.f.sel canvas{opacity:1}.f.sel em{color:var(--ink);font-weight:500}
+#arrow{position:absolute;width:0;height:0;border:11px solid transparent;border-top:14px solid var(--ink);border-bottom:0;transform:translateX(-50%);pointer-events:none}
+.f strong{display:block;color:var(--ink);font-size:14px;font-weight:500;line-height:1.1;max-width:calc(39px*var(--z))}
+.f i{display:block;width:58px;height:8px;margin:3px auto 4px;border-radius:4px;background:var(--knob)}
+.f.miss strong{color:var(--bad)}
+.f:focus-visible{outline-offset:-3px}
+.term{position:absolute;bottom:55px;height:8px;border-right:2px solid var(--bg);background:var(--knob)}
+.term.ok{background:var(--acc)}.term.miss{background:var(--bad)}
+.nav{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:10px max(16px,2.5vw) 10px;border-top:1px solid var(--line)}
+.nav button{width:44px;padding:0;font-size:20px}
+.sl{position:relative;height:44px}
+#mini{position:absolute;inset:14px 15px auto;height:16px;border-radius:4px;overflow:hidden;background:var(--track)}
+#mini u{position:absolute;top:0;bottom:0;background:var(--knob);border-right:1px solid var(--bg)}
+#mini u.ok{background:var(--acc)}#mini u.miss{background:var(--bad)}
+#r{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+#r::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:36px;border:3px solid var(--ink);border-radius:8px;background:color-mix(in srgb,var(--card) 35%,transparent);cursor:grab}
+#r::-moz-range-thumb{box-sizing:border-box;width:30px;height:36px;border:3px solid var(--ink);border-radius:8px;background:color-mix(in srgb,var(--card) 35%,transparent);cursor:grab}
+.yr{grid-column:2;position:relative;margin:0 15px;height:16px;font-size:13px;line-height:16px;color:var(--soft)}
+.yr span{position:absolute;transform:translateX(-50%)}
+#year{position:absolute;left:max(16px,2.5vw);top:10px;font-size:clamp(22px,4vw,40px);font-weight:700;line-height:1;color:var(--ink);opacity:.8;pointer-events:none;font-variant-numeric:tabular-nums}
+dialog{width:min(420px,calc(100% - 32px));padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0007}dialog h2{margin:0 0 8px;font-size:22px}dialog p{margin:0 0 16px;color:var(--soft);white-space:pre-line}
+dialog div{display:flex;flex-wrap:wrap;gap:8px}dialog button{flex:1 1 auto}
+@media(max-width:560px){.top{gap:6px 8px;padding-top:6px}#end{padding:0 12px}.row{flex-wrap:wrap}#msg{flex:1 0 100%;font-size:14px}.row button{flex:1;min-height:40px}}
+@media(max-height:560px){.yr{display:none}.nav{padding-block:2px}.tabs{display:none}}
+@media(max-height:560px) and (max-width:560px){.top{gap:4px 6px;padding-block:4px}h1{font-size:16px}.row{gap:4px}.row button{min-height:36px}}
+@media(prefers-reduced-motion:reduce){.f.now canvas,#msg.shake{animation:none}}
+</style></head><body>
+<header class="top">
+ <div class="tabs"><a id="home" href="../" hidden>←</a><button data-s="us" aria-label="US presidents">US</button><button data-s="tr" lang="tr" aria-label="Türkiye cumhurbaşkanları">Türkiye</button><button data-s="de" lang="de" aria-label="Deutsche Kanzler">Deutschland</button></div>
+ <h1 id="h1"></h1><span class="num"><b id="n">0</b> / <span id="N"></span></span><span class="num" id="t">0:00</span><button id="end"></button>
+ <form id="f"><input id="q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="pri" id="go"></button></form>
+ <div class="row"><p id="msg" role="status"></p><button id="hint"></button><button id="rand"></button></div>
+</header>
+<main id="stage"><canvas id="bg" aria-hidden="true"></canvas><div id="sc" tabindex="-1"><div id="in"></div></div><div id="year" aria-hidden="true"></div></main>
+<nav class="nav"><button id="pv" >‹</button><div class="sl"><div id="mini"></div><input id="r" type="range" min="0" max="1000" step="1" value="0"></div><button id="nx" >›</button><div class="yr" id="yr"></div></nav>
+<dialog id="d"><h2 id="dh"></h2><p id="dp"></p><div id="db"></div></dialog>
+<script>
+// The same palettes as in ../index.html.
+const PALS={
+dusk:{n:['Alacakaranlık', 'Dusk', 'Dämmerung'],v:{},
+ k:{bg:'#1a1a28',sea:'#0e0f18',shore:'#3c3d5d',land:'#25253a',line:'#373852',ink:'#f0f0f5',soft:'#acadc3',card:'#222235',un:'#2a2b41',track:'#35364f',knob:'#5b5c76',field:'#5d5e79',mesh:'#0e0f18',coast:'#525375',halo:'#1a1a28',tip:'#f0f0f5',tipt:'#1a1a28',acc:'#b7a8ea',on:'#0f1024',focus:'#b7a8ea',bad:'#ff9a8c',p1:'#7ea3d1',p2:'#d07b82',p3:'#8f78b8',p4:'#d3aeca'}},
+berry:{n:['Böğürtlen', 'Berry', 'Beere'],v:{d:'88%',dm:'#000000',bg:'#faf7f8',sea:'#d6dce6',shore:'#a7b2c4',land:'#f1ecee',line:'#e2dadf',ink:'#2d2338',soft:'#665c70',acc:'#8a3f5a',card:'#ffffff',un:'#ffffff',halo:'#ffffff',track:'#ece5e9',knob:'#c9bfc6',field:'#b3a8b1',mesh:'#8e8395',coast:'#99a0b5',focus:'#c78fa6',bad:'#a8322f',tip:'#2d2338',u:'18%',h:'38%',e:'50%',p1:'#44597f',p2:'#a34d60',p3:'#a681b3',p4:'#94aecb',r1:'#6d3f78',r2:'#dfb0ba',r3:'#c8d5e6'},
+ k:{bg:'#261c24',sea:'#161015',shore:'#584153',land:'#362833',line:'#4e3c4a',ink:'#f5f0f4',soft:'#c3acbe',card:'#32252f',un:'#3e2e3a',track:'#4b3948',knob:'#725f6e',field:'#756171',mesh:'#161015',coast:'#6f586b',halo:'#261c24',tip:'#f5f0f4',tipt:'#261c24',acc:'#e29db5',on:'#240f20',focus:'#e29db5',bad:'#ff9a8c',p1:'#6379ab',p2:'#c0647a',p3:'#b593c2',p4:'#a9c1dc'}},
+coast:{n:['Sahil', 'Coast', 'Küste'],v:{d:'88%',dm:'#000000',bg:'#fbfcfc',sea:'#c3dae4',shore:'#8fb3c3',land:'#f1f1ed',line:'#dde3e5',ink:'#1d3342',soft:'#566974',acc:'#2f6484',card:'#ffffff',un:'#ffffff',halo:'#ffffff',track:'#e6ecee',knob:'#bfcad0',field:'#a7b5bc',mesh:'#83949d',coast:'#8aa9b7',focus:'#7ab4d0',bad:'#b04030',tip:'#1d3342',u:'20%',h:'40%',e:'55%',p1:'#4c86a8',p2:'#efc27c',p3:'#86c2b3',p4:'#e39a7b'},
+ k:{bg:'#18242a',sea:'#0d1519',shore:'#385261',land:'#22333c',line:'#344956',ink:'#f0f3f5',soft:'#acbbc3',card:'#202e37',un:'#273944',track:'#324752',knob:'#586d79',field:'#5a707c',mesh:'#0d1519',coast:'#4e6979',halo:'#18242a',tip:'#f0f3f5',tipt:'#18242a',acc:'#7cc0e0',on:'#0f1c24',focus:'#7cc0e0',bad:'#ff9a8c',p1:'#5b98bc',p2:'#e8bd78',p3:'#82bcad',p4:'#df967a'}},
+iznik:{n:['İznik çinisi', 'İznik tile', 'İznik-Fliese'],v:{d:'88%',dm:'#000000',bg:'#ffffff',sea:'#c3d5e4',shore:'#8ba6bf',land:'#f3f4f4',line:'#dbe2ea',ink:'#14274a',soft:'#54637c',acc:'#1f4e9e',card:'#ffffff',un:'#ffffff',halo:'#ffffff',track:'#e6ecf3',knob:'#bdc9d8',field:'#a5b3c6',mesh:'#7f90a8',coast:'#6f8fb3',focus:'#5fa8d8',bad:'#b52f22',tip:'#14274a',u:'14%',h:'34%',e:'48%',p1:'#c15c4e',p2:'#88aed0',p3:'#308e87',p4:'#3d5e96'},
+ k:{bg:'#161f2c',sea:'#0c111a',shore:'#334766',land:'#202c3f',line:'#304059',ink:'#f0f2f5',soft:'#acb5c3',card:'#1d283a',un:'#243147',track:'#2f3e56',knob:'#54647d',field:'#566680',mesh:'#0c111a',coast:'#495d7e',halo:'#161f2c',tip:'#f0f2f5',tipt:'#161f2c',acc:'#8ab6ea',on:'#0f1724',focus:'#8ab6ea',bad:'#ff9a8c',p1:'#d06a59',p2:'#8fb8dd',p3:'#3fa293',p4:'#5579bd'}},
+coral:{n:['Mercan', 'Coral', 'Koralle'],v:{d:'88%',dm:'#000000',bg:'#fafafa',sea:'#dfe3e7',shore:'#b3bcc3',land:'#f0f1f2',line:'#dcdfe2',ink:'#22262b',soft:'#5f666e',acc:'#c23f2c',card:'#ffffff',un:'#ffffff',halo:'#ffffff',track:'#e8eaec',knob:'#c5cace',field:'#adb3b9',mesh:'#8d959d',coast:'#9aa7b1',focus:'#e58a78',bad:'#8a2be2',tip:'#22262b',u:'9%',h:'28%',e:'34%',p1:'#cb6b5c',p2:'#db907f',p3:'#b85649',p4:'#e4a898'},
+ k:{bg:'#1e2124',sea:'#111315',shore:'#464b53',land:'#2b2e33',line:'#3f444a',ink:'#f0f2f5',soft:'#acb6c3',card:'#272b2f',un:'#31353a',track:'#3d4148',knob:'#63686e',field:'#656a71',mesh:'#111315',coast:'#5c626b',halo:'#1e2124',tip:'#f0f2f5',tipt:'#1e2124',acc:'#f09a89',on:'#0f1824',focus:'#f09a89',bad:'#ff9a8c',p1:'#dc7261',p2:'#e79a89',p3:'#bd5145',p4:'#efb9ad'}},
+navy:{n:['Lacivert', 'Navy', 'Marineblau'],v:{d:'88%',dm:'#0c1f4d',bg:'#fafafb',sea:'#dfe2e6',shore:'#adb5c0',land:'#f1f1f2',line:'#dcdfe4',ink:'#1e2940',soft:'#5b6476',acc:'#2f4470',card:'#ffffff',un:'#ffffff',halo:'#ffffff',track:'#e7e9ee',knob:'#c2c8d2',field:'#a9b1bf',mesh:'#8a94a6',coast:'#98a3b3',focus:'#8ba0c9',bad:'#a63a48',tip:'#1e2940',u:'11%',h:'30%',e:'36%',p1:'#2f4470',p2:'#7088b3',p3:'#4a6291',p4:'#9cadcb',r1:'#2f4470',r2:'#a9b9d6',r3:'#d3dbe9'},
+ k:{bg:'#171e2c',sea:'#0c111a',shore:'#344565',land:'#202b3e',line:'#313f59',ink:'#f0f1f5',soft:'#acb4c3',card:'#1d2739',un:'#243047',track:'#2f3d55',knob:'#54637d',field:'#576580',mesh:'#0c111a',coast:'#4a5c7d',halo:'#171e2c',tip:'#f0f1f5',tipt:'#171e2c',acc:'#9ab4e4',on:'#0f1624',focus:'#9ab4e4',bad:'#ff9a8c',p1:'#4a69a8',p2:'#8aa3d1',p3:'#6784bd',p4:'#b9c7e2'}}};
+// Shared by the dark version of every palette.
+const DARK={cs:'dark',lm:'74%',u:'15%',h:'34%',e:'38%',d:'80%',dm:'#ffffff',r1:'#8a5a94',r2:'#d9b0bd',r3:'#aebfd8'};
+let PAL_NOW='dusk',dark=false;
+const palOf=(k,d=dark)=>d?{...PALS[k].v,...PALS[k].k,...DARK}:PALS[k].v;
+const setPal=(k,d=dark)=>{PAL_NOW=Object.hasOwn(PALS,k)?k:'dusk';dark=d;const r=document.documentElement;r.removeAttribute('style');for(const [a,c] of Object.entries(palOf(PAL_NOW)))r.style.setProperty('--'+a,c)};
+</script>
+<script src="sprites.js"></script>
+<script src="us.js"></script>
+<script src="tr.js"></script>
+<script src="de.js"></script>
+<script src="game.js"></script>
+</body></html>
