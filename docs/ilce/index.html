@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İlçe tahmin oyunu</title>
+<meta name="description" content="Türkiye'nin 973 ilçesinden kaçını biliyorsun? Yaz, haritada açılsın.">
+<meta property="og:title" content="Türkiye'nin ilçelerini bil">
+<meta property="og:description" content="973 ilçeden kaçını biliyorsun? Yaz, haritada açılsın.">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf6ec;--sea:#ccdbdc;--shore:#a3babd;--land:#efe9da;--line:#ddd8c9;--ink:#22333b;--soft:#5d6d74;--acc:#35605f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:#fffdf8;cursor:pointer}
+button:hover{border-color:var(--acc)}
+:focus-visible{outline:3px solid #7fb0b8;outline-offset:2px}
+.top{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px max(16px,2.5vw) 10px}
+.head{display:flex;align-items:center;gap:8px}
+h1{flex:1;margin:0;font-size:clamp(20px,3vw,28px);line-height:1.1;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,28px);margin:10px 0 12px}
+.stats b{display:block;font-weight:500;font-size:clamp(20px,3.6vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px;color:var(--soft)}
+.bar{height:4px;margin-top:6px;border-radius:2px;background:#e9e3d3}
+.bar i{display:block;height:100%;width:0;border-radius:2px;background:var(--acc)}
+form{display:flex;gap:8px}
+input{flex:1;height:50px;padding:0 16px;border:1px solid #bdbaa9;border-radius:10px;background:#fffdf8;font-size:18px}
+input::placeholder{color:#6b7a80}
+#go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:500;min-height:50px}
+#msg{flex:1;margin:0;font-weight:500}
+.row{display:flex;align-items:center;gap:12px;margin-top:4px;min-height:44px}
+#hard{display:flex;align-items:center;gap:8px;flex:none;padding:0;border:0;background:none;font-size:15px}
+#hard i{width:36px;height:20px;border-radius:10px;background:#cfc8b6;padding:2px}
+#hard i::before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#fffdf8;transition:transform .15s}
+#hard[aria-checked=true] i{background:var(--acc)}
+#hard[aria-checked=true] i::before{transform:translateX(16px)}
+#msg.bad{color:#a8432f}
+.map{position:relative;overflow:hidden;background:var(--sea);height:clamp(300px,calc(100dvh - 278px),50vw)}
+.map svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#land{fill:var(--land);stroke:var(--land);stroke-width:2.5;stroke-linejoin:round}
+.d{fill:color-mix(in srgb,var(--c) 32%,#fffdf8);stroke:color-mix(in srgb,var(--c) 62%,#fffdf8);stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer;}
+.d:hover{fill:color-mix(in srgb,var(--c) 50%,#fffdf8)}
+.d.hit{fill:var(--c)}
+.d.hit.done{fill:color-mix(in srgb,var(--c) 82%,#22333b)}
+#mesh,.won,#lakes,#fl{vector-effect:non-scaling-stroke;pointer-events:none;fill:none;stroke-linejoin:round}
+#mesh{stroke:#8d8f86;stroke-width:.8}
+#lakes{fill:var(--sea);stroke:var(--shore);stroke-width:.7}
+#base{fill:#fff;stroke:#8fa3a3;stroke-width:1.6;vector-effect:non-scaling-stroke}
+#fl{stroke:var(--ink);stroke-width:1.4}
+.dot{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none;stroke:#fffdf8;stroke-width:7}
+.dot+.dot{stroke:color-mix(in srgb,var(--c) 55%,var(--ink));stroke-width:5}
+.won{stroke:var(--ink);stroke-width:1.5;opacity:0;animation:w 2.2s ease-out}
+@keyframes w{0%,50%{opacity:1}to{opacity:0}}
+.ring{fill:none;stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke;pointer-events:none;opacity:0;animation:r 1.3s ease-out}
+@keyframes r{from{opacity:1;r:var(--a)}to{opacity:0;r:var(--b)}}
+@media(prefers-reduced-motion:reduce){.ring,.won{animation:none}}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.zoom button{width:44px;padding:0;font-size:20px}
+#chip{position:absolute;left:12px;bottom:12px;font-weight:500}
+#cheer{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:12px 20px;border-radius:12px;background:var(--ink);color:#fff;text-align:center;pointer-events:none}
+#cheer b{display:block;font-weight:500;font-size:20px;line-height:1.2}
+#cheer:empty{display:none}
+#cover{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;text-align:center;background:#faf6ece6;backdrop-filter:blur(10px)}
+#cover b{font-size:26px;font-weight:500;line-height:1.2}
+#cover p{margin:0 0 12px;max-width:44ch;color:var(--soft)}
+#cover button{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:500;padding:0 24px}
+#pz{display:flex;align-items:center;gap:8px}
+#pz i{width:11px;height:14px;border:solid currentColor;border-width:0 4px}
+#pz.on i{width:0;border-width:7px 0 7px 12px;border-color:transparent transparent transparent currentColor}
+#tip{position:absolute;pointer-events:none;padding:2px 7px;border-radius:6px;background:#22333bb8;color:#fff;font-size:12px;line-height:1.4;width:max-content;max-width:230px}
+#tip small{display:block;font-size:12px;opacity:.9}
+.low{padding:28px max(16px,2.5vw) 48px}
+.low h2{font-size:22px;font-weight:500;margin:0;display:inline}
+#list{columns:270px;column-gap:28px}
+details{break-inside:avoid;border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary i{width:14px;height:14px;border-radius:4px;background:color-mix(in srgb,var(--c) 32%,#fffdf8);border:1px solid var(--c)}
+summary b{flex:1;font-weight:400}
+summary span{color:var(--soft);font-variant-numeric:tabular-nums}
+details.all summary i{background:var(--c)}
+details.all summary b,details.all summary span{font-weight:700;color:var(--ink)}
+details p{margin:0 0 12px;color:var(--soft);font-size:15px}
+details p s{color:#a8432f;text-decoration:none}
+.fold{border:0}.fold>summary{width:fit-content;gap:12px}.fold>summary::before{content:'';width:8px;height:8px;margin:0 2px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(-45deg)}.fold[open]>summary::before{transform:rotate(45deg)}.fold>#list,.fold>.in{margin-top:8px}
+#board{margin-bottom:20px}
+.in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 40px;align-items:start}
+.in>div:first-child{grid-column:1/-1}
+.in h3{margin:0 0 4px;font-size:16px;font-weight:500}
+.in ol{margin:0;padding:0;list-style:none}
+.in li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.in li>i{font-style:normal;color:var(--soft);min-width:22px}
+.in li>b{flex:1;font-weight:500;overflow-wrap:anywhere}
+.in li>span{color:var(--soft);text-align:right}
+.in li small{margin-left:8px;color:var(--soft);font-weight:400;font-size:13px}
+.in li.me{background:#cdae7033}
+.in p{margin:0;color:var(--soft)}
+#sf{margin:0 0 18px}#sf input{height:44px;font-size:16px}#sf button{background:var(--acc);border-color:var(--acc);color:#fff}
+#sm{margin:-8px 0 18px;font-weight:500}
+dialog{width:min(440px,calc(100vw - 32px));border:0;border-radius:16px;padding:24px;background:#fffdf8;color:var(--ink)}
+dialog::backdrop{background:#22333b80}
+dialog h2{margin:0 0 8px;font-size:26px;line-height:1.1;font-weight:500}
+dialog p{margin:0 0 18px;white-space:pre-line}
+dialog div{display:flex;flex-wrap:wrap;gap:8px}
+dialog .main{background:var(--acc);border-color:var(--acc);color:#fff}
+.note{margin:28px 0 0;color:var(--soft);font-size:14px;max-width:70ch}.note a{color:var(--acc)}
+@media(max-width:600px){.wide{display:none}.stats span{font-size:13px}}
+</style></head><body>
+<div class="top">
+ <div class="head"><h1 data-t="title">Türkiye'nin ilçelerini bil</h1><button id="lang">EN</button><button id="pz" hidden><i></i><span class="wide" id="pzt"></span></button><button id="end" data-t="end">Bitir</button></div>
+ <div class="stats">
+  <div><b id="n">0</b><span id="nl">/ 973 ilçe</span><div class="bar"><i id="nb"></i></div></div>
+  <div><b id="il">0</b><span id="ill">/ 81 il</span><div class="bar"><i id="ilb"></i></div></div>
+  <div><b id="p">%0</b><span id="pl">nüfus</span><div class="bar"><i id="pb"></i></div></div>
+  <div><b id="t">0:00</b><span data-t="time">süre</span></div>
+ </div>
+ <form id="f"><input id="q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="İlçe" disabled><button id="go" data-t="go">Tahmin et</button></form>
+ <div class="row"><p id="msg" role="status"></p><button id="hard" role="switch" aria-checked="false"><i></i><span data-t="hard">Zor mod</span></button></div>
+</div>
+<div class="map" id="map"><svg id="svg" role="img" aria-label="Türkiye ilçe haritası"><g id="g"><path id="land"/><path id="base"/><g id="ds"></g><path id="mesh"/><path id="lakes"/><path id="fl"/><g id="wons"></g><g id="dots" hidden><path class="dot"/><path class="dot"/></g></g></svg><div id="tip" hidden></div><div id="cheer" role="status"></div><button id="chip" hidden></button><div id="cover" hidden><b data-t="paused"></b><p data-t="pausedP"></p><button id="res" data-t="back"></button></div>
+ <div class="zoom"><button id="zi" aria-label="+">+</button><button id="zo" aria-label="−">−</button><button id="zr" aria-label="Reset">⟲</button></div></div>
+<div class="low"><details class="fold" id="board" open hidden><summary><h2 data-t="board"></h2></summary><div class="in" id="bin"></div></details><details class="fold" id="byil"><summary><h2 data-t="prov">İllere göre</h2></summary><div id="list"></div></details>
+<p class="note"><span id="anon"></span><span data-t="note"></span> <a href="https://github.com/ubeydeozdmr/turkiye-api">TurkiyeAPI</a> · <a href="https://data.humdata.org/dataset/cod-ab-tur">OCHA / HDX</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://tr.wikipedia.org/">Vikipedi</a></p></div>
+<dialog id="dlg"><h2 id="dh"></h2><p id="dp"></p><form id="sf" hidden><input id="nm" maxlength="20" autocomplete="nickname"><button data-t="saveIt"></button></form><p id="sm" role="status" hidden></p><div id="db"></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),KEY='ilce-game-v1';
+const TX={
+tr:{title:"Türkiye'nin ilçelerini bil",end:'Bitir',again:'Yeni oyun',time:'süre',go:'Tahmin et',prov:'İllere göre',board:'Skor tablosu',saveIt:'Kaydet',nm:'Adın',saved:n=>`Kaydedildi. Sıran: ${n}`,failS:'Kaydedilemedi. Biraz sonra tekrar dene.',failB:'Skor tablosuna ulaşılamadı.',none:'Henüz skor yok. İlk sen ol.',most:'En çok bilinenler',least:'En az bilinenler',lock:'Bilinen ilçe listeleri oyunu bitirince açılır.',games:n=>`${n} biten oyuna göre`,saveMy:'Skorumu kaydet',anon:'Biten oyunlar isimsiz olarak istatistiğe eklenir.',ph:'Bir ilçe yaz',of:'/ 973 ilçe',ofil:'/ 81 il',pop:'nüfus',ppl:'kişi',hard:'Zor mod',hardOn:'Zor mod açık: ipuçları gizli.',hardOff:'Zor mod kapalı: ipuçları görünür.',hint:n=>`${n} kişi`,won:p=>`${p} tamamlandı!`,wonP:(k,n)=>`${k} ilçenin hepsi bulundu. ${n} / 81 il`,start:'İlk tahmininle süre başlar. Yakınlaşmak için bir ile tıkla.',load:'Harita yükleniyor…',fail:'Harita yüklenemedi. Sayfayı yenile.',
+ no:q=>`“${q}” diye bir ilçe yok.`,near:q=>`“${q}” çok yakın, yazımını kontrol et.`,dup:q=>`${q} zaten bulundu.`,isprov:q=>`${q} bir il, ama bu adda ilçesi yok. İlçelerini dene.`,merkez:'Merkez ilçeler için ilin adını yaz.',
+ sure:'Oyunu bitirelim mi?',sureP:'Bulamadığın ilçeler haritada gösterilir ve bu oyuna dönemezsin. Ara vermek için duraklatman yeterli.',yes:'Bitir',back:'Devam et',pause:'Duraklat',paused:'Oyun duraklatıldı',pausedP:'Süre durdu ve oyunun bu tarayıcıda kayıtlı. Sayfayı kapatıp sonra kaldığın yerden devam edebilirsin.',cont:'Kaldığın yerden devam.',done:'Oyun bitti',copy:'Sonucu kopyala',copied:'Kopyalandı',see:'Haritaya bak',res:(n,p,k,t,i)=>`${n} / 973 ilçe\n${i} / 81 il tamamlandı\n${k} kişi (nüfus payı: ${p})\nSüre ${t}`,
+ note:'Aynı adlı ilçelerin hepsi tek tahminle açılır. Türkçe harf kullanmak şart değil. Nüfus: TÜİK, 31 Aralık 2025. Bazı ilçe merkezleri yaklaşıktır. Veri kaynakları:'},
+en:{title:"Name Türkiye's ilçe",end:'Finish',again:'New game',time:'time',go:'Guess',prov:'By province',board:'Highscores',saveIt:'Save',nm:'Your name',saved:n=>`Saved. Your rank: ${n}`,failS:'Could not save. Try again in a moment.',failB:'Could not reach the highscores.',none:'No scores yet. Be the first.',most:'Guessed most often',least:'Guessed least often',lock:'The most and least guessed lists open when you finish your game.',games:n=>`Based on ${n} finished ${n===1?'game':'games'}`,saveMy:'Save my score',anon:'Finished games are added to the statistics without a name.',ph:'Type an ilçe',of:'/ 973 ilçe',ofil:'/ 81 il',pop:'population',ppl:'people',hard:'Hard mode',hardOn:'Hard mode on: hints are hidden.',hardOff:'Hard mode off: hints are shown.',hint:n=>`${n} people`,won:p=>`${p} complete!`,wonP:(k,n)=>`All ${k} ilçe found. ${n} of 81 il`,start:'The clock starts with your first guess. Click an il to zoom in.',load:'Loading the map…',fail:'The map could not load. Refresh the page.',
+ no:q=>`There is no ilçe called “${q}”.`,near:q=>`“${q}” is very close. Check the spelling.`,dup:q=>`You already have ${q}.`,isprov:q=>`${q} is a province with no ilçe of that name. Try its ilçe.`,merkez:'For a central ilçe, type the name of its province.',
+ sure:'Finish this game?',sureP:'The ilçe you missed will be shown on the map, and you cannot go back to this game. To take a break, just pause.',yes:'Finish',back:'Keep playing',pause:'Pause',paused:'Game paused',pausedP:'The clock has stopped and your game is saved in this browser. You can close the page and pick it up later.',cont:'Picking up where you left off.',done:'Game over',copy:'Copy result',copied:'Copied',see:'See the map',res:(n,p,k,t,i)=>`${n} of 973 ilçe\n${i} of 81 il completed\n${k} people, ${p} of the population\nTime ${t}`,
+ note:'One guess opens every ilçe that shares the name. Turkish letters are optional. Population: TÜİK, 31 December 2025. Some town centres are approximate. Data from'}};
+// Score service. Empty means highscores are off.
+const API=location.hostname==='localhost'?'http://localhost:8787/games':'';
+let B=null,Bbad=false;
+const fresh=()=>({found:[],ms:0,started:false,over:false,hinted:false});
+let hard=false,paused=false;
+let S=fresh(),lang='tr';
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')};lang=localStorage.getItem(KEY+'-lang')==='en'?'en':'tr';hard=localStorage.getItem(KEY+'-hard')==='1'}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const T=()=>TX[lang],fmt=n=>n.toLocaleString(lang),pct=x=>{const v=(x*100).toLocaleString(lang,{maximumFractionDigits:1});return lang==='tr'?'%'+v:v+'%'};
+const M={'ı':'i','İ':'i','ş':'s','Ş':'s','ğ':'g','Ğ':'g','ü':'u','Ü':'u','ö':'o','Ö':'o','ç':'c','Ç':'c','â':'a','Â':'a','î':'i','Î':'i','û':'u','Û':'u'};
+const norm=s=>[...s.normalize('NFC')].map(c=>M[c]||c).join('').toLowerCase().replace(/[^a-z0-9]/g,'');
+const ALIAS={afyon:'afyonkarahisar',eyup:'eyupsultan',kazan:'kahramankazan',urfa:'sanliurfa',antep:'gaziantep',maras:'kahramanmaras',icel:'mersin','19mayis':'ondokuzmayis',ondokuzmayis:'19mayis'};
+const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60,z=x=>String(x).padStart(2,'0');return h?`${h}:${z(m)}:${z(s%60)}`:`${m}:${z(s%60)}`};
+const near=(a,b)=>{if(Math.abs(a.length-b.length)>1||a.length<4)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;let j=0;while(j<Math.min(a.length,b.length)-i&&a[a.length-1-j]===b[b.length-1-j])j++;return Math.max(a.length,b.length)-i-j<=1};
+let D=[],byId=new Map(),byName=new Map(),provs=new Map(),total=1,path,sel,msgF=()=>T().load,bad=false,k=1,focus=null,zoomOut=()=>{},cheerT=0,merged=new Map(),col=new Map(),opened=new Set();
+const say=(f,b=false)=>{msgF=f;bad=b;$('msg').textContent=f();$('msg').className=b?'bad':''};
+const popOf=()=>S.found.reduce((a,i)=>a+byId.get(i).population,0);
+const PAL=['#c18b75','#cdae70','#8fa588','#9f8a9e'];
+const wonIl=()=>{const f=new Set(S.found);return [...provs].filter(([,ds])=>ds.every(d=>f.has(d.id))).map(([p])=>p)};
+const wons=(now=[])=>$('wons').replaceChildren(...now.map(p=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',merged.get(p));e.setAttribute('class','won');return e}));
+const chip=()=>{$('chip').hidden=!focus;if(!focus)return;const ds=provs.get(focus),f=new Set(S.found);$('chip').textContent=`${focus} ${ds.filter(d=>f.has(d.id)).length} / ${ds.length}  ✕`};
+const cheer=ps=>{const n=wonIl().length,b=document.createElement('b');b.textContent=ps.map(p=>T().won(p)).join(' ');$('cheer').replaceChildren(b,ps.map(p=>T().wonP(provs.get(p).length,n)).slice(-1)[0]);clearTimeout(cheerT);cheerT=setTimeout(()=>$('cheer').replaceChildren(),4500)};
+const paint=()=>{const f=new Set(S.found),w=new Set(wonIl());sel.attr('class',d=>'d'+(f.has(d.id)?' hit':'')+(w.has(d.province)?' done':''))};
+const list=()=>{const f=new Set(S.found);$('list').replaceChildren(...[...provs].map(([p,ds])=>{const e=document.createElement('details'),s=document.createElement('summary'),b=document.createElement('b'),c=document.createElement('span'),t=document.createElement('p'),n=ds.filter(d=>f.has(d.id)).length;
+ const sw=document.createElement('i');e.style.setProperty('--c',col.get(p));b.textContent=p;c.textContent=`${n} / ${ds.length}`;s.append(sw,b,c);if(n===ds.length)e.className='all';
+ const show=ds.filter(d=>S.over||f.has(d.id));if(!show.length)t.textContent='–';show.forEach((d,i)=>{const x=document.createElement(f.has(d.id)?'span':'s');x.textContent=d.name;t.append(i?', ':'',x)});
+ e.open=opened.has(p);e.addEventListener('toggle',()=>e.open?opened.add(p):opened.delete(p));e.append(s,t);return e}))};
+const stats=()=>{const n=S.found.length,p=popOf();$('n').textContent=n;$('nl').textContent=T().of;$('nb').style.width=n/973*100+'%';$('p').textContent=pct(p/total);const w=wonIl().length;$('il').textContent=w;$('ill').textContent=T().ofil;$('ilb').style.width=w/81*100+'%';const x=document.createElement('span');x.className='wide';x.textContent=`${fmt(p)} ${T().ppl}, `;$('pl').replaceChildren(x,T().pop);chip();$('pb').style.width=p/total*100+'%';$('t').textContent=clock(S.ms)};
+const texts=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T()[e.dataset.t]);$('q').placeholder=T().ph;$('nm').placeholder=T().nm;$('nm').setAttribute('aria-label',T().nm);$('anon').textContent=API?T().anon+' ':'';$('lang').textContent=lang==='tr'?'EN':'TR';$('end').textContent=S.over?T().again:T().end;$('q').disabled=$('go').disabled=S.over||paused||!D.length;pz();$('msg').textContent=msgF();$('hard').setAttribute('aria-checked',hard)};
+const el=(t,x,...k)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;e.append(...k);return e};
+const drawBoard=()=>{$('board').hidden=!API||!D.length;if($('board').hidden)return;const a=el('div'),f=new Set(S.found);
+ if(!B){a.append(el('p',Bbad?T().failB:'…'));$('bin').replaceChildren(a);return}
+ const ol=el('ol');B.top.forEach((g,i)=>{const b=el('b',g.name);if(g.hard)b.append(el('small',T().hard));const li=el('li',null,el('i',i+1),b,el('span',`${pct(g.pop/total)} · ${g.ilce} ilçe · ${g.il} il · ${clock(g.ms)}`));if(g.id===S.gid)li.className='me';ol.append(li)});
+ a.append(B.top.length?ol:el('p',T().none));
+ if(S.over&&S.found.length&&!S.saved){const b=el('button',T().saveMy);b.style.marginTop='12px';b.onclick=result;a.append(b)}
+ const out=[a];
+ if(!S.over)out.push(el('p',T().lock));
+ else if(B.games)for(const k of ['most','least']){const o=el('ol');B[k].forEach(([id,n],i)=>{const d=byId.get(id);if(d)o.append(el('li',null,el('i',i+1),el('b',d.name,el('small',d.name===d.province?'':d.province)),el('span',`${pct(n/B.games)}${f.has(id)?' ✓':''}`)))});out.push(el('div',null,el('h3',T()[k]),el('p',T().games(B.games)),o))}
+ $('bin').replaceChildren(...out)};
+const load=async()=>{if(!API)return;try{const r=await fetch(API);if(!r.ok)throw r.status;B=await r.json();Bbad=false}catch{Bbad=true}drawBoard()};
+// Sends the finished game once without a name, for the statistics, and again with one if the player saves it.
+const send=async name=>{if(!API||!S.gid||!S.found.length)return null;const id=S.gid,r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,found:S.found,ms:Math.round(S.ms),hard:hardGame(),...(name?{name}:{})})});
+ if(!r.ok)throw r.status;B=await r.json();Bbad=false;if(S.gid===id){S.sent=true;if(name)S.saved=true;save()}drawBoard();return B.rank};
+const hardGame=()=>S.hard??(hard&&!S.hinted);
+const pz=()=>{const on=S.started&&!S.over&&D.length>0,l=paused?T().back:T().pause;$('pz').hidden=!on;$('pz').className=paused?'on':'';$('pzt').textContent=l;$('pz').setAttribute('aria-label',l);$('cover').hidden=!paused};
+const pause=v=>{if(v===paused||v&&(!S.started||S.over||!D.length))return;paused=v;save();if(!v)say(()=>T().cont);texts();if(v)$('res').focus({preventScroll:true});else if(matchMedia('(hover:hover)').matches)$('q').focus()};
+const all=()=>{texts();stats();paint();list();wons();drawBoard()};
+const ring=d=>{const [x,y]=path.centroid(d.f),c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('class','ring');c.style.setProperty('--a',4/k+'px');c.style.setProperty('--b',46/k+'px');c.addEventListener('animationend',()=>c.remove());$('g').append(c);setTimeout(()=>c.remove(),1500)};
+const guess=raw=>{const q=raw.trim(),key=norm(q);if(!key||S.over||paused)return;
+ if(!S.started){S.started=true;pz()}
+ const hit=byName.get(key)||byName.get(ALIAS[key]);$('q').value='';
+ if(!hit){save();const pv=[...provs.keys()].find(p=>[key,ALIAS[key]].includes(norm(p)));
+  if(key==='merkez')say(()=>T().merkez,true);else if(pv)say(()=>T().isprov(pv),true);
+  else if([...byName.keys()].some(b=>near(key,b)))say(()=>T().near(q),true);else say(()=>T().no(q),true);return}
+ const add=hit.filter(d=>!S.found.includes(d.id));const was=wonIl();hit.forEach(ring);
+ if(!add.length){say(()=>T().dup(hit[0].name),true);return}
+ S.found.push(...add.map(d=>d.id));save();paint();stats();list();const nw=wonIl().filter(p=>!was.includes(p));wons(nw);if(nw.length)cheer(nw);
+ say(()=>add.map(d=>`${d.name}${d.name===d.province?'':', '+d.province} +${fmt(d.population)}`).join(' · '));
+ if(S.found.length===973)finish()};
+const ask=(h,p,bs)=>{$('sf').hidden=$('sm').hidden=true;$('dh').textContent=h;$('dp').textContent=p;$('db').replaceChildren(...bs.map(([t,fn,m])=>{const b=document.createElement('button');b.textContent=t;if(m)b.className='main';b.onclick=()=>fn(b);return b}));if(!$('dlg').open)$('dlg').showModal()};
+const close=()=>$('dlg').close();
+const result=()=>{const r=T().res(S.found.length,pct(popOf()/total),fmt(popOf()),clock(S.ms),wonIl().length)+(hardGame()?'\n'+T().hard:'');
+ ask(T().done,r,[[T().see,close,1],[T().copy,async b=>{try{await navigator.clipboard.writeText(T().title+'\n'+r+(API?'\n'+location.href.split('#')[0]:''));b.textContent=T().copied}catch{getSelection().selectAllChildren($('dp'))}}],[T().again,()=>{close();reset()}]]);
+ $('sf').hidden=!API||!S.found.length||!!S.saved};
+const finish=()=>{S.hard=hard&&!S.hinted;S.over=true;S.gid=crypto.randomUUID();paused=false;save();say(()=>T().done);all();result();send().catch(()=>{})};
+$('sf').addEventListener('submit',async e=>{e.preventDefault();const n=$('nm').value.trim(),b=$('sf').querySelector('button');if(!n){$('nm').focus();return}b.disabled=true;
+ try{const k=await send(n);try{localStorage.setItem(KEY+'-name',n)}catch{}$('sf').hidden=true;$('sm').textContent=T().saved(k)}catch{$('sm').textContent=T().failS}$('sm').hidden=false;b.disabled=false});
+const reset=()=>{S=fresh();paused=false;opened.clear();$('cheer').replaceChildren();save();zoomOut();say(()=>T().start);all();$('q').focus()};
+$('f').addEventListener('submit',e=>{e.preventDefault();guess($('q').value)});
+$('lang').onclick=()=>{lang=lang==='tr'?'en':'tr';try{localStorage.setItem(KEY+'-lang',lang)}catch{};if(D.length)all();else texts()};
+$('end').onclick=()=>{if(!D.length)return;if(S.over)reset();else ask(T().sure,T().sureP,[[T().yes,finish,1],[T().back,close]])};
+let tick=performance.now(),saved=0;
+setInterval(()=>{const n=performance.now(),dt=n-tick;tick=n;if(S.started&&!S.over&&!paused){S.ms+=Math.min(dt,2000);$('t').textContent=clock(S.ms);if(n-saved>5000){saved=n;save()}}},250);
+addEventListener('pagehide',save);
+$('pz').onclick=()=>pause(!paused);$('res').onclick=()=>pause(false);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+texts();
+(async()=>{try{
+ const [topo,water,facts]=await Promise.all(['turkey-ilce.json','water.json','facts.json'].map(async u=>{const r=await fetch(u);if(!r.ok)throw r.status;return r.json()}));
+ const fc=topojson.feature(topo,topo.objects.ilce);D=fc.features.map(f=>({...f.properties,f}));
+ D.sort((a,b)=>a.name.localeCompare(b.name,'tr'));total=d3.sum(D,d=>d.population);
+ for(const d of D){byId.set(d.id,d);const n=norm(d.name);byName.has(n)?byName.get(n).push(d):byName.set(n,[d])}
+ for(const d of [...D].sort((a,b)=>a.province.localeCompare(b.province,'tr')))provs.has(d.province)?provs.get(d.province).push(d):provs.set(d.province,[d]);
+ S.found=S.found.filter(i=>byId.has(i));
+ const W=1000,H=430;path=d3.geoPath(d3.geoIdentity().reflectY(true).fitExtent([[6,6],[W-6,H-6]],fc));
+ const svg=d3.select('#svg').attr('viewBox',`0 0 ${W} ${H}`),g=d3.select('#g');
+ const O=topo.objects.ilce,gs=O.geometries,adj=new Map([...provs.keys()].map(p=>[p,new Set()]));
+ topojson.neighbors(gs).forEach((ns,i)=>ns.forEach(j=>{const a=gs[i].properties.province,b=gs[j].properties.province;if(a!==b)adj.get(a).add(b)}));
+ // Four colours are enough for any map: always colour the il with the fewest choices left, and step back when stuck.
+ const used=PAL.map(()=>0),free=p=>PAL.map((c,i)=>i).filter(i=>![...adj.get(p)].some(q=>col.get(q)===PAL[i])).sort((a,b)=>used[a]-used[b]);
+ const fill=()=>{const p=[...adj.keys()].filter(p=>!col.has(p)).sort((a,b)=>free(a).length-free(b).length||adj.get(b).size-adj.get(a).size)[0];if(!p)return true;
+  for(const i of free(p)){col.set(p,PAL[i]);used[i]++;if(fill())return true;col.delete(p);used[i]--}return false};
+ fill();
+ for(const p of provs.keys())merged.set(p,path(topojson.merge(topo,gs.filter(x=>x.properties.province===p))));
+ for(const l of ['land','lakes'])$(l).setAttribute('d',path(topojson.feature(water,water.objects[l])));
+ $('base').setAttribute('d',path(topojson.merge(topo,gs)));
+ $('mesh').setAttribute('d',path(topojson.mesh(topo,O,(a,b)=>a.properties.province!==b.properties.province)));
+ sel=d3.select('#ds').selectAll('path').data(D).join('path').attr('d',d=>path(d.f)).style('--c',d=>col.get(d.province));
+ const tip=$('tip'),merc=(lon,lat)=>[6378137*lon*Math.PI/180,6378137*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))];
+ for(const d of D)d.at=path.projection()(merc(d.lon,d.lat));
+ let cur=null;
+ const place=()=>{if(!cur)return;const m=$('g').getScreenCTM(),b=$('map').getBoundingClientRect(),q=new DOMPoint(...cur.at).matrixTransform(m),x=q.x-b.left,y=q.y-b.top;
+  tip.style.left=Math.max(4,Math.min(x-tip.offsetWidth/2,b.width-tip.offsetWidth-4))+'px';tip.style.top=Math.max(4,Math.min(y-tip.offsetHeight-10<4?y+10:y-tip.offsetHeight-10,b.height-tip.offsetHeight-4))+'px'};
+ const hide=()=>{cur=null;tip.hidden=true;$('dots').setAttribute('hidden','')};
+ const show=(e,d)=>{const ok=S.over||S.found.includes(d.id);if(!ok&&(hard||focus&&d.province!==focus))return hide();if(!ok&&S.started&&!S.hinted){S.hinted=true;save()}cur=d;tip.textContent=ok?`${d.name}, ${d.province}: ${fmt(d.population)}`:T().hint(fmt(d.population));if(facts[d.id]){const x=document.createElement('small');const f=facts[d.id][lang==='tr'?0:1];x.textContent=ok?f:f.replace(new RegExp('(?<!\\p{L})'+d.name+'(?!\\p{L})','gu'),'•••');tip.append(x)}tip.hidden=false;
+  for(const o of $('dots').children)o.setAttribute('d',`M${d.at}h0`);$('dots').style.setProperty('--c',col.get(d.province));$('dots').removeAttribute('hidden');place()};
+ sel.on('pointermove click',show).on('pointerleave',hide);
+ const zoom=d3.zoom().scaleExtent([1,40]).translateExtent([[0,0],[W,H]]).on('zoom',e=>{k=e.transform.k;g.attr('transform',e.transform);place()});
+ svg.call(zoom).on('dblclick.zoom',null);
+ const setFocus=p=>{focus=p;$('fl').setAttribute('d',p?merged.get(p):'');chip()};
+ zoomOut=()=>{hide();setFocus(null);svg.transition().duration(450).call(zoom.transform,d3.zoomIdentity)};
+ const zoomIl=p=>{const bs=provs.get(p).map(d=>path.bounds(d.f)),x0=d3.min(bs,b=>b[0][0]),y0=d3.min(bs,b=>b[0][1]),x1=d3.max(bs,b=>b[1][0]),y1=d3.max(bs,b=>b[1][1]),s=Math.min(40,.8/Math.max((x1-x0)/W,(y1-y0)/H));setFocus(p);
+  svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(W/2-s*(x0+x1)/2,H/2-s*(y0+y1)/2).scale(s))};
+ sel.on('click.il',(e,d)=>{e.stopPropagation();if(d.province!==focus){zoomIl(d.province);show(e,d)}});
+ svg.on('click',()=>{hide();if(focus)zoomOut()});$('chip').onclick=zoomOut;
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&focus&&!$('dlg').open)zoomOut()});
+ const by=f=>svg.transition().duration(200).call(zoom.scaleBy,f);
+ $('zi').onclick=()=>by(2);$('zo').onclick=()=>by(.5);$('zr').onclick=zoomOut;
+ $('hard').onclick=()=>{hard=!hard;try{localStorage.setItem(KEY+'-hard',hard?'1':'0')}catch{}hide();$('hard').setAttribute('aria-checked',hard);if(!S.over)say(()=>hard?T().hardOn:T().hardOff)};
+ paused=S.started&&!S.over;try{$('nm').value=localStorage.getItem(KEY+'-name')||''}catch{}if(S.over&&!S.gid&&S.found.length){S.gid=crypto.randomUUID();save()}(S.over&&!S.sent?send():Promise.reject()).catch(load);say(()=>S.over?T().done:paused?'':T().start);all();if(paused)$('res').focus({preventScroll:true});else if(matchMedia('(hover:hover)').matches)$('q').focus();
+}catch(e){console.error(e);say(()=>T().fail,true)}})();
+}</script></body></html>
