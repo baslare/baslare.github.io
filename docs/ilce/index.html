@@ -102,7 +102,26 @@ details p s{color:#a8432f;text-decoration:none}
 .in p{margin:0;color:var(--soft)}
 #sf{margin:0 0 18px}#sf input{height:44px;font-size:16px}#sf button{background:var(--acc);border-color:var(--acc);color:#fff}
 #sm{margin:-8px 0 18px;font-weight:500}
-dialog{width:min(440px,calc(100vw - 32px));border:0;border-radius:16px;padding:24px;background:#fffdf8;color:var(--ink)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:10px max(16px,2.5vw) 0}
+#games{flex:none;padding:0 12px;border-color:var(--line);background:#fffdf8;color:var(--ink);margin-right:4px}
+#gl{display:grid;gap:8px;margin-bottom:16px}#gl a{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none}#gl a:hover{border-color:var(--acc)}#gl a[aria-current]{background:#e9e3d3}#gl b{display:block;font-weight:500}#gl span{color:var(--soft);font-size:14px}
+@media(max-width:600px){.tabs button{padding:0 9px;font-size:15px}}
+.tabs button,.seg button{min-height:40px;padding:0 14px;border-color:transparent;background:none;color:var(--soft);white-space:nowrap}
+.tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:#e9e3d3;color:var(--ink);font-weight:500}
+.seg{display:flex;gap:6px;margin:0 0 6px -14px}
+.one .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.one #ilc{display:none}
+.d.out{fill:var(--land);stroke:#ddd6c4;cursor:default}
+.d.look{stroke:var(--ink);stroke-width:2}
+#revb{position:absolute;left:12px;bottom:12px;font-weight:500}
+#chip:not([hidden])~#revb{bottom:62px}
+#rev{position:absolute;left:12px;bottom:12px;width:min(440px,calc(100% - 24px));padding:12px 14px;border-radius:12px;background:#fffdf8;border:1px solid var(--line)}
+#rev b{display:block;font-weight:500;font-size:18px;line-height:1.3}
+#rev p{margin:2px 0 8px;font-size:14px;line-height:1.4}
+#rev div{display:flex;align-items:center;gap:6px}#rev div span{flex:1;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+#rev button{min-width:44px;padding:0 12px}
+#pic{display:block;width:100%;margin:0 0 16px;border-radius:10px;border:1px solid var(--line)}
+select{font:inherit;color:inherit;width:100%;height:50px;margin:0 0 16px;padding:0 12px;border:1px solid #bdbaa9;border-radius:10px;background:#fffdf8;font-size:18px}
+dialog{max-height:calc(100dvh - 24px);width:min(440px,calc(100vw - 32px));border:0;border-radius:16px;padding:24px;background:#fffdf8;color:var(--ink)}
 dialog::backdrop{background:#22333b80}
 dialog h2{margin:0 0 8px;font-size:26px;line-height:1.1;font-weight:500}
 dialog p{margin:0 0 18px;white-space:pre-line}
@@ -111,120 +130,203 @@ dialog .main{background:var(--acc);border-color:var(--acc);color:#fff}
 .note{margin:28px 0 0;color:var(--soft);font-size:14px;max-width:70ch}.note a{color:var(--acc)}
 @media(max-width:600px){.wide{display:none}.stats span{font-size:13px}}
 </style></head><body>
+<div class="tabs" role="group"><button id="games"></button><button id="m_full" data-t="mFull"></button><button id="m_il" data-t="mIl"></button><button id="m_day" data-t="mDay"></button></div>
 <div class="top">
- <div class="head"><h1 data-t="title">Türkiye'nin ilçelerini bil</h1><button id="lang">EN</button><button id="pz" hidden><i></i><span class="wide" id="pzt"></span></button><button id="end" data-t="end">Bitir</button></div>
+ <div class="head"><h1 id="h1">Türkiye'nin ilçelerini bil</h1><button id="lang">EN</button><button id="pz" hidden><i></i><span class="wide" id="pzt"></span></button><button id="end" data-t="end">Bitir</button></div>
  <div class="stats">
   <div><b id="n">0</b><span id="nl">/ 973 ilçe</span><div class="bar"><i id="nb"></i></div></div>
-  <div><b id="il">0</b><span id="ill">/ 81 il</span><div class="bar"><i id="ilb"></i></div></div>
+  <div id="ilc"><b id="il">0</b><span id="ill">/ 81 il</span><div class="bar"><i id="ilb"></i></div></div>
   <div><b id="p">%0</b><span id="pl">nüfus</span><div class="bar"><i id="pb"></i></div></div>
   <div><b id="t">0:00</b><span data-t="time">süre</span></div>
  </div>
  <form id="f"><input id="q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="İlçe" disabled><button id="go" data-t="go">Tahmin et</button></form>
  <div class="row"><p id="msg" role="status"></p><button id="hard" role="switch" aria-checked="false"><i></i><span data-t="hard">Zor mod</span></button></div>
 </div>
-<div class="map" id="map"><svg id="svg" role="img" aria-label="Türkiye ilçe haritası"><g id="g"><path id="land"/><path id="base"/><g id="ds"></g><path id="mesh"/><path id="lakes"/><path id="fl"/><g id="wons"></g><g id="dots" hidden><path class="dot"/><path class="dot"/></g></g></svg><div id="tip" hidden></div><div id="cheer" role="status"></div><button id="chip" hidden></button><div id="cover" hidden><b data-t="paused"></b><p data-t="pausedP"></p><button id="res" data-t="back"></button></div>
- <div class="zoom"><button id="zi" aria-label="+">+</button><button id="zo" aria-label="−">−</button><button id="zr" aria-label="Reset">⟲</button></div></div>
+<div class="map" id="map"><svg id="svg" role="img" aria-label="Türkiye ilçe haritası"><g id="g"><path id="land"/><path id="base"/><g id="ds"></g><path id="mesh"/><path id="lakes"/><path id="fl"/><g id="wons"></g><g id="dots" hidden><path class="dot"/><path class="dot"/></g></g></svg><div id="tip" hidden></div><div id="cheer" role="status"></div><button id="chip" hidden></button><button id="revb" data-t="missed" hidden></button><div id="rev" hidden><b id="rn"></b><p id="rp"></p><div><span id="rc"></span><button id="rl" aria-label="←">←</button><button id="rr" aria-label="→">→</button><button id="rx" aria-label="✕">✕</button></div></div><div id="cover" hidden><b id="cb"></b><p id="cp"></p><button id="res"></button></div>
+ <div class="zoom" id="zb"><button id="zi" aria-label="+">+</button><button id="zo" aria-label="−">−</button><button id="zr" aria-label="Reset">⟲</button></div></div>
 <div class="low"><details class="fold" id="board" open hidden><summary><h2 data-t="board"></h2></summary><div class="in" id="bin"></div></details><details class="fold" id="byil"><summary><h2 data-t="prov">İllere göre</h2></summary><div id="list"></div></details>
 <p class="note"><span id="anon"></span><span data-t="note"></span> <a href="https://github.com/ubeydeozdmr/turkiye-api">TurkiyeAPI</a> · <a href="https://data.humdata.org/dataset/cod-ab-tur">OCHA / HDX</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://tr.wikipedia.org/">Vikipedi</a></p></div>
-<dialog id="dlg"><h2 id="dh"></h2><p id="dp"></p><form id="sf" hidden><input id="nm" maxlength="20" autocomplete="nickname"><button data-t="saveIt"></button></form><p id="sm" role="status" hidden></p><div id="db"></div></dialog>
+<dialog id="dlg"><h2 id="dh"></h2><p id="dp"></p><img id="pic" hidden alt=""><select id="ps" hidden></select><div id="gl" hidden></div><form id="sf" hidden><input id="nm" maxlength="20" autocomplete="nickname"><button data-t="saveIt"></button></form><p id="sm" role="status" hidden></p><div id="db"></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script>{
-const $=i=>document.getElementById(i),KEY='ilce-game-v1';
+const $=i=>document.getElementById(i);
 const TX={
-tr:{title:"Türkiye'nin ilçelerini bil",end:'Bitir',again:'Yeni oyun',time:'süre',go:'Tahmin et',prov:'İllere göre',board:'Skor tablosu',saveIt:'Kaydet',nm:'Adın',saved:n=>`Kaydedildi. Sıran: ${n}`,failS:'Kaydedilemedi. Biraz sonra tekrar dene.',failB:'Skor tablosuna ulaşılamadı.',none:'Henüz skor yok. İlk sen ol.',most:'En çok bilinenler',least:'En az bilinenler',lock:'Bilinen ilçe listeleri oyunu bitirince açılır.',games:n=>`${n} biten oyuna göre`,saveMy:'Skorumu kaydet',rare:['İlk bilen sensin!','Çok nadir','Nadir','Az bilinen',''],share:p=>`${p} bildi`,anon:'Biten oyunlar isimsiz olarak istatistiğe eklenir.',ph:'Bir ilçe yaz',of:'/ 973 ilçe',ofil:'/ 81 il',pop:'nüfus',ppl:'kişi',hard:'Zor mod',hardOn:'Zor mod açık: ipuçları gizli.',hardOff:'Zor mod kapalı: ipuçları görünür.',hint:n=>`${n} kişi`,won:p=>`${p} tamamlandı!`,wonP:(k,n)=>`${k} ilçenin hepsi bulundu. ${n} / 81 il`,start:'İlk tahmininle süre başlar. Yakınlaşmak için bir ile tıkla.',load:'Harita yükleniyor…',fail:'Harita yüklenemedi. Sayfayı yenile.',
+tr:{games0:'Oyunlar',back2:'Vazgeç',gamesT:'Hangi oyun?',cnt:n=>`${n} ilçe`,cntO:(n,N)=>`${n} / ${N} ilçe`,cntG:(n,N)=>N?`${n} / ${N} il`:`${n} il`,mFull:'Tüm ülke',mIl:'Bir il',mDay:'Günün ili',inIl:n=>`/ ${n} ilçe`,h1:(p,n)=>`${p}: ${n} ilçe`,other:q=>`${q} başka bir ilde.`,startOne:'İlk tahmininle süre başlar.',pick:'Hangi il?',pickP:'İlin bütün ilçelerini süreye karşı bul.',play:'Başla',rnd:'Rastgele',otherIl:'Başka il',retry:'Tekrar dene',best:(a,b,t)=>`en iyi ${a} / ${b}, ${t}`,record:'Yeni rekorun!',dayT:'Günün ili hazır',dayP:'Bugün herkes aynı ili oynuyor ve tek hakkın var. Başlayınca il açılır ve süre işlemeye başlar.',dayDone:'Yarın yeni bir il gelecek.',dayB:d=>`Günün ili, ${d}`,sureOne:'Bulamadığın ilçeler haritada gösterilir.',resOne:(p,a,b,k,t)=>`${p}: ${a} / ${b} ilçe\nNüfus payı: ${k}\nSüre ${t}`,missed:'Kaçırdıklarım',ppl2:n=>`${n} kişi`,shareB:'Paylaş',copyP:'Resmi kopyala',saveP:'Resmi indir',savedP:'İndirildi',shT:(a,b,k,t)=>`${a} · ${b}\nNüfus payı: ${k} · Süre ${t}`,shO:(p,a,b,t)=>`${p}: ${a} / ${b} ilçe · ${t}\nSen kaçını bilirsin?`,shD:(d,a,b,t)=>`Günün ili, ${d}\n${a} / ${b} ilçe · ${t}`,byPop:'Nüfusa göre',byRare:'Nadirliğe göre',pts:n=>`${n} puan`,ptsR:n=>`Nadirlik puanı: ${n}`,rareP:'Oyunların en çok %1 kadarında bilinen ilçe 10, %10 kadarında bilinen 5, %25 kadarında bilinen 3, diğerleri 1 puan. Herkesin puanı yeni oyunlarla güncellenir.',rareL:n=>`Nadirlik sıralaması 11 oyun bitince açılır. Şimdilik ${n}.`,title:"Türkiye'nin ilçelerini bil",end:'Bitir',again:'Yeni oyun',time:'süre',go:'Tahmin et',prov:'İllere göre',board:'Skor tablosu',saveIt:'Kaydet',nm:'Adın',saved:n=>`Kaydedildi. Sıran: ${n}`,failS:'Kaydedilemedi. Biraz sonra tekrar dene.',failB:'Skor tablosuna ulaşılamadı.',none:'Henüz skor yok. İlk sen ol.',most:'En çok bilinenler',least:'En az bilinenler',lock:'Bilinen ilçe listeleri oyunu bitirince açılır.',games:n=>`${n} biten oyuna göre`,saveMy:'Skorumu kaydet',rare:['İlk bilen sensin!','Çok nadir','Nadir','Az bilinen',''],share:p=>`${p} bildi`,anon:'Biten oyunlar isimsiz olarak istatistiğe eklenir.',ph:'Bir ilçe yaz',ofil:n=>`/ ${n} il`,pop:'nüfus',ppl:'kişi',hard:'Zor mod',hardOn:'Zor mod açık: ipuçları gizli.',hardOff:'Zor mod kapalı: ipuçları görünür.',hint:n=>`${n} kişi`,won:p=>`${p} tamamlandı!`,wonP:(k,n,N)=>`${k} ilçenin hepsi bulundu. ${n} / ${N} il`,start:'İlk tahmininle süre başlar. Yakınlaşmak için bir ile tıkla.',load:'Harita yükleniyor…',fail:'Harita yüklenemedi. Sayfayı yenile.',
  no:q=>`“${q}” diye bir ilçe yok.`,near:q=>`“${q}” çok yakın, yazımını kontrol et.`,dup:q=>`${q} zaten bulundu.`,isprov:q=>`${q} bir il, ama bu adda ilçesi yok. İlçelerini dene.`,merkez:'Merkez ilçeler için ilin adını yaz.',
- sure:'Oyunu bitirelim mi?',sureP:'Bulamadığın ilçeler haritada gösterilir ve bu oyuna dönemezsin. Ara vermek için duraklatman yeterli.',yes:'Bitir',back:'Devam et',pause:'Duraklat',paused:'Oyun duraklatıldı',pausedP:'Süre durdu ve oyunun bu tarayıcıda kayıtlı. Sayfayı kapatıp sonra kaldığın yerden devam edebilirsin.',cont:'Kaldığın yerden devam.',done:'Oyun bitti',copy:'Sonucu kopyala',copied:'Kopyalandı',see:'Haritaya bak',res:(n,p,k,t,i)=>`${n} / 973 ilçe\n${i} / 81 il tamamlandı\n${k} kişi (nüfus payı: ${p})\nSüre ${t}`,
+ sure:'Oyunu bitirelim mi?',sureP:'Bulamadığın ilçeler haritada gösterilir ve bu oyuna dönemezsin. Ara vermek için duraklatman yeterli.',yes:'Bitir',back:'Devam et',pause:'Duraklat',paused:'Oyun duraklatıldı',pausedP:'Süre durdu ve oyunun bu tarayıcıda kayıtlı. Sayfayı kapatıp sonra kaldığın yerden devam edebilirsin.',cont:'Kaldığın yerden devam.',done:'Oyun bitti',copy:'Metni kopyala',copied:'Kopyalandı',see:'Haritaya bak',res:(n,p,k,t,i)=>`${n}\n${i} tamamlandı\n${k} kişi (nüfus payı: ${p})\nSüre ${t}`,
  note:'Aynı adlı ilçelerin hepsi tek tahminle açılır. Türkçe harf kullanmak şart değil. Nüfus: TÜİK, 31 Aralık 2025. Bazı ilçe merkezleri yaklaşıktır. Veri kaynakları:'},
-en:{title:"Name Türkiye's ilçe",end:'Finish',again:'New game',time:'time',go:'Guess',prov:'By province',board:'Highscores',saveIt:'Save',nm:'Your name',saved:n=>`Saved. Your rank: ${n}`,failS:'Could not save. Try again in a moment.',failB:'Could not reach the highscores.',none:'No scores yet. Be the first.',most:'Guessed most often',least:'Guessed least often',lock:'The most and least guessed lists open when you finish your game.',games:n=>`Based on ${n} finished ${n===1?'game':'games'}`,saveMy:'Save my score',rare:['You are the first!','Very rare','Rare','Uncommon',''],share:p=>`${p} guessed it`,anon:'Finished games are added to the statistics without a name.',ph:'Type an ilçe',of:'/ 973 ilçe',ofil:'/ 81 il',pop:'population',ppl:'people',hard:'Hard mode',hardOn:'Hard mode on: hints are hidden.',hardOff:'Hard mode off: hints are shown.',hint:n=>`${n} people`,won:p=>`${p} complete!`,wonP:(k,n)=>`All ${k} ilçe found. ${n} of 81 il`,start:'The clock starts with your first guess. Click an il to zoom in.',load:'Loading the map…',fail:'The map could not load. Refresh the page.',
+en:{games0:'Games',back2:'Cancel',gamesT:'Which game?',cnt:n=>`${n} ilçe`,cntO:(n,N)=>`${n} of ${N} ilçe`,cntG:(n,N)=>N?`${n} of ${N} il`:`${n} il`,mFull:'Whole country',mIl:'One il',mDay:'Daily il',inIl:n=>`/ ${n} ilçe`,h1:(p,n)=>`${p}: ${n} ilçe`,other:q=>`${q} is in another il.`,startOne:'The clock starts with your first guess.',pick:'Which il?',pickP:'Find every ilçe of one il against the clock.',play:'Start',rnd:'Random',otherIl:'Another il',retry:'Try again',best:(a,b,t)=>`best ${a} / ${b}, ${t}`,record:'A new personal best!',dayT:'The daily il is ready',dayP:'Everyone plays the same il today, and you get one try. Starting reveals the il and starts the clock.',dayDone:'A new il comes tomorrow.',dayB:d=>`Daily il, ${d}`,sureOne:'The ilçe you missed will be shown on the map.',resOne:(p,a,b,k,t)=>`${p}: ${a} of ${b} ilçe\n${k} of its population\nTime ${t}`,missed:'What I missed',ppl2:n=>`${n} people`,shareB:'Share',copyP:'Copy picture',saveP:'Download picture',savedP:'Downloaded',shT:(a,b,k,t)=>`${a} · ${b}\n${k} of the population · Time ${t}`,shO:(p,a,b,t)=>`${p}: ${a} of ${b} ilçe · ${t}\nHow many can you name?`,shD:(d,a,b,t)=>`Daily il, ${d}\n${a} of ${b} ilçe · ${t}`,byPop:'By population',byRare:'By rarity',pts:n=>`${n} points`,ptsR:n=>`Rarity points: ${n}`,rareP:'An ilçe found in at most 1% of games is worth 10 points, at most 10% is 5, at most 25% is 3, and the rest are 1. Everyone’s points update as more games are played.',rareL:n=>`The rarity ranking opens after 11 finished games. So far: ${n}.`,title:"Name Türkiye's ilçe",end:'Finish',again:'New game',time:'time',go:'Guess',prov:'By province',board:'Highscores',saveIt:'Save',nm:'Your name',saved:n=>`Saved. Your rank: ${n}`,failS:'Could not save. Try again in a moment.',failB:'Could not reach the highscores.',none:'No scores yet. Be the first.',most:'Guessed most often',least:'Guessed least often',lock:'The most and least guessed lists open when you finish your game.',games:n=>`Based on ${n} finished ${n===1?'game':'games'}`,saveMy:'Save my score',rare:['You are the first!','Very rare','Rare','Uncommon',''],share:p=>`${p} guessed it`,anon:'Finished games are added to the statistics without a name.',ph:'Type an ilçe',ofil:n=>`/ ${n} il`,pop:'population',ppl:'people',hard:'Hard mode',hardOn:'Hard mode on: hints are hidden.',hardOff:'Hard mode off: hints are shown.',hint:n=>`${n} people`,won:p=>`${p} complete!`,wonP:(k,n,N)=>`All ${k} ilçe found. ${n} of ${N} il`,start:'The clock starts with your first guess. Click an il to zoom in.',load:'Loading the map…',fail:'The map could not load. Refresh the page.',
  no:q=>`There is no ilçe called “${q}”.`,near:q=>`“${q}” is very close. Check the spelling.`,dup:q=>`You already have ${q}.`,isprov:q=>`${q} is a province with no ilçe of that name. Try its ilçe.`,merkez:'For a central ilçe, type the name of its province.',
- sure:'Finish this game?',sureP:'The ilçe you missed will be shown on the map, and you cannot go back to this game. To take a break, just pause.',yes:'Finish',back:'Keep playing',pause:'Pause',paused:'Game paused',pausedP:'The clock has stopped and your game is saved in this browser. You can close the page and pick it up later.',cont:'Picking up where you left off.',done:'Game over',copy:'Copy result',copied:'Copied',see:'See the map',res:(n,p,k,t,i)=>`${n} of 973 ilçe\n${i} of 81 il completed\n${k} people, ${p} of the population\nTime ${t}`,
+ sure:'Finish this game?',sureP:'The ilçe you missed will be shown on the map, and you cannot go back to this game. To take a break, just pause.',yes:'Finish',back:'Keep playing',pause:'Pause',paused:'Game paused',pausedP:'The clock has stopped and your game is saved in this browser. You can close the page and pick it up later.',cont:'Picking up where you left off.',done:'Game over',copy:'Copy text',copied:'Copied',see:'See the map',res:(n,p,k,t,i)=>`${n}\n${i} completed\n${k} people, ${p} of the population\nTime ${t}`,
  note:'One guess opens every ilçe that shares the name. Turkish letters are optional. Population: TÜİK, 31 December 2025. Some town centres are approximate. Data from'}};
+// The games. A new one needs its own data here, its own texts where these don't fit, and a list in the score service.
+// Every place has: id, name, province (its group on the map), population, a shape, and maybe a fact and a town centre.
+const PACKS={
+'tr-ilce':{url:'ilceler',key:'ilce-game-v1',facts:'facts.json',modes:['full','il','day'],n:973,tr:{name:'Türkiye: ilçeler',about:'973 ilçe. Zor ve uzun.'},en:{name:'Türkiye: ilçe',about:'All 973 districts. Hard and long.'}},
+'tr-il':{url:'iller',key:'il-game-v1',facts:'facts-il.json',modes:['full'],n:81,
+ shape(topo){const R=['Marmara','Ege','Akdeniz','İç Anadolu','Karadeniz','Doğu Anadolu','Güneydoğu Anadolu'],P=[[10,11,16,17,22,34,39,41,54,59,77],[3,9,20,35,43,45,48,64],[1,7,15,31,32,33,46,80],[6,18,26,38,40,42,50,51,58,66,68,70,71],[5,8,14,19,28,29,37,52,53,55,57,60,61,67,69,74,78,81],[4,12,13,23,24,25,30,36,44,49,62,65,75,76],[2,21,27,47,56,63,72,73,79]];
+  const by=d3.group(topo.objects.ilce.geometries,g=>g.properties.plate);topo.objects.ilce={type:'GeometryCollection',geometries:[...by].map(([k,g])=>({...topojson.mergeArcs(topo,g),properties:{id:'IL'+String(k).padStart(2,'0'),name:g[0].properties.province,province:R[P.findIndex(a=>a.includes(k))],plate:k,population:d3.sum(g,x=>x.properties.population)}}))}},
+ tr:{name:'Türkiye: iller',about:'81 il. Kısa ve daha kolay.',title:"Türkiye'nin illerini bil",cnt:n=>`${n} il`,cntO:(n,N)=>`${n} / ${N} il`,cntG:(n,N)=>N?`${n} / ${N} bölge`:`${n} bölge`,ofil:n=>`/ ${n} bölge`,inIl:n=>`/ ${n} il`,prov:'Bölgelere göre',lock:'Bilinen il listeleri oyunu bitirince açılır.',ph:'Bir il yaz',wonP:(k,n,N)=>`${k} ilin hepsi bulundu. ${n} / ${N} bölge`,start:'İlk tahmininle süre başlar. Yakınlaşmak için bir bölgeye tıkla.',no:q=>`“${q}” diye bir il yok.`,isprov:q=>`${q} bir bölge. İllerini dene.`,merkez:'Bir il adı yaz.',sureP:'Bulamadığın iller haritada gösterilir ve bu oyuna dönemezsin. Ara vermek için duraklatman yeterli.',rareP:'Oyunların en çok %1 kadarında bilinen il 10, %10 kadarında bilinen 5, %25 kadarında bilinen 3, diğerleri 1 puan. Herkesin puanı yeni oyunlarla güncellenir.',note:'Türkçe harf kullanmak şart değil. Nüfus: TÜİK, 31 Aralık 2025. Veri kaynakları:'},
+ en:{name:'Türkiye: il',about:'All 81 provinces. Short and easier.',title:"Name Türkiye's il",cnt:n=>`${n} il`,cntO:(n,N)=>`${n} of ${N} il`,cntG:(n,N)=>N?`${n} of ${N} regions`:`${n} regions`,ofil:n=>`/ ${n} regions`,inIl:n=>`/ ${n} il`,prov:'By region',ph:'Type an il',wonP:(k,n,N)=>`All ${k} il found. ${n} of ${N} regions`,start:'The clock starts with your first guess. Click a region to zoom in.',no:q=>`There is no il called “${q}”.`,isprov:q=>`${q} is a region. Try its il.`,merkez:'Type the name of an il.',sureP:'The il you missed will be shown on the map, and you cannot go back to this game. To take a break, just pause.',rareP:'An il found in at most 1% of games is worth 10 points, at most 10% is 5, at most 25% is 3, and the rest are 1. Everyone’s points update as more games are played.',note:'Turkish letters are optional. Population: TÜİK, 31 December 2025. Data from'}}};
 // Score service (Cloudflare Worker + D1). Empty means highscores are off.
-const API=location.hostname==='localhost'?'http://localhost:8787/games':['blog.baslare.net','baslare.github.io'].includes(location.hostname)?'https://ilce-scores.baslare.workers.dev/games':'';
-let B=null,Bbad=false;
+const GAME=Object.keys(PACKS).find(k=>PACKS[k].url===new URLSearchParams(location.search).get('oyun'))||'tr-ilce',PACK=PACKS[GAME],KEY=PACK.key,SET='ilce-game-v1',TT={tr:{...TX.tr,...PACK.tr},en:{...TX.en,...PACK.en}};
+const HOST=location.hostname==='localhost'?'http://localhost:8787':['blog.baslare.net','baslare.github.io'].includes(location.hostname)?'https://ilce-scores.baslare.workers.dev':'',API=HOST&&HOST+'/games?game='+GAME;
+let B=null,Bbad=false,Q=null,Qbad=false,rankBy='pop'; // B: whole country, Q: daily il
+// Three games, each with its own saved state: the whole country, one il, and the daily il.
+const MODES=PACK.modes;let mode='full';
+const today=()=>new Date(Date.now()+108e5).toISOString().slice(0,10); // Türkiye time
+// The same il for everyone on a given day; every il comes up once before any repeats. Keep in step with worker.mjs.
+const dayIl=(day,ils)=>{const n=Math.floor((Date.parse(day+'T00:00Z')-Date.UTC(2026,11,1))/864e5),N=ils.length,a=[...ils];let x=(Math.floor(n/N)+1)*2654435761>>>0;for(let i=N-1;i>0;i--){x=Math.imul(x^x>>>15,2246822507)+0x9e3779b9>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a[n%N]};
 const fresh=()=>({found:[],ms:0,started:false,over:false,hinted:false});
 let hard=false,paused=false;
 let S=fresh(),lang='tr';
-try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')};lang=localStorage.getItem(KEY+'-lang')==='en'?'en':'tr';hard=localStorage.getItem(KEY+'-hard')==='1'}catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const T=()=>TX[lang],fmt=n=>n.toLocaleString(lang),pct=x=>{const v=(x*100).toLocaleString(lang,{maximumFractionDigits:1});return lang==='tr'?'%'+v:v+'%'};
+const keyOf=m=>m==='full'?KEY:KEY+'-'+m;
+const read=m=>{try{return {...fresh(),...JSON.parse(localStorage.getItem(keyOf(m))||'{}')}}catch{return fresh()}};
+let best={};try{best=JSON.parse(localStorage.getItem(KEY+'-best')||'{}')}catch{}
+S=read('full');try{lang=localStorage.getItem(SET+'-lang')==='en'?'en':'tr';hard=localStorage.getItem(SET+'-hard')==='1'}catch{}
+const save=()=>{try{localStorage.setItem(keyOf(mode),JSON.stringify(S))}catch{}};
+const T=()=>TT[lang],fmt=n=>n.toLocaleString(lang),pct=x=>{const v=(x*100).toLocaleString(lang,{maximumFractionDigits:1});return lang==='tr'?'%'+v:v+'%'};
 const M={'ı':'i','İ':'i','ş':'s','Ş':'s','ğ':'g','Ğ':'g','ü':'u','Ü':'u','ö':'o','Ö':'o','ç':'c','Ç':'c','â':'a','Â':'a','î':'i','Î':'i','û':'u','Û':'u'};
 const norm=s=>[...s.normalize('NFC')].map(c=>M[c]||c).join('').toLowerCase().replace(/[^a-z0-9]/g,'');
-const ALIAS={afyon:'afyonkarahisar',eyup:'eyupsultan',kazan:'kahramankazan',urfa:'sanliurfa',antep:'gaziantep',maras:'kahramanmaras',icel:'mersin','19mayis':'ondokuzmayis',ondokuzmayis:'19mayis'};
+const ALIAS={afyon:'afyonkarahisar',eyup:'eyupsultan',kazan:'kahramankazan',urfa:'sanliurfa',antep:'gaziantep',maras:'kahramanmaras',icel:'mersin','19mayis':'ondokuzmayis',ondokuzmayis:'19mayis',izmit:'kocaeli',adapazari:'sakarya',antakya:'hatay'};
 const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60,z=x=>String(x).padStart(2,'0');return h?`${h}:${z(m)}:${z(s%60)}`:`${m}:${z(s%60)}`};
 const near=(a,b)=>{if(Math.abs(a.length-b.length)>1||a.length<4)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;let j=0;while(j<Math.min(a.length,b.length)-i&&a[a.length-1-j]===b[b.length-1-j])j++;return Math.max(a.length,b.length)-i-j<=1};
 let D=[],byId=new Map(),byName=new Map(),provs=new Map(),total=1,path,sel,msgF=()=>T().load,bad=false,k=1,focus=null,zoomOut=()=>{},cheerT=0,merged=new Map(),col=new Map(),opened=new Set();
-let rareT=null;
-const drawMsg=()=>{$('msg').textContent=msgF();$('msg').className=bad?'bad':'';if(rareT){const {t,p}=rareT,e=document.createElement('span');e.className='rare r'+t;e.textContent=[T().rare[t],t?T().share(pct(p)):''].filter(Boolean).join(' · ');$('msg').append(' ',e)}};
+let rareT=null,R=null,home=()=>{},goIl=()=>{},spot=()=>{};
+const drawMsg=()=>{$('msg').textContent=msgF();$('msg').className=bad?'bad':'';if(rareT){const {t,p}=rareT,e=document.createElement('span');e.className='rare r'+t;e.textContent=[T().rare[t],t?T().share(pct(p)):''].filter(Boolean).join(' · ');if(mode==='full'&&worth(p)>1){const w=document.createElement('span');w.className='wide';w.textContent=' · '+T().pts(worth(p));e.append(w)}$('msg').append(' ',e)}};
 const say=(f,b=false,rare=null)=>{msgF=f;bad=b;rareT=rare;drawMsg()};
 // How rare a guess is, from finished games. Needs a few games before a share means anything.
 const MINGAMES=10;
 const rarity=ds=>{if(!B?.tally||B.games<MINGAMES)return null;const n=Math.min(...ds.map(d=>B.tally[d.id]||0)),p=n/B.games;return {p,t:!n?0:p<=.01?1:p<=.1?2:p<=.25?3:4}};
+const intro=()=>mode==='day'&&!S.started&&!S.over,one=()=>mode!=='full'&&!!S.p&&!intro(),pool=()=>mode!=='full'&&provs.get(S.p)||D,tot=()=>d3.sum(pool(),d=>d.population);
+// Points for a rare find, from the share of other finished games that had it. Keep in step with worker.mjs.
+const worth=p=>p<=.01?10:p<=.1?5:p<=.25?3:1;
+const points=()=>{if(!B?.tally||mode!=='full')return null;const o=S.sent?1:0,g=B.games-o;return g<MINGAMES?null:S.found.reduce((a,i)=>a+worth(((B.tally[i]||0)-o)/g),0)};
 const popOf=()=>S.found.reduce((a,i)=>a+byId.get(i).population,0);
 const PAL=['#c18b75','#cdae70','#8fa588','#9f8a9e'];
 const wonIl=()=>{const f=new Set(S.found);return [...provs].filter(([,ds])=>ds.every(d=>f.has(d.id))).map(([p])=>p)};
 const wons=(now=[])=>$('wons').replaceChildren(...now.map(p=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',merged.get(p));e.setAttribute('class','won');return e}));
-const chip=()=>{$('chip').hidden=!focus;if(!focus)return;const ds=provs.get(focus),f=new Set(S.found);$('chip').textContent=`${focus} ${ds.filter(d=>f.has(d.id)).length} / ${ds.length}  ✕`};
-const cheer=ps=>{const n=wonIl().length,b=document.createElement('b');b.textContent=ps.map(p=>T().won(p)).join(' ');$('cheer').replaceChildren(b,ps.map(p=>T().wonP(provs.get(p).length,n)).slice(-1)[0]);clearTimeout(cheerT);cheerT=setTimeout(()=>$('cheer').replaceChildren(),4500)};
-const paint=()=>{const f=new Set(S.found),w=new Set(wonIl());sel.attr('class',d=>'d'+(f.has(d.id)?' hit':'')+(w.has(d.province)?' done':''))};
-const list=()=>{const f=new Set(S.found);$('list').replaceChildren(...[...provs].map(([p,ds])=>{const e=document.createElement('details'),s=document.createElement('summary'),b=document.createElement('b'),c=document.createElement('span'),t=document.createElement('p'),n=ds.filter(d=>f.has(d.id)).length;
+const chip=()=>{$('chip').hidden=!focus||one()||!!R;$('revb').hidden=!S.over||!!R||S.found.length>=pool().length||!D.length;if(!focus)return;const ds=provs.get(focus),f=new Set(S.found);$('chip').textContent=`${focus} ${ds.filter(d=>f.has(d.id)).length} / ${ds.length}  ✕`};
+const cheer=ps=>{const n=wonIl().length,b=document.createElement('b');b.textContent=ps.map(p=>T().won(p)).join(' ');$('cheer').replaceChildren(b,ps.map(p=>T().wonP(provs.get(p).length,n,provs.size)).slice(-1)[0]);clearTimeout(cheerT);cheerT=setTimeout(()=>$('cheer').replaceChildren(),4500)};
+const paint=()=>{const f=new Set(S.found),w=new Set(wonIl());sel.attr('class',d=>'d'+(f.has(d.id)?' hit':'')+(w.has(d.province)?' done':'')+(one()&&d.province!==S.p?' out':''))};
+const list=()=>{const f=new Set(S.found);$('byil').hidden=intro();$('list').replaceChildren(...[...provs].filter(([p])=>!one()||p===S.p).map(([p,ds])=>{const e=document.createElement('details'),s=document.createElement('summary'),b=document.createElement('b'),c=document.createElement('span'),t=document.createElement('p'),n=ds.filter(d=>f.has(d.id)).length;
  const sw=document.createElement('i');e.style.setProperty('--c',col.get(p));b.textContent=p;c.textContent=`${n} / ${ds.length}`;s.append(sw,b,c);if(n===ds.length)e.className='all';
  const show=ds.filter(d=>S.over||f.has(d.id));if(!show.length)t.textContent='–';show.forEach((d,i)=>{const x=document.createElement(f.has(d.id)?'span':'s');x.textContent=d.name;t.append(i?', ':'',x)});
  e.open=opened.has(p);e.addEventListener('toggle',()=>e.open?opened.add(p):opened.delete(p));e.append(s,t);return e}))};
-const stats=()=>{const n=S.found.length,p=popOf();$('n').textContent=n;$('nl').textContent=T().of;$('nb').style.width=n/973*100+'%';$('p').textContent=pct(p/total);const w=wonIl().length;$('il').textContent=w;$('ill').textContent=T().ofil;$('ilb').style.width=w/81*100+'%';const x=document.createElement('span');x.className='wide';x.textContent=`${fmt(p)} ${T().ppl}, `;$('pl').replaceChildren(x,T().pop);chip();$('pb').style.width=p/total*100+'%';$('t').textContent=clock(S.ms)};
-const texts=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T()[e.dataset.t]);$('q').placeholder=T().ph;$('nm').placeholder=T().nm;$('nm').setAttribute('aria-label',T().nm);$('anon').textContent=API?T().anon+' ':'';$('lang').textContent=lang==='tr'?'EN':'TR';$('end').textContent=S.over?T().again:T().end;$('q').disabled=$('go').disabled=S.over||paused||!D.length;pz();drawMsg();$('hard').setAttribute('aria-checked',hard)};
+const stats=()=>{const n=S.found.length,p=popOf();$('n').textContent=n;const N=pool().length||PACK.n,P=tot()||1;$('nl').textContent=intro()?'':T().inIl(N);$('nb').style.width=n/N*100+'%';$('p').textContent=pct(p/P);const w=wonIl().length;$('il').textContent=w;$('ill').textContent=provs.size?T().ofil(provs.size):'';$('ilb').style.width=w/(provs.size||1)*100+'%';const x=document.createElement('span');x.className='wide';x.textContent=`${fmt(p)} ${T().ppl}, `;$('pl').replaceChildren(x,T().pop);chip();$('pb').style.width=p/P*100+'%';$('t').textContent=clock(S.ms)};
+const texts=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T()[e.dataset.t]);$('q').placeholder=T().ph;$('nm').placeholder=T().nm;$('nm').setAttribute('aria-label',T().nm);$('anon').textContent=API?T().anon+' ':'';$('lang').textContent=lang==='tr'?'EN':'TR';$('end').textContent=S.over?T().again:T().end;$('q').disabled=$('go').disabled=S.over||paused||intro()||!D.length;$('end').hidden=intro()||mode==='day'&&S.over;$('h1').textContent=one()&&D.length?T().h1(S.p,pool().length):mode==='day'?T().mDay:T().title;document.body.classList.toggle('one',mode!=='full');for(const m of ['full','il','day']){$('m_'+m).hidden=MODES.length<2;$('m_'+m).setAttribute('aria-pressed',m===mode)}$('games').textContent=T().games0+' ▾';document.title=T().title;pz();drawMsg();$('hard').setAttribute('aria-checked',hard)};
 const el=(t,x,...k)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;e.append(...k);return e};
-const drawBoard=()=>{$('board').hidden=!API||!D.length;if($('board').hidden)return;const a=el('div'),f=new Set(S.found);
+const row=(g,i,t)=>{const b=el('b',g.name);if(g.hard)b.append(el('small',T().hard));const li=el('li',null,el('i',i+1),b,el('span',t));if(g.id===S.gid)li.className='me';return li};
+const dayName=()=>new Date(S.day+'T00:00Z').toLocaleDateString(lang,{day:'numeric',month:'long',timeZone:'UTC'});
+const drawBoard=()=>{$('board').hidden=!API||!D.length||mode==='il';if($('board').hidden)return;const a=el('div'),f=new Set(S.found);
+ if(mode==='day'){a.append(el('h3',T().dayB(dayName())));
+  if(!Q)a.append(el('p',Qbad?T().failB:'…'));else{const ol=el('ol');Q.top.forEach((g,i)=>ol.append(row(g,i,`${g.ilce} ilçe · ${clock(g.ms)}`)));a.append(Q.top.length?ol:el('p',T().none));
+   if(S.over&&S.found.length&&!S.saved){const b=el('button',T().saveMy);b.style.marginTop='12px';b.onclick=result;a.append(b)}}
+  $('bin').replaceChildren(a);return}
  if(!B){a.append(el('p',Bbad?T().failB:'…'));$('bin').replaceChildren(a);return}
- const ol=el('ol');B.top.forEach((g,i)=>{const b=el('b',g.name);if(g.hard)b.append(el('small',T().hard));const li=el('li',null,el('i',i+1),b,el('span',`${pct(g.pop/total)} · ${g.ilce} ilçe · ${g.il} il · ${clock(g.ms)}`));if(g.id===S.gid)li.className='me';ol.append(li)});
- a.append(B.top.length?ol:el('p',T().none));
+ if(B.rare){const sg=el('div');sg.className='seg';for(const [w,t] of [['pop',T().byPop],['rare',T().byRare]]){const b=el('button',t);b.setAttribute('aria-pressed',rankBy===w);b.onclick=()=>{rankBy=w;drawBoard()};sg.append(b)}a.append(sg)}
+ const ol=el('ol');if(rankBy==='rare'&&B.rare){B.rare.forEach((g,i)=>ol.append(row(g,i,`${T().pts(g.pts)} · ${T().cnt(g.ilce)} · ${clock(g.ms)}`)));a.append(B.games<=MINGAMES?el('p',T().rareL(B.games)):B.rare.length?ol:el('p',T().none));if(B.games>MINGAMES){const n=el('p',T().rareP);n.style.cssText='margin-top:10px;font-size:14px;max-width:70ch';a.append(n)}}
+ else{B.top.forEach((g,i)=>ol.append(row(g,i,`${pct(g.pop/total)} · ${T().cnt(g.ilce)} · ${T().cntG(g.il)} · ${clock(g.ms)}`)));a.append(B.top.length?ol:el('p',T().none))}
  if(S.over&&S.found.length&&!S.saved){const b=el('button',T().saveMy);b.style.marginTop='12px';b.onclick=result;a.append(b)}
  const out=[a];
  if(!S.over)out.push(el('p',T().lock));
  else if(B.games)for(const k of ['most','least']){const o=el('ol');B[k].forEach(([id,n],i)=>{const d=byId.get(id);if(d)o.append(el('li',null,el('i',i+1),el('b',d.name,el('small',d.name===d.province?'':d.province)),el('span',`${pct(n/B.games)}${f.has(id)?' ✓':''}`)))});out.push(el('div',null,el('h3',T()[k]),el('p',T().games(B.games)),o))}
  $('bin').replaceChildren(...out)};
 const load=async()=>{if(!API)return;try{const r=await fetch(API);if(!r.ok)throw r.status;B=await r.json();Bbad=false}catch{Bbad=true}drawBoard()};
+const loadDay=async()=>{if(!API)return;const d=S.day;try{const r=await fetch(`${HOST}/daily?day=${d}`);if(!r.ok)throw r.status;const x=await r.json();if(mode!=='day'||S.day!==d)return;Q=x;Qbad=false}catch{Qbad=true}drawBoard()};
 // Sends the finished game once without a name, for the statistics, and again with one if the player saves it.
-const send=async name=>{if(!API||!S.gid||!S.found.length)return null;const id=S.gid,r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,found:S.found,ms:Math.round(S.ms),hard:hardGame(),...(name?{name}:{})})});
- if(!r.ok)throw r.status;B=await r.json();Bbad=false;if(S.gid===id){S.sent=true;if(name)S.saved=true;save()}drawBoard();return B.rank};
+const send=async name=>{if(!API||mode==='il'||!S.gid||!S.found.length)return null;const g=S,m=mode,r=await fetch(m==='day'?HOST+'/daily':API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game:GAME,id:g.gid,found:g.found,ms:Math.round(g.ms),hard:hardGame(),...(m==='day'?{day:g.day}:{}),...(name?{name}:{})})});
+ if(!r.ok)throw r.status;const x=await r.json();if(m==='day'){Q=x;Qbad=false}else{B=x;Bbad=false}
+ if(S===g){S.sent=true;if(name)S.saved=true;save()}else try{const o=read(m);if(o.gid===g.gid)localStorage.setItem(keyOf(m),JSON.stringify({...o,sent:true}))}catch{}drawBoard();return x.rank};
 const hardGame=()=>S.hard??(hard&&!S.hinted);
-const pz=()=>{const on=S.started&&!S.over&&D.length>0,l=paused?T().back:T().pause;$('pz').hidden=!on;$('pz').className=paused?'on':'';$('pzt').textContent=l;$('pz').setAttribute('aria-label',l);$('cover').hidden=!paused};
+const pz=()=>{const on=S.started&&!S.over&&D.length>0,l=paused?T().back:T().pause;$('pz').hidden=!on;$('pz').className=paused?'on':'';$('pzt').textContent=l;$('pz').setAttribute('aria-label',l);const i=intro();$('cover').hidden=!paused&&!i||!D.length;$('cb').textContent=i?T().dayT:T().paused;$('cp').textContent=i?T().dayP:T().pausedP;$('res').textContent=i?T().play:T().back};
 const pause=v=>{if(v===paused||v&&(!S.started||S.over||!D.length))return;paused=v;save();if(!v)say(()=>T().cont);texts();if(v)$('res').focus({preventScroll:true});else if(matchMedia('(hover:hover)').matches)$('q').focus()};
 const all=()=>{texts();stats();paint();list();wons();drawBoard()};
 const ring=(d,t)=>{const [x,y]=path.centroid(d.f),c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('class','ring r'+(t??4));c.style.setProperty('--a',4/k+'px');c.style.setProperty('--b',46/k+'px');c.addEventListener('animationend',()=>c.remove());$('g').append(c);setTimeout(()=>c.remove(),1500)};
 const guess=raw=>{const q=raw.trim(),key=norm(q);if(!key||S.over||paused)return;
  if(!S.started){S.started=true;pz()}
- const hit=byName.get(key)||byName.get(ALIAS[key]);$('q').value='';
+ let hit=byName.get(key)||byName.get(ALIAS[key]);$('q').value='';
  if(!hit){save();const pv=[...provs.keys()].find(p=>[key,ALIAS[key]].includes(norm(p)));
   if(key==='merkez')say(()=>T().merkez,true);else if(pv)say(()=>T().isprov(pv),true);
   else if([...byName.keys()].some(b=>near(key,b)))say(()=>T().near(q),true);else say(()=>T().no(q),true);return}
+ if(one()){hit=hit.filter(d=>d.province===S.p);if(!hit.length){save();say(()=>T().other(q),true);return}}
  const add=hit.filter(d=>!S.found.includes(d.id));const was=wonIl(),rare=add.length?rarity(add):null;hit.forEach(d=>ring(d,rare?.t));
  if(!add.length){say(()=>T().dup(hit[0].name),true);return}
- S.found.push(...add.map(d=>d.id));save();paint();stats();list();const nw=wonIl().filter(p=>!was.includes(p));wons(nw);if(nw.length)cheer(nw);
+ S.found.push(...add.map(d=>d.id));save();paint();stats();list();const nw=wonIl().filter(p=>!was.includes(p));wons(nw);if(nw.length&&!one())cheer(nw);
  say(()=>add.map(d=>`${d.name}${d.name===d.province?'':', '+d.province} +${fmt(d.population)}`).join(' · '),false,rare);
- if(S.found.length===973)finish()};
-const ask=(h,p,bs)=>{$('sf').hidden=$('sm').hidden=true;$('dh').textContent=h;$('dp').textContent=p;$('db').replaceChildren(...bs.map(([t,fn,m])=>{const b=document.createElement('button');b.textContent=t;if(m)b.className='main';b.onclick=()=>fn(b);return b}));if(!$('dlg').open)$('dlg').showModal()};
+ if(S.found.length===pool().length)finish()};
+const ask=(h,p,bs)=>{$('sf').hidden=$('sm').hidden=$('pic').hidden=$('ps').hidden=$('gl').hidden=true;$('dh').textContent=h;$('dp').textContent=p;$('db').replaceChildren(...bs.map(([t,fn,m])=>{const b=document.createElement('button');b.textContent=t;if(m)b.className='main';b.onclick=()=>fn(b);return b}));if(!$('dlg').open)$('dlg').showModal()};
 const close=()=>$('dlg').close();
-const result=()=>{const r=T().res(S.found.length,pct(popOf()/total),fmt(popOf()),clock(S.ms),wonIl().length)+(hardGame()?'\n'+T().hard:'');
- ask(T().done,r,[[T().see,close,1],[T().copy,async b=>{try{await navigator.clipboard.writeText(T().title+'\n'+r+(API?'\n'+location.href.split('#')[0]:''));b.textContent=T().copied}catch{getSelection().selectAllChildren($('dp'))}}],[T().again,()=>{close();reset()}]]);
- $('sf').hidden=!API||!S.found.length||!!S.saved};
-const finish=()=>{S.hard=hard&&!S.hinted;S.over=true;S.gid=crypto.randomUUID();paused=false;save();say(()=>T().done);all();result();send().catch(()=>{})};
+const mix=(a,b,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*p+parseInt(b.slice(i,i+2),16)*(1-p)).toString(16).padStart(2,'0')).join('');
+// The share picture: the map with what was found, and no names on it.
+const picture=()=>new Promise(ok=>{const c=document.createElement('canvas'),x=c.getContext('2d'),W=1200,H=675,Y=150,f=new Set(S.found),o=one(),P=s=>new Path2D(s),at=i=>$(i).getAttribute('d')||'';c.width=W;c.height=H;
+ x.fillStyle='#faf6ec';x.fillRect(0,0,W,H);x.fillStyle='#22333b';x.font='500 44px Rubik, system-ui, sans-serif';x.fillText(o?T().h1(S.p,pool().length):T().title,36,64);
+ x.fillStyle='#5d6d74';x.font='400 36px Rubik, system-ui, sans-serif';x.fillText(o?`${S.found.length} / ${pool().length} ilçe · ${clock(S.ms)}`:`${T().cntO(S.found.length,D.length)} · ${T().cntG(wonIl().length,provs.size)} · ${T().pop} ${pct(popOf()/tot())} · ${clock(S.ms)}`,36,120);
+ x.save();x.beginPath();x.rect(0,Y,W,H-Y);x.clip();x.fillStyle='#ccdbdc';x.fillRect(0,Y,W,H-Y);
+ let s=1.18,cx=500,cy=215;if(o){const b=pool().map(d=>path.bounds(d.f)),a=d3.min(b,q=>q[0][0]),e=d3.min(b,q=>q[0][1]),g=d3.max(b,q=>q[1][0]),h=d3.max(b,q=>q[1][1]);s=Math.min(1080/(g-a),455/(h-e));cx=(a+g)/2;cy=(e+h)/2}
+ x.translate(W/2,Y+(H-Y)/2);x.scale(s,s);x.translate(-cx,-cy);x.lineJoin='round';const line=(p,col,w)=>{x.strokeStyle=col;x.lineWidth=w/s;x.stroke(p)};
+ x.fillStyle='#efe9da';const land=P(at('land'));x.fill(land);line(land,'#efe9da',4);x.fill(P(at('base')));
+ for(const d of D){const c0=col.get(d.province),out=o&&d.province!==S.p,p=P(path(d.f));x.fillStyle=out?'#efe9da':f.has(d.id)?c0:mix(c0,'#fffdf8',.3);x.fill(p);line(p,out?'#ddd6c4':mix(c0,'#fffdf8',.62),o?1.6:.7)}
+ line(P(at('mesh')),'#8d8f86',o?1.6:1);const l=P(at('lakes'));x.fillStyle='#ccdbdc';x.fill(l);line(l,'#a3babd',.8);if(o)line(P(merged.get(S.p)),'#22333b',2.5);x.restore();c.toBlob(ok,'image/png')});
+const shareText=()=>{const n=S.found.length,t=clock(S.ms),N=pool().length,l=location.href.split('#')[0];
+ if(mode==='day')return T().shD(dayName(),n,N,t)+'\n'+'🟩'.repeat(n)+'⬜'.repeat(N-n)+(API?`\n${l}#gunun-ili`:'');
+ if(mode==='il')return T().shO(S.p,n,N,t)+(API?`\n${l}#il=${pool()[0].plate}`:'');
+ return T().title+'\n'+T().shT(T().cntO(n,D.length),T().cntG(wonIl().length,provs.size),pct(popOf()/tot()),t)+(API?'\n'+l:'')};
+let picUrl='';
+const result=()=>{const g=S,n=S.found.length,N=pool().length,hd=hardGame()?'\n'+T().hard:'',pt=points();
+ const body=one()?T().resOne(S.p,n,N,pct(popOf()/tot()),clock(S.ms))+hd+(S.record?'\n'+T().record:'')+(mode==='day'?'\n'+T().dayDone:''):T().res(T().cntO(n,N),pct(popOf()/total),fmt(popOf()),clock(S.ms),T().cntG(wonIl().length,provs.size))+(pt?'\n'+T().ptsR(pt):'')+hd;
+ const flash=(b,t)=>{const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1800)};let blob=null;
+ const copy=[T().copy,async b=>{try{await navigator.clipboard.writeText(shareText());flash(b,T().copied)}catch{getSelection().selectAllChildren($('dp'))}}];
+ const down=b=>{const a=el('a');a.href=picUrl;a.download='ilce.png';a.click();flash(b,T().savedP)};
+ const share=async b=>{const t=shareText(),d={text:t};if(blob){const f=new File([blob],'ilce.png',{type:'image/png'});if(navigator.canShare?.({files:[f],text:t}))d.files=[f]}try{await navigator.share(d)}catch(e){if(e.name!=='AbortError')copy[1](b)}};
+ const pic=async b=>{if(!blob)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);flash(b,T().copied)}catch{down(b)}};
+ const phone=!!navigator.share&&matchMedia('(pointer:coarse)').matches,bs=[];
+ if(phone)bs.push([T().shareB,share,1]);else{if(mode!=='day')bs.push([T().copyP,pic,1]);bs.push(mode==='day'?[...copy,1]:copy)}
+ if(n<N)bs.push([T().missed,()=>{close();review(0)}]);else bs.push([T().see,close]);
+ if(mode==='il')bs.push([T().retry,()=>{close();reset()}],[T().otherIl,()=>pick()]);else if(mode==='full')bs.push([T().again,()=>{close();reset()}]);
+ ask(T().done,body,bs);$('sf').hidden=!API||mode==='il'||!n||!!S.saved;
+ // The daily il stays a surprise for friends, so it is shared as text only.
+ if(mode!=='day')picture().then(x=>{if(!x||S!==g||!$('dlg').open||$('dh').textContent!==T().done)return;blob=x;URL.revokeObjectURL(picUrl);picUrl=URL.createObjectURL(x);$('pic').src=picUrl;$('pic').alt=body;$('pic').hidden=false})};
+const finish=()=>{S.hard=hard&&!S.hinted;S.over=true;S.gid=crypto.randomUUID();paused=false;
+ if(mode==='il'){const k=pool()[0].plate,b=best[k],n=S.found.length;if(n&&(!b||n>b[0]||n===b[0]&&S.ms<b[1])){S.record=!!b;best[k]=[n,Math.round(S.ms)];try{localStorage.setItem(KEY+'-best',JSON.stringify(best))}catch{}}}
+ if(one())opened.add(S.p);save();say(()=>mode==='day'?T().dayDone:T().done);all();const g=S;result();send().then(()=>{if(S===g&&$('dlg').open&&$('sm').hidden&&!$('nm').matches(':focus')&&!$('sf').hidden&&points()&&!$('dp').textContent.includes(T().ptsR('').trim()))$('dp').textContent+='\n'+T().ptsR(points())}).catch(()=>{if(mode==='day')Qbad=true;drawBoard()})};
+// Goes through what was missed, the most populous first.
+const review=i=>{const f=new Set(S.found),ds=pool().filter(d=>!f.has(d.id)).sort((a,b)=>b.population-a.population).slice(0,50);if(!ds.length)return;R=(i+ds.length)%ds.length+1;const d=ds[R-1];
+ $('rn').textContent=d.name===d.province?d.name:`${d.name}, ${d.province}`;$('rp').textContent=T().ppl2(fmt(d.population))+(FACTS[d.id]?'. '+FACTS[d.id][lang==='tr'?0:1]:'.');$('rc').textContent=`${R} / ${ds.length}`;
+ $('rev').hidden=false;$('zb').hidden=true;{const m=$('map'),a=Math.min(m.clientWidth/1000,m.clientHeight/430)*430,c=$('rev').offsetHeight+12,wide=m.clientWidth>1000;goIl(d.province,wide?.62:Math.min(.8,(m.clientHeight-c)*.85/a),wide?.1:c/2/a)}spot(d);chip()};
+const endReview=()=>{if(!R)return;R=null;$('rev').hidden=true;$('zb').hidden=false;spot(null);chip()};
+$('revb').onclick=()=>review(0);$('rl').onclick=()=>review(R-2);$('rr').onclick=()=>review(R);$('rx').onclick=()=>{endReview();home()};
+const pick=()=>{endReview();const o=[...provs].map(([p,ds])=>{const e=el('option',`${p} (${ds.length})`+(best[ds[0].plate]?' · '+T().best(best[ds[0].plate][0],ds.length,clock(best[ds[0].plate][1])):''));e.value=p;return e});
+ const play=p=>{close();go('il',p)};ask(T().pick,T().pickP,[[T().play,()=>play($('ps').value),1],[T().rnd,()=>{const a=[...provs.keys()].filter(p=>p!==S.p);play(a[Math.floor(Math.random()*a.length)])}]]);
+ $('ps').replaceChildren(...o);$('ps').setAttribute('aria-label',T().pick);$('ps').value=(mode==='il'?S:read('il')).p||'İstanbul';$('ps').hidden=false};
+// Switches game. The one you leave stays saved and paused.
+const go=(m,p)=>{endReview();save();if(m==='il'){const o=read('il');if(p&&(p!==o.p||o.over)||!provs.has(o.p)){S={...fresh(),p}}else S=o;if(!provs.has(S.p))return pick()}
+ else if(m==='day'){S=read('day');const t=today();if(S.day!==t){const ils=[...provs.values()].filter(d=>d.length>5).map(d=>d[0].plate).sort((a,b)=>a-b),q=dayIl(t,ils);S={...fresh(),day:t,p:[...provs].find(([,d])=>d[0].plate===q)[0]};Q=null}}
+ else S=read('full');
+ mode=m;S.found=S.found.filter(i=>byId.has(i));paused=S.started&&!S.over;opened.clear();if(one()&&S.over)opened.add(S.p);$('cheer').replaceChildren();save();try{localStorage.setItem(KEY+'-mode',m)}catch{}
+ say(()=>S.over?mode==='day'?T().dayDone:T().done:paused||intro()?'':one()?T().startOne:T().start);all();home();
+ if(m==='day'){if(S.over&&!S.sent&&S.found.length)send().catch(loadDay);else loadDay()}else if(m==='full'&&S.over&&!S.sent)send().catch(load);
+ if(!$('cover').hidden)$('res').focus({preventScroll:true});else if(!S.over&&matchMedia('(hover:hover)').matches)$('q').focus({preventScroll:true})};
+$('games').onclick=()=>{ask(T().gamesT,'',[[T().back2,close]]);$('gl').replaceChildren(...Object.entries(PACKS).map(([k,g])=>{const a=el('a',null,el('b',g[lang].name),el('span',g[lang].about));a.href=k==='tr-ilce'?location.pathname:'?oyun='+g.url;if(k===GAME)a.setAttribute('aria-current','true');return a}));$('gl').hidden=false};
+$('m_full').onclick=()=>D.length&&mode!=='full'&&go('full');$('m_day').onclick=()=>D.length&&(mode!=='day'||S.day!==today()&&S.over)&&go('day');
+$('m_il').onclick=()=>{if(!D.length)return;const o=read('il');if(mode!=='il'&&o.started&&!o.over&&provs.has(o.p))go('il');else pick()};
 $('sf').addEventListener('submit',async e=>{e.preventDefault();const n=$('nm').value.trim(),b=$('sf').querySelector('button');if(!n){$('nm').focus();return}b.disabled=true;
- try{const k=await send(n);try{localStorage.setItem(KEY+'-name',n)}catch{}$('sf').hidden=true;$('sm').textContent=T().saved(k)}catch{$('sm').textContent=T().failS}$('sm').hidden=false;b.disabled=false});
-const reset=()=>{S=fresh();paused=false;opened.clear();$('cheer').replaceChildren();save();zoomOut();say(()=>T().start);all();$('q').focus();load()};
+ try{const k=await send(n);try{localStorage.setItem(SET+'-name',n)}catch{}$('sf').hidden=true;$('sm').textContent=T().saved(k)}catch{$('sm').textContent=T().failS}$('sm').hidden=false;b.disabled=false});
+const reset=()=>{endReview();const p=S.p;S=fresh();if(mode==='il')S.p=p;paused=false;opened.clear();$('cheer').replaceChildren();save();say(()=>one()?T().startOne:T().start);all();home();$('q').focus();load()};
 $('f').addEventListener('submit',e=>{e.preventDefault();guess($('q').value)});
-$('lang').onclick=()=>{lang=lang==='tr'?'en':'tr';try{localStorage.setItem(KEY+'-lang',lang)}catch{};if(D.length)all();else texts()};
-$('end').onclick=()=>{if(!D.length)return;if(S.over)reset();else ask(T().sure,T().sureP,[[T().yes,finish,1],[T().back,close]])};
+$('lang').onclick=()=>{lang=lang==='tr'?'en':'tr';try{localStorage.setItem(SET+'-lang',lang)}catch{};if(D.length){all();if(R)review(R-1)}else texts()};
+$('end').onclick=()=>{if(!D.length)return;if(S.over)mode==='il'?pick():reset();else ask(T().sure,one()?T().sureOne:T().sureP,[[T().yes,finish,1],[T().back,close]])};
 let tick=performance.now(),saved=0;
 setInterval(()=>{const n=performance.now(),dt=n-tick;tick=n;if(S.started&&!S.over&&!paused){S.ms+=Math.min(dt,2000);$('t').textContent=clock(S.ms);if(n-saved>5000){saved=n;save()}}},250);
 addEventListener('pagehide',save);
-$('pz').onclick=()=>pause(!paused);$('res').onclick=()=>pause(false);
+$('pz').onclick=()=>pause(!paused);$('res').onclick=()=>{if(!intro())return pause(false);if(S.day!==today())return go('day');S.started=true;save();say(()=>'');all();home();$('q').focus()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+let FACTS={};
 texts();
 (async()=>{try{
- const [topo,water,facts]=await Promise.all(['turkey-ilce.json','water.json','facts.json'].map(async u=>{const r=await fetch(u);if(!r.ok)throw r.status;return r.json()}));
- const fc=topojson.feature(topo,topo.objects.ilce);D=fc.features.map(f=>({...f.properties,f}));
+ const [topo,water,facts]=await Promise.all(['turkey-ilce.json','water.json',PACK.facts].map(async u=>{const r=await fetch(u);if(!r.ok)throw r.status;return r.json()}));
+ FACTS=facts;PACK.shape?.(topo);const fc=topojson.feature(topo,topo.objects.ilce);D=fc.features.map(f=>({...f.properties,f}));
  D.sort((a,b)=>a.name.localeCompare(b.name,'tr'));total=d3.sum(D,d=>d.population);
  for(const d of D){byId.set(d.id,d);const n=norm(d.name);byName.has(n)?byName.get(n).push(d):byName.set(n,[d])}
  for(const d of [...D].sort((a,b)=>a.province.localeCompare(b.province,'tr')))provs.has(d.province)?provs.get(d.province).push(d):provs.set(d.province,[d]);
@@ -244,26 +346,33 @@ texts();
  $('mesh').setAttribute('d',path(topojson.mesh(topo,O,(a,b)=>a.properties.province!==b.properties.province)));
  sel=d3.select('#ds').selectAll('path').data(D).join('path').attr('d',d=>path(d.f)).style('--c',d=>col.get(d.province));
  const tip=$('tip'),merc=(lon,lat)=>[6378137*lon*Math.PI/180,6378137*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))];
- for(const d of D)d.at=path.projection()(merc(d.lon,d.lat));
+ for(const d of D)d.at=d.lon?path.projection()(merc(d.lon,d.lat)):path.centroid(d.f);
  let cur=null;
  const place=()=>{if(!cur)return;const m=$('g').getScreenCTM(),b=$('map').getBoundingClientRect(),q=new DOMPoint(...cur.at).matrixTransform(m),x=q.x-b.left,y=q.y-b.top;
   tip.style.left=Math.max(4,Math.min(x-tip.offsetWidth/2,b.width-tip.offsetWidth-4))+'px';tip.style.top=Math.max(4,Math.min(y-tip.offsetHeight-10<4?y+10:y-tip.offsetHeight-10,b.height-tip.offsetHeight-4))+'px'};
  const hide=()=>{cur=null;tip.hidden=true;$('dots').setAttribute('hidden','')};
- const show=(e,d)=>{const ok=S.over||S.found.includes(d.id);if(!ok&&(hard||focus&&d.province!==focus))return hide();if(!ok&&S.started&&!S.hinted){S.hinted=true;save()}cur=d;tip.textContent=ok?`${d.name}, ${d.province}: ${fmt(d.population)}`:T().hint(fmt(d.population));if(facts[d.id]){const x=document.createElement('small');const f=facts[d.id][lang==='tr'?0:1];x.textContent=ok?f:f.replace(new RegExp('(?<!\\p{L})'+d.name+'(?!\\p{L})','gu'),'•••');tip.append(x)}tip.hidden=false;
-  for(const o of $('dots').children)o.setAttribute('d',`M${d.at}h0`);$('dots').style.setProperty('--c',col.get(d.province));$('dots').removeAttribute('hidden');place()};
+ const show=(e,d)=>{if(R||one()&&d.province!==S.p)return;const ok=S.over||S.found.includes(d.id);if(!ok&&(hard||focus&&d.province!==focus))return hide();if(!ok&&S.started&&!S.hinted){S.hinted=true;save()}cur=d;tip.textContent=ok?`${d.name}, ${d.province}: ${fmt(d.population)}`:T().hint(fmt(d.population));if(facts[d.id]){const x=document.createElement('small');const f=facts[d.id][lang==='tr'?0:1];x.textContent=ok?f:f.replace(new RegExp('(?<!\\p{L})'+d.name+'(?!\\p{L})','gu'),'•••');tip.append(x)}tip.hidden=false;
+  for(const o of $('dots').children)o.setAttribute('d',`M${d.at}h0`);$('dots').style.setProperty('--c',col.get(d.province));$('dots').toggleAttribute('hidden',!d.lon);place()};
  sel.on('pointermove click',show).on('pointerleave',hide);
  const zoom=d3.zoom().scaleExtent([1,40]).translateExtent([[0,0],[W,H]]).on('zoom',e=>{k=e.transform.k;g.attr('transform',e.transform);place()});
  svg.call(zoom).on('dblclick.zoom',null);
  const setFocus=p=>{focus=p;$('fl').setAttribute('d',p?merged.get(p):'');chip()};
- zoomOut=()=>{hide();setFocus(null);svg.transition().duration(450).call(zoom.transform,d3.zoomIdentity)};
- const zoomIl=p=>{const bs=provs.get(p).map(d=>path.bounds(d.f)),x0=d3.min(bs,b=>b[0][0]),y0=d3.min(bs,b=>b[0][1]),x1=d3.max(bs,b=>b[1][0]),y1=d3.max(bs,b=>b[1][1]),s=Math.min(40,.8/Math.max((x1-x0)/W,(y1-y0)/H));setFocus(p);
-  svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(W/2-s*(x0+x1)/2,H/2-s*(y0+y1)/2).scale(s))};
- sel.on('click.il',(e,d)=>{e.stopPropagation();if(d.province!==focus){zoomIl(d.province);show(e,d)}});
- svg.on('click',()=>{hide();if(focus)zoomOut()});$('chip').onclick=zoomOut;
- addEventListener('keydown',e=>{if(e.key==='Escape'&&focus&&!$('dlg').open)zoomOut()});
+ zoomOut=()=>{hide();if(one()){endReview();return goIl(S.p)}endReview();setFocus(null);svg.transition().duration(450).call(zoom.transform,d3.zoomIdentity)};
+ const zoomIl=(p,fit=.8,up=0)=>{const bs=provs.get(p).map(d=>path.bounds(d.f)),x0=d3.min(bs,b=>b[0][0]),y0=d3.min(bs,b=>b[0][1]),x1=d3.max(bs,b=>b[1][0]),y1=d3.max(bs,b=>b[1][1]),s=Math.min(40,fit/Math.max((x1-x0)/W,(y1-y0)/H));setFocus(p);
+  svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(W/2-s*(x0+x1)/2,H*(.5-up)-s*(y0+y1)/2).scale(s))};
+ goIl=zoomIl;home=zoomOut;
+ spot=d=>{sel.classed('look',x=>x===d);if(d){cur=null;tip.hidden=true;for(const o of $('dots').children)o.setAttribute('d',`M${d.at}h0`);$('dots').style.setProperty('--c',col.get(d.province));$('dots').toggleAttribute('hidden',!d.lon);sel.filter(x=>x===d).raise()}else $('dots').setAttribute('hidden','')};
+ sel.on('click.il',(e,d)=>{e.stopPropagation();if(R||one())return;if(d.province!==focus){zoomIl(d.province);show(e,d)}});
+ svg.on('click',()=>{hide();if(focus&&!R&&!one())zoomOut()});$('chip').onclick=zoomOut;
+ addEventListener('keydown',e=>{if(R&&!$('dlg').open&&!e.target.matches('input')){if(e.key==='ArrowLeft')return review(R-2);if(e.key==='ArrowRight')return review(R)}if(e.key==='Escape'&&focus&&!$('dlg').open)zoomOut()});
  const by=f=>svg.transition().duration(200).call(zoom.scaleBy,f);
  $('zi').onclick=()=>by(2);$('zo').onclick=()=>by(.5);$('zr').onclick=zoomOut;
- $('hard').onclick=()=>{hard=!hard;try{localStorage.setItem(KEY+'-hard',hard?'1':'0')}catch{}hide();$('hard').setAttribute('aria-checked',hard);if(!S.over)say(()=>hard?T().hardOn:T().hardOff)};
- paused=S.started&&!S.over;try{$('nm').value=localStorage.getItem(KEY+'-name')||''}catch{}if(S.over&&!S.gid&&S.found.length){S.gid=crypto.randomUUID();save()}(S.over&&!S.sent?send():Promise.reject()).catch(load);say(()=>S.over?T().done:paused?'':T().start);all();if(paused)$('res').focus({preventScroll:true});else if(matchMedia('(hover:hover)').matches)$('q').focus();
+ $('hard').onclick=()=>{hard=!hard;try{localStorage.setItem(SET+'-hard',hard?'1':'0')}catch{}hide();$('hard').setAttribute('aria-checked',hard);if(!S.over)say(()=>hard?T().hardOn:T().hardOff)};
+ try{$('nm').value=localStorage.getItem(SET+'-name')||''}catch{}if(S.over&&!S.gid&&S.found.length)S.gid=crypto.randomUUID();
+ // A shared link opens the daily il or one il; otherwise the last game played.
+ const link=location.hash.match(/^#(gunun-ili|il=(\d+))$/);let m0='full';try{m0=localStorage.getItem(KEY+'-mode')}catch{}if(!MODES.includes(m0)||link&&MODES.length<2||m0==='il'&&!provs.has(read('il').p))m0='full';
+ if(link)history.replaceState(null,'',location.pathname+location.search);const lp=link?.[2]&&[...provs].find(([,d])=>d[0].plate===+link[2])?.[0];
+ if(MODES.length<2)go('full');else if(link&&!link[2])go('day');else if(lp)go('il',lp);else go(m0);
+ if(!(mode==='full'&&S.over&&!S.sent&&S.found.length))load();
 }catch(e){console.error(e);say(()=>T().fail,true)}})();
 }</script></body></html>
