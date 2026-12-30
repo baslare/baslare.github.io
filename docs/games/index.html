@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#faf6ec;--sea:#ccdbdc;--shore:#a3babd;--land:#efe9da;--line:#ddd8c9;--ink:#22333b;--soft:#5d6d74;--acc:#35605f;--on:#fff;--card:#fffdf8;--un:#fffdf8;--halo:#fffdf8;--track:#e9e3d3;--knob:#cfc8b6;--field:#bdbaa9;--mesh:#8d8f86;--coast:#8fa3a3;--focus:#7fb0b8;--bad:#a8432f;--tip:#22333b;--tipt:#fff;--u:32%;--h:50%;--e:62%;--d:82%;--dm:#22333b;--r1:#74506b;--r2:#dcb765;--r3:#b7cbb1;--lm:100%;--p1:#c18b75;--p2:#cdae70;--p3:#8fa588;--p4:#9f8a9e;--cs:light}
+:root{--bg:#f8f8fb;--sea:#cfd9e8;--shore:#9fb1cc;--land:#eeedf2;--line:#dedde6;--ink:#262a42;--soft:#5e6178;--acc:#5b4f88;--on:#fff;--card:#ffffff;--un:#ffffff;--halo:#ffffff;--track:#e7e6ee;--knob:#c3c2d0;--field:#adacbf;--mesh:#85869c;--coast:#8f9cb8;--focus:#9a90c8;--bad:#a63a48;--tip:#262a42;--tipt:#fff;--u:20%;--h:40%;--e:52%;--d:88%;--dm:#000000;--r1:#6d3f78;--r2:#e2b3b8;--r3:#c3d3e8;--lm:100%;--p1:#6f93c0;--p2:#c0686f;--p3:#6d578f;--p4:#c8a0c0;--cs:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{color-scheme:var(--cs)}
@@ -191,16 +191,15 @@ dialog .main{background:var(--acc);border-color:var(--acc);color:var(--on)}
 #pm button:hover{background:var(--track)}#pm button[aria-checked=true]{background:var(--track);font-weight:500}
 @media(max-width:600px){.tabs .pb{padding:0 8px;box-shadow:17px 0 0 var(--bg),-6px 0 0 var(--bg)}.tabs .pb .sw{width:32px}.pb span{display:none}}
 </style><script>
-// Colour palettes. Each one replaces the colours at the top of the styles; the classic one is those colours. n: names in Turkish, English, German.
+// Colour palettes. Each one replaces the colours at the top of the styles; dusk is those colours. n: names in Turkish, English, German.
 const PALS={
-now:{n:['Klasik', 'Classic', 'Klassisch'],v:{}},
-dusk:{n:['Alacakaranlık', 'Dusk', 'Dämmerung'],v:{d:'88%',dm:'#000000',bg:'#f8f8fb',sea:'#cfd9e8',shore:'#9fb1cc',land:'#eeedf2',line:'#dedde6',ink:'#262a42',soft:'#5e6178',acc:'#5b4f88',card:'#ffffff',un:'#ffffff',halo:'#ffffff',track:'#e7e6ee',knob:'#c3c2d0',field:'#adacbf',mesh:'#85869c',coast:'#8f9cb8',focus:'#9a90c8',bad:'#a63a48',tip:'#262a42',u:'20%',h:'40%',e:'52%',p1:'#6f93c0',p2:'#c0686f',p3:'#6d578f',p4:'#c8a0c0',r1:'#6d3f78',r2:'#e2b3b8',r3:'#c3d3e8'}},
+dusk:{n:['Alacakaranlık', 'Dusk', 'Dämmerung'],v:{}},
 berry:{n:['Böğürtlen', 'Berry', 'Beere'],v:{d:'88%',dm:'#000000',bg:'#faf7f8',sea:'#d6dce6',shore:'#a7b2c4',land:'#f1ecee',line:'#e2dadf',ink:'#2d2338',soft:'#665c70',acc:'#8a3f5a',card:'#ffffff',un:'#ffffff',halo:'#ffffff',track:'#ece5e9',knob:'#c9bfc6',field:'#b3a8b1',mesh:'#8e8395',coast:'#99a0b5',focus:'#c78fa6',bad:'#a8322f',tip:'#2d2338',u:'18%',h:'38%',e:'50%',p1:'#44597f',p2:'#a34d60',p3:'#a681b3',p4:'#94aecb',r1:'#6d3f78',r2:'#dfb0ba',r3:'#c8d5e6'}},
 coast:{n:['Sahil', 'Coast', 'Küste'],v:{d:'88%',dm:'#000000',bg:'#fbfcfc',sea:'#c3dae4',shore:'#8fb3c3',land:'#f1f1ed',line:'#dde3e5',ink:'#1d3342',soft:'#566974',acc:'#2f6484',card:'#ffffff',un:'#ffffff',halo:'#ffffff',track:'#e6ecee',knob:'#bfcad0',field:'#a7b5bc',mesh:'#83949d',coast:'#8aa9b7',focus:'#7ab4d0',bad:'#b04030',tip:'#1d3342',u:'20%',h:'40%',e:'55%',p1:'#4c86a8',p2:'#efc27c',p3:'#86c2b3',p4:'#e39a7b'}},
 iznik:{n:['İznik çinisi', 'İznik tile', 'İznik-Fliese'],v:{d:'88%',dm:'#000000',bg:'#ffffff',sea:'#c3d5e4',shore:'#8ba6bf',land:'#f3f4f4',line:'#dbe2ea',ink:'#14274a',soft:'#54637c',acc:'#1f4e9e',card:'#ffffff',un:'#ffffff',halo:'#ffffff',track:'#e6ecf3',knob:'#bdc9d8',field:'#a5b3c6',mesh:'#7f90a8',coast:'#6f8fb3',focus:'#5fa8d8',bad:'#b52f22',tip:'#14274a',u:'14%',h:'34%',e:'48%',p1:'#c15c4e',p2:'#88aed0',p3:'#308e87',p4:'#3d5e96'}},
 coral:{n:['Tek renk', 'One colour', 'Eine Farbe'],v:{d:'88%',dm:'#000000',bg:'#fafafa',sea:'#dfe3e7',shore:'#b3bcc3',land:'#f0f1f2',line:'#dcdfe2',ink:'#22262b',soft:'#5f666e',acc:'#c23f2c',card:'#ffffff',un:'#ffffff',halo:'#ffffff',track:'#e8eaec',knob:'#c5cace',field:'#adb3b9',mesh:'#8d959d',coast:'#9aa7b1',focus:'#e58a78',bad:'#8a2be2',tip:'#22262b',u:'9%',h:'28%',e:'34%',p1:'#cb6b5c',p2:'#db907f',p3:'#b85649',p4:'#e4a898'}},
 night:{n:['Gece', 'Night', 'Nacht'],v:{d:'78%',dm:'#ffffff',bg:'#18212c',sea:'#0f1720',shore:'#35495c',land:'#232e3a',line:'#344252',ink:'#eef2f5',soft:'#a7b4c0',acc:'#f0b35a',on:'#1a1408',card:'#212c38',un:'#26323f',halo:'#18212c',track:'#33414f',knob:'#526373',field:'#56687a',mesh:'#0f1720',coast:'#4b6277',focus:'#7cc4ee',bad:'#ff9a86',tip:'#eef2f5',tipt:'#18212c',u:'16%',h:'36%',e:'38%',p1:'#e8806f',p2:'#efb95e',p3:'#62b9a8',p4:'#8c9ae0',cs:'dark',lm:'74%',r1:'#8a5a94',r2:'#d9a55c',r3:'#5f8f86'}}};
-let PAL_NOW='now';const setPal=k=>{if(!Object.hasOwn(PALS,k))k='now';PAL_NOW=k;const r=document.documentElement;for(const p of Object.values(PALS))for(const a in p.v)r.style.removeProperty('--'+a);for(const a in PALS[k].v)r.style.setProperty('--'+a,PALS[k].v[a])};
+let PAL_NOW='dusk';const setPal=k=>{if(!Object.hasOwn(PALS,k))k='dusk';PAL_NOW=k;const r=document.documentElement;for(const p of Object.values(PALS))for(const a in p.v)r.style.removeProperty('--'+a);for(const a in PALS[k].v)r.style.setProperty('--'+a,PALS[k].v[a])};
 try{setPal(localStorage.getItem('ilce-game-v1-palette'))}catch{}
 </script></head><body>
 <main id="home" hidden><header><h1 id="hh"></h1><button class="pb" aria-haspopup="menu"></button><button id="hl"></button></header><div id="hg"></div><p class="note" id="hn"></p></main>
@@ -451,7 +450,7 @@ $('pz').onclick=()=>pause(!paused);$('res').onclick=()=>{if(!intro())return paus
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 // ---- The palette menu, shared by the games and the list page
 const swatch=k=>{const e=el('i');e.className='sw';e.setAttribute('aria-hidden','true');for(const c of ['sea','p1','p2','p3','p4']){const u=el('u');u.style.background=PALS[k].v[c]||PALS0[c];e.append(u)}return e};
-const PALS0=(()=>{const r=document.documentElement,o=PAL_NOW,v={};setPal('now');for(const c of ['sea','p1','p2','p3','p4'])v[c]=css('--'+c);setPal(o);return v})(),PT=['Renkler','Colours','Farben'];
+const PALS0=(()=>{const r=document.documentElement,o=PAL_NOW,v={};setPal('dusk');for(const c of ['sea','p1','p2','p3','p4'])v[c]=css('--'+c);setPal(o);return v})(),PT=['Renkler','Colours','Farben'];
 const palBtns=()=>{for(const b of document.querySelectorAll('.pb')){b.replaceChildren(swatch(PAL_NOW),el('span',PT[LI[lang]]));b.setAttribute('aria-label',`${PT[LI[lang]]}: ${PALS[PAL_NOW].n[LI[lang]]}`)}};
 const palMenu=()=>$('pm').replaceChildren(...Object.keys(PALS).map(k=>{const b=el('button',null,swatch(k),PALS[k].n[LI[lang]]);b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',k===PAL_NOW);
  b.onclick=()=>{setPal(k);try{localStorage.setItem(SET+'-palette',k)}catch{}palBtns();for(const x of $('pm').children)x.setAttribute('aria-checked',x===b);if(HOME)home0()};return b}));
@@ -465,7 +464,7 @@ en:{h:'Games',tr:'Türkiye',de:'Germany',be:'Berlin',ist:'İstanbul',day:'Daily 
 de:{h:'Spiele',tr:'Türkei',de:'Deutschland',be:'Berlin',ist:'İstanbul',day:'Provinz des Tages',dayA:'Jeden Tag dieselbe Provinz für alle, ein Versuch.',going:t=>`Weiterspielen: ${t}`,over:t=>`Letztes Spiel: ${t}`,dayOver:t=>`Heute: ${t}`,ready:'Die heutige Provinz ist bereit',src:'Grenzen:'}};
 const home0=()=>{palBtns();const H=HX[lang],get=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch{return {}}};document.documentElement.lang=lang;document.title=$('hh').textContent=H.h;$('hl').textContent=LANGS[(LANGS.indexOf(lang)+1)%LANGS.length].toUpperCase();
  const card=(href,pic,name,about,st)=>{const a=el('a',null,...(pic?[Object.assign(el('img'),{src:pic,alt:'',width:800,height:400})]:[]),el('div',null,el('b',name),el('span',about),...(st?[el('em',st)]:[])));a.href=href;return a};
- $('hg').replaceChildren(...['tr','ist','de','be'].flatMap(c=>{const g=el('div');g.className='cards';for(const p of Object.values(PACKS).filter(p=>p.land===c)){const o=get(p.key),n=o.found?.length,t=`${n} / ${p.n}, ${clock(o.ms||0)}`;g.append(card('?oyun='+p.url,PAL_NOW==='now'?p.pic:'cards/'+p.pic.replace('.jpg',`-${PAL_NOW}.jpg`),p[lang].name,p[lang].about,n?(o.over?H.over:H.going)(t):''))}
+ $('hg').replaceChildren(...['tr','ist','de','be'].flatMap(c=>{const g=el('div');g.className='cards';for(const p of Object.values(PACKS).filter(p=>p.land===c)){const o=get(p.key),n=o.found?.length,t=`${n} / ${p.n}, ${clock(o.ms||0)}`;g.append(card('?oyun='+p.url,PAL_NOW==='dusk'?p.pic:'cards/'+p.pic.replace('.jpg',`-${PAL_NOW}.jpg`),p[lang].name,p[lang].about,n?(o.over?H.over:H.going)(t):''))}
   if(c==='tr'){const o=get('ilce-game-v1-day'),td=o.day===today(),n=o.found?.length||0,a=card('?oyun=ilceler#gunun-ili','',H.day,H.dayA,td&&o.over?H.dayOver(`${o.p}, ${n} ilçe, ${clock(o.ms)}`):td&&o.started?H.going(`${n} ilçe, ${clock(o.ms)}`):H.ready);a.className='day';g.append(a)}
   return [el('h2',H[c]),g]}));
  $('hn').innerHTML=H.src+' <a href="https://data.humdata.org/dataset/cod-ab-tur">OCHA / HDX</a> · © <a href="https://www.bkg.bund.de">BKG</a> (2025) <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a> · <a href="https://gdi.berlin.de">Geoportal Berlin</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL)'};
