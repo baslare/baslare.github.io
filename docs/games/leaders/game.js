@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElemen
 const LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 // Colours follow the other games on the site. As an artifact, they follow the viewer's light or dark theme.
 const HOST=!!self.claude||location.hostname.includes('claude'),mq=matchMedia('(prefers-color-scheme: dark)');
-const theme=()=>{const t=document.documentElement.dataset.theme;setPal(LS.get('ilce-game-v1-palette')||'dusk',HOST?(t?t==='dark':mq.matches):LS.get('ilce-game-v1-dark')==='1')};
+const theme=()=>{const t=document.documentElement.dataset.theme;setPal(LS.get('ilce-game-v1-palette')||'navy',HOST?(t?t==='dark':mq.matches):LS.get('ilce-game-v1-dark')==='1')};
 theme();$('home').hidden=HOST;
 
 // The three sets. Each speaks its own language.
