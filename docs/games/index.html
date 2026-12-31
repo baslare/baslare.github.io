@@ -323,7 +323,7 @@ const LAND={1:[],2:['Freie und Hansestadt Hamburg'],3:['Lower Saxony','Aşağı 
 const HOME=!new URLSearchParams(location.search).get('oyun')&&!/^#(gunun-ili|il=\d+)$/.test(location.hash);
 const GAME=Object.keys(PACKS).find(k=>PACKS[k].url===new URLSearchParams(location.search).get('oyun'))||'tr-ilce',PACK=PACKS[GAME],KEY=PACK.key,SET='ilce-game-v1',LANGS=HOME?['tr','en','de']:PACK.langs||['tr','en'],TT=Object.fromEntries(LANGS.map(l=>[l,{...TX[l],...PACK[l]}])),LI={tr:0,en:1,de:2},RAIL=!!PACK.rail,STR=!!PACK.streets,BOX=PACK.box||[1000,430];
 // The address bar shows the game's own page (istanbul/), because chat apps read the title and picture of a link from there. That page leads back to ?oyun=istanbul.
-const ROOT=new URL('.',location.href).href,LINK=ROOT+PACK.url+'/';if(!HOME){history.replaceState(null,'',LINK+location.hash);document.getElementById('games').href=ROOT}
+const ROOT=new URL('.',location.href).href,PAGE=location.href.split('#')[0],LINK=ROOT+PACK.url+'/';if(!HOME){history.replaceState(null,'',LINK+location.hash);document.getElementById('games').href=ROOT}
 document.documentElement.classList.toggle('tall',!!PACK.box);document.documentElement.classList.toggle('rail',RAIL);document.documentElement.classList.toggle('str',STR);
 const HOST=location.hostname==='localhost'?'http://localhost:8787':['blog.baslare.net','baslare.github.io'].includes(location.hostname)?'https://ilce-scores.baslare.workers.dev':'',API=HOST&&HOST+'/games?game='+GAME;
 let B=null,Bbad=false,Q=null,Qbad=false,rankBy='pop'; // B: whole country, Q: daily il
@@ -592,6 +592,8 @@ const drawRail=(topo,g)=>{const [W,H]=BOX,poly=r=>path({type:'MultiPolygon',coor
    this.setAttribute('display',off?'none':'');if(!off)seen.push(b);this.setAttribute('transform',`translate(${x},${y}) scale(${1/q})`)})};badges()};
 if(HOME){document.documentElement.classList.add('home');$('home').hidden=false;home0();$('hl').onclick=()=>{lang=LANGS[(LANGS.indexOf(lang)+1)%LANGS.length];try{localStorage.setItem(SET+'-lang',lang)}catch{}home0()};addEventListener('pageshow',e=>{if(e.persisted)home0()})}
 else texts();
+// Browsers keep the page for ten minutes. If there is a newer one, open it, unless a game is running.
+fetch(PAGE,{cache:'no-cache'}).then(r=>{const v=r.ok&&r.headers.get('Last-Modified'),k=SET+'-page';if(!v||Date.parse(v)<=Date.parse(document.lastModified)+1000||sessionStorage.getItem(k)===v||S.started&&!S.over&&!paused||S.view||$('dlg').open||$('q').value)return;sessionStorage.setItem(k,v);location.reload()}).catch(()=>{});
 if(!HOME)(async()=>{try{
  const [topo,water,facts]=await Promise.all((RAIL||STR?[PACK.topo,null,PACK.facts]:[PACK.topo||'turkey-ilce.json',PACK.water||'water.json',PACK.facts]).map(async u=>{if(!u)return {};const r=await fetch(ROOT+u);if(!r.ok)throw r.status;return r.json()}));
  FACTS=facts||{};PACK.shape?.(topo);const pt=at=>({type:'Point',coordinates:at}),fc=STR?openStreets(topo):RAIL?{type:'FeatureCollection',features:topo.stations.map(({at,lines,...d})=>({type:'Feature',geometry:pt(at),properties:{...d,gs:lines,province:lines.join(', '),population:1}}))}:topojson.feature(topo,topo.objects.ilce);D=fc.features.map(f=>({...f.properties,f}));for(const d of D)if(typeof d.keys==='string')d.keys=d.keys.split('|').filter(Boolean);
@@ -634,7 +636,7 @@ if(!HOME)(async()=>{try{
   for(const o of $('dots').children)o.setAttribute('d',`M${d.at}h0`);$('dots').style.setProperty('--c',col.get(d.province));$('dots').toggleAttribute('hidden',!d.lon);place()};
  if(!STR)sel.on('pointermove click',show).on('pointerleave',()=>rest());
  else{let raf=0;const at=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('g').getScreenCTM().inverse());return [q.x,q.y]},hit=(e,r)=>{const [x,y]=at(e);return nearest(x,y,r/$('g').getScreenCTM().a)};
-  svg.on('pointermove.s',e=>{if(e.pointerType!=='mouse'||e.buttons||raf)return;raf=requestAnimationFrame(()=>{raf=0;const h=hit(e,9);h?show({at:h.at},h.d):rest()})}).on('pointerleave.s',()=>rest());
+  svg.on('pointermove.s',e=>{if(e.pointerType!=='mouse'||e.buttons||raf||!e.movementX&&!e.movementY)return;raf=requestAnimationFrame(()=>{raf=0;const h=hit(e,9);h?show({at:h.at},h.d):rest()})}).on('pointerleave.s',()=>rest());
   svg.on('click.s',e=>{if(R)return;const [x,y]=at(e),p=partAt(x,y),h=hit(e,k<3?9:16);if(!p&&!h){hide();if(focus&&!one())zoomOut();return}if(!one()&&p&&p!==focus&&!bez.get(focus)?.includes(p)){hide();zoomIl(p);return}h?show({type:'click',at:h.at},h.d):hide()})}
  // Streets get a little wider on screen as you come closer.
  let th=0;const thick=()=>{if(!STR)return;const q=k*(Math.min($('map').clientWidth/W,$('map').clientHeight/H)||1),v=Math.min(3.2,Math.max(.75,q**.75*.85));if(Math.abs(v/(th||9)-1)<.07)return;th=v;$('ds').style.setProperty('--w',v.toFixed(2)+'px')};thick();
