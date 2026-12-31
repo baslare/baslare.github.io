@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-const SITE='ilce-game-v1',KEY='amino-acids-v1',LIMIT=600000; // SITE: language, palette and dark mode are shared with the other games
+const SITE='ilce-game-v1',KEY='amino-acids-v1',LIMIT=600000,GAME='amino'; // SITE: language, palette and dark mode are shared with the other games
 
 // id (the three letter code): [one letter code, English, German, Turkish, other accepted names]
 const AA={
@@ -21,17 +21,17 @@ en:{h:'Name the 20 amino acids',ph:'Name an amino acid',go:'Enter',hint:'Hint: f
  hello:'Every molecule here is an amino acid. The grey part is the same in all of them, except for the ring in one. The 10 minutes start with your first answer or hint.',going:'The clock is still running.',
  yes:'Right! ',dup:n=>`You already have ${n}.`,near:q=>`“${q}” is very close. Check the spelling.`,not:q=>`“${q}” is not one of the 20.`,letter:'Hint: ',starts:l=>`the marked molecule starts with ${l}.`,unk:'Unnamed molecule',withL:l=>`Starts with ${l}`,
  sure:'Finish this game?',sureP:'You will see every name you missed, and you cannot go back to this game.',keep:'Keep playing',full:'All 20!',up:'Time is up',over:'Game over',
- res:(k,t,h)=>`You named ${k} of 20 in ${t}, with ${h===1?'1 hint':h+' hints'}.`,share:(k,t,h)=>`Amino acids: ${k} of 20 in ${t}, with ${h===1?'1 hint':h+' hints'}. How many can you name?`,see:'See the molecules',copy:'Copy result',copied:'Copied',nocopy:'Copying was blocked',after:'Names you missed are in red.'},
+ res:(k,t,h)=>`You named ${k} of 20 in ${t}, with ${h===1?'1 hint':h+' hints'}.`,share:(k,t,h)=>`Amino acids: ${k} of 20 in ${t}, with ${h===1?'1 hint':h+' hints'}. How many can you name?`,see:'See the molecules',board:'Highscores',nm:'Your name',saveIt:'Save',saved:n=>`Saved. Your rank: ${n}`,heldS:'Saved. Your score will show in the list after it has been checked.',failS:'Could not save. Try again in a moment.',failB:'Could not reach the highscores.',none:'No scores yet. Be the first.',noH:'no hints',anon:'Finished games are added to the statistics without a name.',order:'Most names first, then the fastest.',close:'Close',copy:'Copy result',copied:'Copied',nocopy:'Copying was blocked',after:'Names you missed are in red.'},
 de:{h:'Nenne die 20 Aminosäuren',ph:'Name einer Aminosäure',go:'Eingeben',hint:'Tipp',hintT:'Zeigt den Anfangsbuchstaben',end:'Beenden',again:'Neues Spiel',home:'Alle Spiele',lang:'Sprache',dark:'Dunkler Modus',
  hello:'Jedes Molekül hier ist eine Aminosäure. Der graue Teil ist bei allen gleich, bis auf den Ring bei einer. Ein Tipp zeigt einen Anfangsbuchstaben. Die 10 Minuten laufen ab der ersten Antwort oder dem ersten Tipp.',going:'Die Zeit läuft weiter.',
  yes:'Richtig! ',dup:n=>`${n} hast du schon.`,near:q=>`„${q}“ ist fast richtig. Prüf die Schreibweise.`,not:q=>`„${q}“ gehört nicht zu den 20.`,letter:'Tipp: ',starts:l=>`Das markierte Molekül beginnt mit ${l}.`,unk:'Unbenanntes Molekül',withL:l=>`Beginnt mit ${l}`,
  sure:'Spiel beenden?',sureP:'Alle fehlenden Namen werden gezeigt, und du kannst nicht zu diesem Spiel zurück.',keep:'Weiterspielen',full:'Alle 20!',up:'Die Zeit ist um',over:'Spiel vorbei',
- res:(k,t,h)=>`Du hast ${k} von 20 in ${t} genannt, mit ${h===1?'1 Tipp':h+' Tipps'}.`,share:(k,t,h)=>`Aminosäuren: ${k} von 20 in ${t}, mit ${h===1?'1 Tipp':h+' Tipps'}. Wie viele kennst du?`,see:'Moleküle ansehen',copy:'Ergebnis kopieren',copied:'Kopiert',nocopy:'Kopieren nicht möglich',after:'Fehlende Namen sind rot.'},
+ res:(k,t,h)=>`Du hast ${k} von 20 in ${t} genannt, mit ${h===1?'1 Tipp':h+' Tipps'}.`,share:(k,t,h)=>`Aminosäuren: ${k} von 20 in ${t}, mit ${h===1?'1 Tipp':h+' Tipps'}. Wie viele kennst du?`,see:'Moleküle ansehen',board:'Bestenliste',nm:'Dein Name',saveIt:'Speichern',saved:n=>`Gespeichert. Dein Platz: ${n}`,heldS:'Gespeichert. Dein Ergebnis erscheint nach einer Prüfung in der Liste.',failS:'Speichern hat nicht geklappt. Versuch es gleich noch einmal.',failB:'Die Bestenliste ist gerade nicht erreichbar.',none:'Noch keine Ergebnisse. Sei die erste Person.',noH:'ohne Tipp',anon:'Beendete Spiele zählen ohne Namen in der Statistik.',order:'Die meisten Namen zuerst, dann die schnellste Zeit.',close:'Schließen',copy:'Ergebnis kopieren',copied:'Kopiert',nocopy:'Kopieren nicht möglich',after:'Fehlende Namen sind rot.'},
 tr:{h:'20 amino asidi say',ph:'Bir amino asit yaz',go:'Gir',hint:'İpucu: ilk harf',end:'Bitir',again:'Yeni oyun',home:'Tüm oyunlar',lang:'Dil',dark:'Koyu mod',
  hello:'Buradaki her molekül bir amino asit. Gri kısım, birindeki halka dışında, hepsinde aynı. 10 dakika ilk cevabın ya da ipucunla başlar.',going:'Süre işlemeye devam ediyor.',
  yes:'Doğru! ',dup:n=>`${n} zaten var.`,near:q=>`“${q}” çok yakın, yazımını kontrol et.`,not:q=>`“${q}” bu 20 taneden biri değil.`,letter:'İpucu: ',starts:l=>`İşaretli molekülün ilk harfi ${l}.`,unk:'Adsız molekül',withL:l=>`İlk harfi ${l}`,
  sure:'Oyunu bitirelim mi?',sureP:'Bilemediğin adlar gösterilir ve bu oyuna dönemezsin.',keep:'Devam et',full:'20\'de 20!',up:'Süre doldu',over:'Oyun bitti',
- res:(k,t,h)=>`20 amino asitten ${k} tanesini bildin. Süre ${t}, ipucu ${h}.`,share:(k,t,h)=>`Amino asitler: ${k} / 20, süre ${t}, ipucu ${h}. Sen kaçını sayabilirsin?`,see:'Moleküllere bak',copy:'Sonucu kopyala',copied:'Kopyalandı',nocopy:'Kopyalanamadı',after:'Bilemediklerin kırmızı.'}};
+ res:(k,t,h)=>`20 amino asitten ${k} tanesini bildin. Süre ${t}, ipucu ${h}.`,share:(k,t,h)=>`Amino asitler: ${k} / 20, süre ${t}, ipucu ${h}. Sen kaçını sayabilirsin?`,see:'Moleküllere bak',board:'Skor tablosu',nm:'Adın',saveIt:'Kaydet',saved:n=>`Kaydedildi. Sıran: ${n}`,heldS:'Kaydedildi. Skorun kontrol edildikten sonra listede görünecek.',failS:'Kaydedilemedi. Biraz sonra tekrar dene.',failB:'Skor tablosuna ulaşılamadı.',none:'Henüz skor yok. İlk sen ol.',noH:'ipucusuz',anon:'Biten oyunlar isimsiz olarak istatistiğe eklenir.',order:'Önce en çok bilen, sonra en hızlı olan.',close:'Kapat',copy:'Sonucu kopyala',copied:'Kopyalandı',nocopy:'Kopyalanamadı',after:'Bilemediklerin kırmızı.'}};
 let lang=LS.get(SITE+'-lang');if(!Object.hasOwn(TX,lang||''))lang='en';
 const X=()=>TX[lang],name=i=>AA[i][AT[lang]],first=i=>name(i)[0],codes=i=>`${i[0].toUpperCase()+i.slice(1)}, ${AA[i][0]}`;
 
@@ -57,27 +57,38 @@ const figure=id=>{const {a,b}=MOL[id],svg=[],near=a.map(()=>[]);for(const [i,j] 
  const x0=Math.min(...xs)-.3,x1=Math.max(...xs)+.3,y0=Math.min(...ys)-.3,y1=Math.max(...ys)+.3,w=Math.max(x1-x0,4.4),h=Math.max(y1-y0,4.4);
  return `<svg viewBox="${((x0+x1-w)/2).toFixed(2)} ${((y0+y1-h)/2).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}" aria-hidden="true">${svg.join('')}</svg>`};
 
-// S: order of the figures, names found, hints taken, when the time ends, how long the game took.
+// S: order of the figures, names found, hints taken, when the time ends, how long the game took. id, told, sent, saved: what the score server knows.
 const mix=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const fresh=()=>({order:mix([...IDS]),found:[],hints:[],end:0,ms:0,over:false});
+const fresh=()=>({order:mix([...IDS]),found:[],hints:[],end:0,ms:0,over:false,id:'',told:false,sent:false,saved:false});
 let S=fresh(),sel=null;const cells={};
-try{const o=JSON.parse(LS.get(KEY)||'null'),ok=a=>Array.isArray(a)?[...new Set(a)].filter(i=>Object.hasOwn(AA,i)):[];if(o&&ok(o.order).length===20)S={order:ok(o.order),found:ok(o.found),hints:ok(o.hints),end:+o.end||0,ms:+o.ms||0,over:!!o.over}}catch{}
+try{const o=JSON.parse(LS.get(KEY)||'null'),ok=a=>Array.isArray(a)?[...new Set(a)].filter(i=>Object.hasOwn(AA,i)):[];if(o&&ok(o.order).length===20)S={order:ok(o.order),found:ok(o.found),hints:ok(o.hints),end:+o.end||0,ms:+o.ms||0,over:!!o.over,id:typeof o.id==='string'?o.id:'',told:!!o.told,sent:!!o.sent,saved:!!o.saved}}catch{}
 const save=()=>LS.set(KEY,JSON.stringify(S)),has=i=>S.found.includes(i),left=()=>S.over?LIMIT-S.ms:S.end?S.end-Date.now():LIMIT;
-const start=()=>{if(!S.end)S.end=Date.now()+LIMIT};
+const start=()=>{if(!S.end){S.end=Date.now()+LIMIT;S.id=crypto.randomUUID();tellServer()}};
+
+// The score server. It is told when a game starts, so that it can check the time, and gets every finished game.
+const API=location.hostname==='localhost'?'http://localhost:8787':['blog.baslare.net','baslare.github.io'].includes(location.hostname)?'https://ilce-scores.baslare.workers.dev':'';
+const post=async(p,b)=>{const r=await fetch(API+p,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw r.status;return r.json()};
+let telling=null,tried=0;const tellServer=()=>{if(!API||!S.id||S.told||telling)return;const g=S;tried=Date.now();telling=post('/run',{id:g.id,game:GAME,on:true}).then(()=>{g.told=true;if(g===S)save()}).catch(()=>{}).finally(()=>telling=null)};
+const send=async name=>{if(!API||!S.found.length)return null;const g=S;g.id||=crypto.randomUUID();await telling;const r=await post('/games',{id:g.id,game:GAME,found:g.found,ms:Math.round(g.ms),hard:!g.hints.length,...(name?{name}:{})});g.sent=true;if(name)g.saved=true;if(g===S)save();return r};
 
 const show=(i,now)=>{const c=cells[i],ok=has(i),miss=!ok&&S.over,h=S.hints.includes(i);c.className='m'+(ok?' ok':miss?' miss':'')+(i===sel?' sel':'')+(now?' now':'');
  c.lastChild.replaceChildren(ok||miss?name(i):h?first(i)+' …':el('i'));c.title=ok||miss?`${name(i)} (${codes(i)})`:'';c.setAttribute('aria-pressed',i===sel);c.setAttribute('aria-label',`${S.order.indexOf(i)+1}. `+(ok||miss?name(i):h?X().withL(first(i)):X().unk))};
-const tick=()=>{const l=left();$('t').textContent=clock(l+(S.over||!S.end?0:999));$('t').classList.toggle('low',!!S.end&&!S.over&&l<60000);if(S.end&&!S.over&&l<=0)finish()};
+const tick=()=>{const l=left();$('t').textContent=clock(l+(S.over||!S.end?0:999));$('t').classList.toggle('low',!!S.end&&!S.over&&l<60000);if(S.end&&!S.over&&l<=0)finish();if(S.end&&!S.over&&!S.told&&Date.now()-tried>20000)tellServer()};
 const all=()=>{IDS.forEach(i=>show(i));$('n').textContent=S.found.length;$('end').textContent=S.over?X().again:X().end;$('q').disabled=$('go').disabled=S.over;$('hint').disabled=S.over||!IDS.some(i=>!has(i)&&!S.hints.includes(i));tick()};
 const deal=()=>{$('g').replaceChildren(...S.order.map(i=>{const b=cells[i]=el('button','m');b.type='button';b.dataset.id=i;b.innerHTML=figure(i)+'<span></span>';b.onclick=()=>{if(S.over||has(i)){tell([name(i),` (${codes(i)})`]);return}const o=sel;sel=o===i?null:i;if(o)show(o);show(i);key()};return b}));all()};
 const tell=(p,bad)=>{const m=$('msg');m.replaceChildren(...(p[0]?[el('b','',p[0])]:[]),p[1]||'');m.scrollTop=0;m.classList.remove('shake');if(bad){void m.offsetWidth;m.classList.add('shake')}};
 const key=()=>{if(matchMedia('(hover:hover)').matches&&!S.over)$('q').focus({preventScroll:true})};
 const into=i=>cells[i].scrollIntoView({block:'nearest'});
 
-const ask=(h,p,bs)=>{$('dh').textContent=h;$('dp').textContent=p;$('db').replaceChildren(...bs.map(([x,f,pri])=>{const b=el('button',pri?'pri':'',x);b.type='button';b.onclick=()=>f(b);return b}));if(!$('d').open)$('d').showModal()},shut=()=>$('d').close();
+const ask=(h,p,bs)=>{$('dh').textContent=h;$('dp').textContent=p;$('db').replaceChildren(...bs.map(([x,f,pri])=>{const b=el('button',pri?'pri':'',x);b.type='button';b.onclick=()=>f(b);return b}));for(const i of['sf','sm','top','an'])$(i).hidden=true;if(!$('d').open)$('d').showModal()},shut=()=>$('d').close();
 const finish=()=>{if(S.over)return;const up=S.end&&S.end<=Date.now();S.ms=S.end?Math.min(LIMIT,LIMIT-(S.end-Date.now())):0;S.over=true;sel=null;save();all();const k=S.found.length,t=clock(S.ms),h=S.hints.length;tell([`${k} / 20, ${t}. `,k<20?X().after:'']);
- ask(k===20?X().full:up?X().up:X().over,X().res(k,t,h),[[X().see,shut,1],[X().copy,b=>navigator.clipboard?.writeText(X().share(k,t,h)).then(()=>b.textContent=X().copied,()=>b.textContent=X().nocopy)],[X().again,again]])};
+ ask(k===20?X().full:up?X().up:X().over,X().res(k,t,h),[[X().see,shut,1],[X().copy,b=>navigator.clipboard?.writeText(X().share(k,t,h)).then(()=>b.textContent=X().copied,()=>b.textContent=X().nocopy)],[X().again,again],...(API?[[X().board,scores]]:[])]);
+ if(API&&k){$('sf').hidden=$('an').hidden=false;send().catch(()=>{})}};
 const again=()=>{if($('d').open)shut();S=fresh();sel=null;save();deal();$('q').value='';$('main').scrollTop=0;tell([null,X().hello]);key()};
+$('sf').onsubmit=async e=>{e.preventDefault();const n=$('nm').value.trim();if(!n){$('nm').focus();return}$('sv').disabled=true;let t;try{const r=await send(n);LS.set(SITE+'-name',n);$('sf').hidden=true;t=r.held?X().heldS:X().saved(r.rank);list(r.top)}catch{t=X().failS}$('sm').textContent=t;$('sm').hidden=false;$('sv').disabled=false};
+const list=top=>{$('top').replaceChildren(...top.map((g,i)=>{const li=el('li',g.id===S.id?'me':''),b=el('b','',g.name);if(g.hard)b.append(el('small','',X().noH));li.append(el('span','',i+1),b,el('span','',`${g.ilce} / 20`),el('span','',clock(g.ms)));return li}));$('top').hidden=!top.length};
+const scores=async()=>{const own=S.over&&S.found.length&&!S.saved;ask(X().board,'…',[[X().close,shut,1]]);$('sf').hidden=!own;try{const r=await fetch(`${API}/games?game=${GAME}`);if(!r.ok)throw r.status;const {top}=await r.json();if($('dh').textContent!==X().board)return;$('dp').textContent=top.length?X().order:X().none;list(top)}catch{$('dp').textContent=X().failB}};
+$('hs').onclick=scores;$('hs').hidden=!API;$('nm').value=LS.get(SITE+'-name')||'';
 $('end').onclick=()=>S.over?again():ask(X().sure,X().sureP,[[X().keep,shut],[X().end,()=>{shut();finish()},1]]);
 
 // A hint gives the first letter of the marked molecule, or of the next one without a letter.
@@ -91,11 +102,11 @@ const fit=()=>{const vv=self.visualViewport;if(vv&&vv.scale===1)root.style.setPr
  for(const c of[3,4,5,7,10]){const r=Math.ceil(20/c),h=(H-8*(r-1))/r,z=Math.min((W-8*(c-1))/c,h-34);if(z>best[0])best=[z,c,h]}
  if(best[0]<105){const c=Math.max(3,Math.min(5,W/150|0));best=[0,c,Math.min((W-8*(c-1))/c+34,220)]}
  root.style.setProperty('--c',best[1]);root.style.setProperty('--rh',Math.floor(best[2])+'px')};
-const words=()=>{root.lang=lang;document.title=$('h').textContent=X().h;$('q').placeholder=X().ph;$('q').ariaLabel=X().ph;$('go').textContent=X().go;$('hint').textContent=X().hint;$('hint').title=X().hintT||'';$('lang').value=lang;$('lang').ariaLabel=X().lang;$('dark').ariaLabel=$('dark').title=X().dark;$('home').ariaLabel=X().home};
+const words=()=>{root.lang=lang;document.title=$('h').textContent=X().h;$('q').placeholder=X().ph;$('q').ariaLabel=X().ph;$('go').textContent=X().go;$('hint').textContent=X().hint;$('hint').title=X().hintT||'';$('lang').value=lang;$('lang').ariaLabel=X().lang;$('dark').ariaLabel=$('dark').title=X().dark;$('home').ariaLabel=X().home;$('hs').textContent=$('hs').ariaLabel=$('hs').title=X().board;$('nm').placeholder=$('nm').ariaLabel=X().nm;$('sv').textContent=X().saveIt;$('an').textContent=X().anon};
 $('lang').onchange=()=>{lang=$('lang').value;LS.set(SITE+'-lang',lang);words();all();tell([null,S.over?X().after:S.end?'':X().hello]);fit()};
 $('dark').onclick=()=>{own=!dark;if(!HOST)LS.set(SITE+'-dark',own?'1':'0');theme()};
 new MutationObserver(()=>{own=null;theme()}).observe(root,{attributes:true,attributeFilter:['data-theme']});mq.addEventListener('change',theme);
 self.visualViewport?.addEventListener('resize',fit);new ResizeObserver(fit).observe($('main'));
 
-$('home').hidden=HOST;words();deal();theme();tell([null,S.over?X().after:S.end?X().going:X().hello]);setInterval(tick,250);tick();key();
+$('home').hidden=HOST;words();deal();theme();tell([null,S.over?X().after:S.end?X().going:X().hello]);setInterval(tick,250);tick();key();if(S.over&&!S.sent)send().catch(()=>{});
 }
