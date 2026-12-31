@@ -30,8 +30,8 @@ a{display:inline-block;padding:6px 0;color:var(--acc);font-size:15px}
 </main>
 <script>
 const $=i=>document.getElementById(i),HOST=location.hostname==='localhost'?'http://localhost:8787':'https://ilce-scores.baslare.workers.dev',KEY='games-admin-key';
-const NAMES={'tr-ilce':'Türkiye, ilçe','tr-il':'Türkiye, il','de-kreis':'Germany, Kreise','de-land':'Germany, Bundesländer','be-ortsteil':'Berlin, Ortsteile','be-bezirk':'Berlin, Bezirke','ist-rail':'İstanbul, stations','ist-mahalle':'İstanbul, mahalle','be-bahn':'Berlin, U- and S-Bahn','be-tram':'Berlin, tram',day:'Daily il'};
-const URLS={'tr-ilce':'ilceler','tr-il':'iller','de-kreis':'kreise','de-land':'bundeslaender','be-ortsteil':'ortsteile','be-bezirk':'bezirke','ist-rail':'istanbul','ist-mahalle':'mahalleler','be-bahn':'berlin-bahn','be-tram':'berlin-tram'};
+const NAMES={'tr-ilce':'Türkiye, ilçe','tr-il':'Türkiye, il','de-kreis':'Germany, Kreise','de-land':'Germany, Bundesländer','be-ortsteil':'Berlin, Ortsteile','be-bezirk':'Berlin, Bezirke','ist-rail':'İstanbul, stations','ist-mahalle':'İstanbul, mahalle','be-bahn':'Berlin, U- and S-Bahn','be-tram':'Berlin, tram','be-strasse':'Berlin, streets',day:'Daily il'};
+const URLS={'tr-ilce':'ilceler','tr-il':'iller','de-kreis':'kreise','de-land':'bundeslaender','be-ortsteil':'ortsteile','be-bezirk':'bezirke','ist-rail':'istanbul','ist-mahalle':'mahalleler','be-bahn':'berlin-bahn','be-tram':'berlin-tram','be-strasse':'berlin-strassen'};
 // The same link the player gets at the end of a game. Only this page makes it from the server's data; the public lists don't carry it.
 const link=g=>`../${URLS[g.game]}/#sonuc=0.${X.size[g.game].toString(36)}.${Math.round(g.ms/1000).toString(36)}.${g.hard?1:0}.${btoa(String.fromCharCode(...g.found.match(/../g).map(h=>parseInt(h,16)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}.${encodeURIComponent(g.name)}`;
 const WHY={fast:'Faster than one place a second',start:'The server never saw this game start',short:'The time is shorter than the server measured',long:'The time is longer than the server measured'};
