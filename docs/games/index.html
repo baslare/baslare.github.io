@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Oyunlar</title>
-<meta name="description" content="Haritada yer adı tahmin oyunları: Türkiye'nin il ve ilçeleri, Almanya'nın eyalet ve Kreis'leri, Berlin'in semtleri, İstanbul'un metro durakları.">
-<meta property="og:title" content="Haritada kaç yer biliyorsun?">
-<meta property="og:description" content="Türkiye, Almanya, Berlin ve İstanbul haritalarında yer adlarını yaz, bildiklerin açılsın.">
+<title>Games</title>
+<meta name="description" content="Map guessing games: the provinces and districts of Türkiye and Germany, Berlin's neighbourhoods, stations and streets, and İstanbul's stations.">
+<meta property="og:title" content="How many places do you know on the map?">
+<meta property="og:description" content="Type place names in Türkiye, Germany, Berlin and İstanbul. Every right one lights up.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://blog.baslare.net/games/">
 <meta property="og:image" content="https://blog.baslare.net/games/cards/map-ilce-navy.jpg">
@@ -231,7 +231,7 @@ try{setPal('navy');let k=localStorage.getItem('ilce-game-v1-palette');if(k==='ni
 <main id="home" hidden><header><h1 id="hh"></h1><button class="db" role="switch"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mo" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><g class="su"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></g></svg></button><button class="pb" aria-haspopup="menu"></button><button id="hl"></button></header><div id="hg"></div><p class="note" id="hn"></p></main>
 <div class="tabs" role="group"><a id="games" href="./"></a><button id="m_full" data-t="mFull"></button><button id="m_il" data-t="mIl"></button><button id="m_day" data-t="mDay"></button><span class="rt"><button class="db" role="switch"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mo" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><g class="su"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></g></svg></button><button class="pb" aria-haspopup="menu"></button></span></div>
 <div class="top">
- <div class="head"><h1 id="h1">Türkiye'nin ilçelerini bil</h1><button id="lang">EN</button><button id="pz" hidden><i></i><span class="wide" id="pzt"></span></button><button id="end" data-t="end">Bitir</button></div>
+ <div class="head"><h1 id="h1"></h1><button id="lang">EN</button><button id="pz" hidden><i></i><span class="wide" id="pzt"></span></button><button id="end" data-t="end">Bitir</button></div>
  <div class="stats">
   <div><b id="n">0</b><span id="nl">/ 973 ilçe</span><div class="bar"><i id="nb"></i></div></div>
   <div id="ilc"><b id="il">0</b><span id="ill">/ 81 il</span></div>
@@ -334,11 +334,11 @@ const today=()=>new Date(Date.now()+108e5).toISOString().slice(0,10); // Türkiy
 const dayIl=(day,ils)=>{const n=Math.floor((Date.parse(day+'T00:00Z')-Date.UTC(2026,11,1))/864e5),N=ils.length,a=[...ils];let x=(Math.floor(n/N)+1)*2654435761>>>0;for(let i=N-1;i>0;i--){x=Math.imul(x^x>>>15,2246822507)+0x9e3779b9>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a[n%N]};
 const fresh=()=>({found:[],ms:0,started:false,over:false,hinted:false});
 let hard=false,paused=false;
-let S=fresh(),lang='tr';
+let S=fresh(),lang='en';
 const keyOf=m=>m==='full'?KEY:KEY+'-'+m;
 const read=m=>{try{return {...fresh(),...JSON.parse(localStorage.getItem(keyOf(m))||'{}')}}catch{return fresh()}};
 let best={};try{best=JSON.parse(localStorage.getItem(KEY+'-best')||'{}')}catch{}
-S=read('full');try{lang=[localStorage.getItem(SET+'-lang'),LANGS[0]].find(l=>LANGS.includes(l));hard=localStorage.getItem(SET+'-hard')==='1'}catch{}
+S=read('full');try{lang=[localStorage.getItem(SET+'-lang'),'en'].find(l=>LANGS.includes(l));hard=localStorage.getItem(SET+'-hard')==='1'}catch{}
 // A result that somebody shared (S.view) is only looked at: it is never saved or sent.
 const save=()=>{if(S.view)return;try{localStorage.setItem(keyOf(mode),JSON.stringify(S))}catch{}};
 const T=()=>TT[lang],fmt=n=>n.toLocaleString(lang),pct=x=>{const v=(x*100).toLocaleString(lang,{maximumFractionDigits:1});return lang==='tr'?'%'+v:lang==='de'?v+' %':v+'%'};
