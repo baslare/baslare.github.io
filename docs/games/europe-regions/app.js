@@ -114,7 +114,7 @@ function paint(c,w,h,v,d,ex){
  c.setTransform(d,0,0,d,0,0);
  if(S.oN){c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
   regs.forEach((r,i)=>{const s=shape(i);if(!s.n||!r.name)return;const X=s.x*k+v.x,Y=s.y*k+v.y;if(X<-80||Y<-20||X>w+80||Y>h+20)return;
-   const z=Math.max(12,Math.min(22,Math.sqrt(s.a)*k/7));if(z===12&&Math.sqrt(s.a)*k<16&&!ex)return;c.font=`500 ${z}px Rubik,system-ui,sans-serif`;
+   const z=Math.max(12,Math.min(22,Math.sqrt(s.a)*k/7));if(z===12&&Math.sqrt(s.a)*k<16&&!ex)return;c.font=`500 ${z}px "Asap Condensed",system-ui,sans-serif`;
    const n=parseInt(r.color.slice(1),16),lt=(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>150;c.strokeStyle=lt?'#fffc':'#000a';c.fillStyle=lt?'#1d2033':'#fff';c.lineWidth=z/5;c.strokeText(r.name,X,Y);c.fillText(r.name,X,Y)})}
 }
 function fit(b,w=W,h=H,pad=30){const k=Math.min((w-2*pad)/Math.max(b[2]-b[0],20),(h-2*pad)/Math.max(b[3]-b[1],20),20);return{k,x:w/2-k*(b[0]+b[2])/2,y:h/2-k*(b[1]+b[3])/2}}
@@ -221,18 +221,18 @@ async function give(name,data,type){const fn=(M().title.trim().replace(/[\\/:*?"
  const a=el('a',{href:URL.createObjectURL(b),download:fn});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);toast(T.saved)}
 const used=()=>regs.map((r,k)=>({r,s:shape(k)})).filter(o=>o.s.n);
 function png(crop){const u=used();let w=W,h=H,v=V;if(crop){const b=bounds(u.flatMap(o=>o.s.m)),q=(b[3]-b[1])/(b[2]-b[0]);w=q>1?Math.max(500,1200/q):1200;h=q>1?1200:Math.max(500,1200*q);v=fit(b,w,h,50)}
- const c=el('canvas'),lh=26,f='15px Rubik,system-ui,sans-serif',g=c.getContext('2d');g.font=f;
+ const c=el('canvas'),lh=26,f='15px "Asap Condensed",system-ui,sans-serif',g=c.getContext('2d');g.font=f;
  let x=20,y=0;const pos=u.map(({r,s})=>{const t=(r.name||'–')+'  '+km(s.a),tw=g.measureText(t).width+44;if(x+tw>w-20&&x>20){x=20;y+=lh}const o=[x,y,t,r.color];x+=tw;return o});const top=M().title?50:12,foot=u.length?y+lh+20:0;
  c.width=w*2;c.height=(h+top+foot+20)*2;const m=el('canvas');m.width=w*2;m.height=h*2;paint(m.getContext('2d'),w,h,v,2,true);
- g.scale(2,2);g.fillStyle=col.card;g.fillRect(0,0,w,h+top+foot+20);g.drawImage(m,0,top,w,h);g.fillStyle=col.ink;g.textBaseline='middle';g.font='500 22px Rubik,system-ui,sans-serif';g.fillText(M().title,20,top/2+1,w-40);
+ g.scale(2,2);g.fillStyle=col.card;g.fillRect(0,0,w,h+top+foot+20);g.drawImage(m,0,top,w,h);g.fillStyle=col.ink;g.textBaseline='middle';g.font='500 22px "Asap Condensed",system-ui,sans-serif';g.fillText(M().title,20,top/2+1,w-40);
  g.font=f;for(const[a,b,t,k]of pos){g.fillStyle=k;g.fillRect(a,top+h+14+b,16,16);g.fillStyle=col.ink;g.fillText(t,a+24,top+h+23+b)}
- g.font='11px Rubik,system-ui,sans-serif';g.globalAlpha=.7;g.textAlign='right';g.fillText('© OpenStreetMap, Overture Maps, Natural Earth',w-12,h+top+foot+8);
+ g.font='11px "Asap Condensed",system-ui,sans-serif';g.globalAlpha=.7;g.textAlign='right';g.fillText('© OpenStreetMap, Overture Maps, Natural Earth',w-12,h+top+foot+8);
  c.toBlob(b=>b?give('.png',b):toast(T.notSaved),'image/png')}
 const xml=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ringPts=r=>{const o=[];r.forEach((j,q)=>{const a=A[j<0?~j:j],n=a.length/2;for(let i=q?1:0;i<n;i++){const w=j<0?n-1-i:i;o.push([a[2*w],a[2*w+1]])}});return o};
 function svg(){const u=used(),b=bounds(u.flatMap(o=>o.s.m)),k=1000/Math.max(b[2]-b[0],b[3]-b[1]),p=20,f=v=>v.toFixed(1),X=x=>f((x-b[0])*k+p),Y=y=>f((y-b[1])*k+p),dd=rs=>rs.map(r=>'M'+ringPts(r).map(([x,y])=>X(x)+' '+Y(y)).join('L')+'Z').join('');
  const w=f((b[2]-b[0])*k+2*p),h=f((b[3]-b[1])*k+2*p);
- give('.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Rubik, sans-serif">`+u.map(({r,s})=>`<g><title>${xml(r.name)}</title><path d="${dd(s.r)}" fill="${r.color}" fill-rule="evenodd" stroke="${dark(r.color)}" stroke-width="1.5" stroke-linejoin="round"/>${S.oI?`<path d="${dd(s.m.flatMap(i=>U[i].g.flat()))}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".5"/>`:''}</g>`).join('')+(S.oN?u.map(({r,s})=>`<text x="${X(s.x)}" y="${Y(s.y)}" text-anchor="middle" font-size="16" fill="#fff" stroke="#0009" stroke-width="3" paint-order="stroke">${xml(r.name)}</text>`).join(''):'')+`<desc>Borders © OpenStreetMap contributors, Overture Maps (ODbL)</desc></svg>`,'image/svg+xml')}
+ give('.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="'Asap Condensed', sans-serif">`+u.map(({r,s})=>`<g><title>${xml(r.name)}</title><path d="${dd(s.r)}" fill="${r.color}" fill-rule="evenodd" stroke="${dark(r.color)}" stroke-width="1.5" stroke-linejoin="round"/>${S.oI?`<path d="${dd(s.m.flatMap(i=>U[i].g.flat()))}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".5"/>`:''}</g>`).join('')+(S.oN?u.map(({r,s})=>`<text x="${X(s.x)}" y="${Y(s.y)}" text-anchor="middle" font-size="16" fill="#fff" stroke="#0009" stroke-width="3" paint-order="stroke">${xml(r.name)}</text>`).join(''):'')+`<desc>Borders © OpenStreetMap contributors, Overture Maps (ODbL)</desc></svg>`,'image/svg+xml')}
 // EPSG:3035 (GRS80 Lambert azimuthal equal area) back to degrees
 const inv=(()=>{const a=6378.137,e2=.00669438002290,e=Math.sqrt(e2),f0=52*Math.PI/180,l0=10*Math.PI/180,qf=s=>(1-e2)*(s/(1-e2*s*s)-Math.log((1-e*s)/(1+e*s))/(2*e)),qp=qf(1),b1=Math.asin(qf(Math.sin(f0))/qp),Rq=a*Math.sqrt(qp/2),dd=a*Math.cos(f0)/Math.sqrt(1-e2*Math.sin(f0)**2)/(Rq*Math.cos(b1));
  return(x,yd)=>{const X=(x-4321)/dd,Y=(-yd-3210)*dd,rho=Math.hypot(X,Y);if(!rho)return[10,52];const C=2*Math.asin(rho/(2*Rq)),b=Math.asin(Math.cos(C)*Math.sin(b1)+Y*Math.sin(C)*Math.cos(b1)/rho),l=l0+Math.atan2(X*Math.sin(C),rho*Math.cos(b1)*Math.cos(C)-Y*Math.sin(b1)*Math.sin(C)),e4=e2*e2,e6=e4*e2;

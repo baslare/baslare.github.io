@@ -11,13 +11,13 @@
 <meta property="og:image:width" content="800">
 <meta property="og:image:height" content="400">
 <meta name="twitter:card" content="summary_large_image">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Asap+Condensed:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f8f8fb;--sea:#cfd9e8;--shore:#9fb1cc;--land:#eeedf2;--line:#dedde6;--ink:#262a42;--soft:#5e6178;--acc:#5b4f88;--on:#fff;--card:#ffffff;--un:#ffffff;--halo:#ffffff;--track:#e7e6ee;--knob:#c3c2d0;--field:#adacbf;--mesh:#85869c;--coast:#8f9cb8;--focus:#9a90c8;--bad:#a63a48;--tip:#262a42;--tipt:#fff;--u:20%;--h:40%;--e:52%;--d:88%;--dm:#000000;--r1:#6d3f78;--r2:#e2b3b8;--r3:#c3d3e8;--lm:100%;--p1:#6f93c0;--p2:#c0686f;--p3:#6d578f;--p4:#c8a0c0;--cs:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{color-scheme:var(--cs)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Asap Condensed",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
 button:hover{border-color:var(--acc)}
@@ -435,8 +435,8 @@ const close=()=>$('dlg').close();
 const mix=(a,b,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*p+parseInt(b.slice(i,i+2),16)*(1-p)).toString(16).padStart(2,'0')).join('');
 // The share picture: the map with what was found, and no names on it.
 const picture=()=>new Promise(ok=>{const c=document.createElement('canvas'),x=c.getContext('2d'),W=1200,H=675,Y=150,f=new Set(S.found),o=one(),P=s=>new Path2D(s),at=i=>$(i).getAttribute('d')||'';c.width=W;c.height=H;
- x.fillStyle=css('--bg');x.fillRect(0,0,W,H);x.fillStyle=css('--ink');x.font='500 44px Rubik, system-ui, sans-serif';x.fillText(o?T().h1(S.p,pool().length):T().title,36,64);
- x.fillStyle=css('--soft');{const t=o?`${T().cntO(S.found.length,pool().length)} · ${clock(S.ms)}`:`${T().cntO(S.found.length,D.length)}${groups()?' · '+groups():''}${RAIL?'':` · ${T().pop} ${pct(popOf()/tot())}`} · ${clock(S.ms)}`;let z=36;do x.font=`400 ${z}px Rubik, system-ui, sans-serif`;while(x.measureText(t).width>W-72&&z-->18);x.fillText(t,36,120)};
+ x.fillStyle=css('--bg');x.fillRect(0,0,W,H);x.fillStyle=css('--ink');x.font='500 44px "Asap Condensed", system-ui, sans-serif';x.fillText(o?T().h1(S.p,pool().length):T().title,36,64);
+ x.fillStyle=css('--soft');{const t=o?`${T().cntO(S.found.length,pool().length)} · ${clock(S.ms)}`:`${T().cntO(S.found.length,D.length)}${groups()?' · '+groups():''}${RAIL?'':` · ${T().pop} ${pct(popOf()/tot())}`} · ${clock(S.ms)}`;let z=36;do x.font=`400 ${z}px "Asap Condensed", system-ui, sans-serif`;while(x.measureText(t).width>W-72&&z-->18);x.fillText(t,36,120)};
  x.save();x.beginPath();x.rect(0,Y,W,H-Y);x.clip();x.fillStyle=css('--sea');x.fillRect(0,Y,W,H-Y);
  let s=Math.min(1180/BOX[0],507/BOX[1]),cx=BOX[0]/2,cy=BOX[1]/2;if(o){const b=pool().map(d=>path.bounds(RAIL?{type:'Point',coordinates:d.f.geometry.coordinates}:d.f)),a=d3.min(b,q=>q[0][0]),e=d3.min(b,q=>q[0][1]),g=d3.max(b,q=>q[1][0]),h=d3.max(b,q=>q[1][1]);s=Math.min(1080/(g-a),455/(h-e));cx=(a+g)/2;cy=(e+h)/2}
  x.translate(W/2,Y+(H-Y)/2);x.scale(s,s);x.translate(-cx,-cy);x.lineJoin='round';const line=(p,col,w)=>{x.strokeStyle=col;x.lineWidth=w/s;x.stroke(p)};
