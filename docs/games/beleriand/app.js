@@ -86,6 +86,8 @@ $('sl').oninput=()=>{stop();go(+$('sl').value)};$('pv').onclick=()=>{stop();go(k
 $('yr').onfocus=()=>{stop();$('yr').select()};$('yr').onchange=()=>{const y=parse($('yr').value)??Y[k];go(stepOf(y),y)};$('yr').onkeydown=e=>{if(e.key==='Enter')$('yr').blur()};
 /* ---------- panel ---------- */
 const copy=p=>{const c=el('canvas',{width:SW,height:SH});c.getContext('2d').drawImage(sprite(p),0,0);return c},bar=p=>{const i=el('i');i.style.background=p?GR[PE[p][2]][1]:'var(--line)';return i};
+// why this ruler, for the period that starts in year s
+const why=(r,s)=>WH[r.id]?.[s]||'';
 const title=p=>PE[p]?PE[p][0]:p==='~'||p==='i'?'Under the sea':'No ruler';
 const row=(p,t,sm,end,fn,on)=>{const s=el('span',{textContent:t});if(sm)s.append(el('small',{textContent:sm}));return el('button',{className:'li'+(on?' on':''),onclick:fn},bar(PE[p]&&p),...(PE[p]?[copy(p)]:[]),s,el('b',{textContent:end}))};
 const span=(a,b)=>a===b?ys(a):a<1&&b<1?'Y.T. '+(1500+a)+'–'+(1500+b):ys(a)+'–'+b;
@@ -99,9 +101,10 @@ function side(){const a=$('side'),key=tab+sel+who+(tab==='now'?yr:''),keep=a.dat
  const tb=el('div',{className:'tabs'});for(const[t,n]of[['now','This year'],['all','Events and songs']])tb.append(el('button',{textContent:n,ariaPressed:String(tab===t),onclick:set(t)}));o.push(tb);
  if(tab==='all'){o.push(el('p',{textContent:'Songs by Blind Guardian, Summoning and Ainur. '+(SITE?'Click a song to play it here, or an event to see it on the map.':'Links open Spotify. Click an event to see it on the map.')}));EV.forEach((e,i)=>o.push(card(i)))}
  else if(sel>=0){const r=R[sel],p=at[sel];o.push(el('h2',{textContent:r.name}));if(NO[r.id])o.push(el('p',{textContent:NO[r.id]}));if(PE[p])o.push(el('div',{className:'who'},copy(p),el('div',{},el('h2',{textContent:PE[p][0]}),el('p',{textContent:PE[p][1]}))));
-  o.push(el('h3',{textContent:'Who ruled here'}));r.o.forEach(([s,q],i)=>{const e=i+1<r.o.length?r.o[i+1][0]-1:LAST;o.push(row(q,title(q),PE[q]?GR[PE[q][2]][0]:'',span(s,e),()=>{stop();go(stepOf(s))},y>=s&&y<=e))});o.push(back())}
+  const from=r.o.reduce((t,[s])=>s<=y?s:t,-150),w=why(r,from);if(w)o.push(el('h3',{textContent:PE[p]?'Why '+PE[p][0]+'?':p?'What happened?':'Why no ruler?'}),el('p',{textContent:w}));
+  o.push(el('h3',{textContent:'Who ruled here'}));r.o.forEach(([s,q],i)=>{const e=i+1<r.o.length?r.o[i+1][0]-1:LAST;o.push(row(q,title(q),why(r,s)||(PE[q]?GR[PE[q][2]][0]:''),span(s,e),()=>{stop();go(stepOf(s))},y>=s&&y<=e))});o.push(back())}
  else if(who){o.push(el('div',{className:'who'},copy(who),el('div',{},el('h2',{textContent:PE[who][0]}),el('p',{textContent:GR[PE[who][2]][0]}))),el('p',{textContent:PE[who][1]}),el('h3',{textContent:'Lands over time'}));
-  R.forEach((r,i)=>r.o.forEach(([s,q],j)=>{if(q!==who)return;const e=j+1<r.o.length?r.o[j+1][0]-1:LAST;o.push(row(who,r.name,'',span(s,e),()=>{stop();go(stepOf(s))},y>=s&&y<=e))}));o.push(back())}
+  R.flatMap(r=>r.o.map(([s,q],j)=>({r,s,q,e:j+1<r.o.length?r.o[j+1][0]-1:LAST}))).filter(v=>v.q===who).sort((a,b)=>a.s-b.s).forEach(({r,s,e})=>o.push(row(who,r.name,why(r,s),span(s,e),()=>{stop();go(stepOf(s))},y>=s&&y<=e)));o.push(back())}
  else{o.push(el('h2',{textContent:yn(yr)}));if(y<1)o.push(el('p',{textContent:'Years of the Trees, before the first sunrise. They are longer than our years.'}));if(sunk())o.push(el('p',{textContent:'Beleriand has sunk. Only the east and a few islands remain.'}));
   const n=EV.map((e,i)=>i).filter(i=>EV[i][0]===y);if(n.length){o.push(el('h3',{textContent:y===yr?'What happened':'Latest event'}));n.forEach(i=>o.push(card(i)))}
   const m=new Map();for(const c of comps)m.set(c.p,(m.get(c.p)||[]).concat(c.l.map(i=>R[i])));o.push(el('h3',{textContent:'Rulers'}));for(const[p,l]of[...m].sort((a,b)=>b[1].reduce((t,r)=>t+r.a,0)-a[1].reduce((t,r)=>t+r.a,0))){l.sort((a,b)=>b.a-a.a);o.push(row(p,PE[p][0],l.slice(0,3).map(r=>r.name).join(', ')+(l.length>3?` and ${l.length-3} more`:''),'',()=>pickWho(p)))}}
