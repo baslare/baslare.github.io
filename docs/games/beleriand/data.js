@@ -185,3 +185,10 @@ bel:{468:'Azaghâl is the only lord of the city the books name. He joined Maedhr
 nog:{503:'The Dwarves of Nogrod sacked Menegroth. Beren and the Green-elves killed them on the way home.',587:'The Blue Mountains were broken in the War of Wrath and the city was ruined.'},
 bal:{473:'Círdan escaped here by ship when his havens fell. Morgoth’s servants feared the sea.',510:'Turgon died in Gondolin, and Gil-galad became High King.'}};
 for(const r in OW)for(const[y,p]of OW[r])if(p==='~')(WH[r]??={})[y]??=W9;
+// pages on Tolkien Gateway. A | separates the pages of two rulers who share a figure.
+const TG='https://tolkiengateway.net/wiki/';
+const GP={mor:'Morgoth',sau:'Sauron',glr:'Glaurung',ung:'Ungoliant',lor:'Lorgan',bro:'Brodda',fea:'Fëanor',mgl:'Maglor',mae:'Maedhros',cel:'Celegorm|Curufin',car:'Caranthir',amr:'Amrod and Amras',fgf:'Fingolfin',fgn:'Fingon',tur:'Turgon',fin:'Finrod',ang:'Angrod|Aegnor',oro:'Orodreth',gil:'Gil-galad',thi:'Thingol',dio:'Dior',cir:'Círdan',elw:'Elwing',eol:'Eöl',den:'Denethor (king of the Laiquendi)',grn:'Green-elves',beo:'Bëor',mar:'Marach',brm:'Boromir (Lord of Ladros)',brg:'Bregor',bre:'Bregolas',bar:'Barahir',ber:'Beren',had:'Hador',gld:'Galdor (Lord of Dor-lómin)',hur:'Húrin',hal:'Haleth',hdn:'Haldan',hmr:'Halmir',hld:'Haldir (Chieftain of Brethil)',hnd:'Handir',brn:'Brandir',hrd:'Hardang',trn:'Túrin',tuo:'Tuor|Idril',dwb:'Belegost',aza:'Azaghâl',dwn:'Nogrod',mim:'Mîm',eon:'Eönwë'};
+// regions whose page has another name than the region
+const GM={mag:"Maglor's Gap"};
+// one page for each event, in the order of EV
+const GE=['Darkening of Valinor','Lammoth','Kinslaying at Alqualondë','First Battle','Losgar','Dagor-nuin-Giliath','Maedhros','Helcaraxë','Fingon','Dagor Aglareb','Nargothrond','Gondolin','Glaurung','Bëor','Aredhel','Haleth','Eöl','Dagor Bragollach','Fingolfin','Tol Sirion','Lúthien','Finrod','Quest for the Silmaril','Dor Firn-i-Guinar','Nirnaeth Arnoediad','Húrin','Fall of the Falas','Amon Rûdh','Fall of Nargothrond','Túrin','Thingol','Battle of Sarn Athrad','Second Kinslaying','Maeglin','Fall of Gondolin','Third Kinslaying','Eärendil','War of Wrath','Morgoth'];
