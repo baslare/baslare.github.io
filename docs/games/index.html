@@ -330,6 +330,9 @@ Object.assign(TX.de,{min:n=>`${n} Min.`,timed:'Auf Zeit,\u00a0',free:'Ohne Limit
 Object.assign(TX.tr,{min:n=>`${n} dk`,timed:'Süreli,\u00a0',free:'Süresiz',best1:t=>`Son: ${t}`,open1:'Süresiz oyna',timeT:n=>`${n} dakikada bulabildiğin kadar`,timeP:'Başla\'ya basınca süre işlemeye başlar. Sayfayı kapatsan da süre durmaz.',up:'Süre doldu!',byN:'Sayıya göre'});
 // Score service (Cloudflare Worker + D1). Empty means highscores are off.
 // Without a game in the address this page is the list. Links to the daily il or one il came before the list, so they still open the ilçe game.
+// ?lang=de (or en, tr) in a link sets the language for this visit: it goes before the saved one, and stays until the tab closes or another language is picked.
+const visitLang=()=>{const k='ilce-game-v1-lang-visit';try{const u=new URL(location.href),q=u.searchParams.get('lang');if(q!==null){u.searchParams.delete('lang');history.replaceState(history.state,'',u);const l=q.toLowerCase().slice(0,2);if(['tr','en','de'].includes(l))sessionStorage.setItem(k,l)}return sessionStorage.getItem(k)}catch{return null}},endVisitLang=()=>{try{sessionStorage.removeItem('ilce-game-v1-lang-visit')}catch{}};
+const VISIT=visitLang();
 const HOME=!new URLSearchParams(location.search).get('oyun')&&!/^#(gunun-ili|il=\d+)$/.test(location.hash);
 const GAME=Object.keys(PACKS).find(k=>PACKS[k].url===new URLSearchParams(location.search).get('oyun'))||'tr-ilce',PACK=PACKS[GAME],KEY=PACK.key,SET='ilce-game-v1',LANGS=HOME?['tr','en','de']:PACK.langs||['tr','en'],TT=Object.fromEntries(LANGS.map(l=>[l,{...TX[l],...PACK[l]}])),LI={tr:0,en:1,de:2},RAIL=!!PACK.rail,STR=!!PACK.streets,BOX=PACK.box||[1000,430];
 // The address bar shows the game's own page (istanbul/), because chat apps read the title and picture of a link from there. That page leads back to ?oyun=istanbul.
@@ -351,7 +354,7 @@ let S=fresh(),lang='en';
 const keyOf=m=>m==='full'?KEY:KEY+'-'+m;
 const read=m=>{try{return {...fresh(),...JSON.parse(localStorage.getItem(keyOf(m))||'{}')}}catch{return fresh()}};
 let best={};try{best=JSON.parse(localStorage.getItem(KEY+'-best')||'{}')}catch{}
-S=read('full');try{lang=[localStorage.getItem(SET+'-lang'),'en'].find(l=>LANGS.includes(l));hard=localStorage.getItem(SET+'-hard')==='1'}catch{}
+S=read('full');try{lang=[VISIT,localStorage.getItem(SET+'-lang'),'en'].find(l=>LANGS.includes(l));hard=localStorage.getItem(SET+'-hard')==='1'}catch{}
 // A result that somebody shared (S.view) is only looked at: it is never saved or sent.
 const save=()=>{if(S.view)return;try{localStorage.setItem(keyOf(mode),JSON.stringify(S))}catch{}};
 const T=()=>TT[lang],fmt=n=>n.toLocaleString(lang),pct=x=>{const v=(x*100).toLocaleString(lang,{maximumFractionDigits:1});return lang==='tr'?'%'+v:lang==='de'?v+' %':v+'%'};
@@ -529,7 +532,7 @@ $('sf').addEventListener('submit',async e=>{e.preventDefault();const n=$('nm').v
  try{const k=await send(n);try{localStorage.setItem(SET+'-name',n)}catch{}$('sf').hidden=true;$('sm').textContent=k===0?T().heldS:T().saved(k)}catch{$('sm').textContent=T().failS}$('sm').hidden=false;b.disabled=false});
 const reset=()=>{endReview();const p=S.p;S=fresh();if(mode==='il')S.p=p;paused=false;opened.clear();$('ro').scrollTop=0;$('cheer').replaceChildren();save();say(()=>intro()?'':one()?T().startOne:T().start);all();home();(intro()?$('res'):$('q')).focus();load()};
 $('f').addEventListener('submit',e=>{e.preventDefault();guess($('q').value)});
-const setLang=l=>{lang=l;try{localStorage.setItem(SET+'-lang',l)}catch{}if(HOME)home0();else if(D.length){all();if(R)review(R-1)}else texts()};
+const setLang=l=>{lang=l;endVisitLang();try{localStorage.setItem(SET+'-lang',l)}catch{}if(HOME)home0();else if(D.length){all();if(R)review(R-1)}else texts()};
 $('end').onclick=()=>{if(!D.length)return;if(S.view)return leave();if(S.over)mode==='il'?pick():reset();else ask(T().sure,one()||mode==='time'?T().sureOne:T().sureP,[[T().yes,finish,1],[T().back,close]])};
 let tick=performance.now(),saved=0;
 setInterval(()=>{const n=performance.now(),dt=n-tick;tick=n;if(S.started&&!S.over&&!paused){if(mode!=='time')S.ms+=Math.min(dt,2000);$('t').textContent=face();if(mode==='time'&&S.ms>=TIME)return finish();if(n-saved>5000){saved=n;save()}}if(!telling&&n-tried>15000)tell()},250);

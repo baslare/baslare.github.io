@@ -6,6 +6,9 @@ const HOST=!!self.claude||location.hostname.includes('claude'),mq=matchMedia('(p
 const theme=()=>{const t=document.documentElement.dataset.theme;setPal(LS.get('ilce-game-v1-palette')||'navy',HOST?(t?t==='dark':mq.matches):LS.get('ilce-game-v1-dark')==='1')};
 theme();$('home').hidden=HOST;
 
+// ?lang=de (or en, tr) in a link sets the language for this visit: it goes before the saved one, and stays until the tab closes or another language is picked.
+const visitLang=()=>{const k='ilce-game-v1-lang-visit';try{const u=new URL(location.href),q=u.searchParams.get('lang');if(q!==null){u.searchParams.delete('lang');history.replaceState(history.state,'',u);const l=q.toLowerCase().slice(0,2);if(['tr','en','de'].includes(l))sessionStorage.setItem(k,l)}return sessionStorage.getItem(k)}catch{return null}},endVisitLang=()=>{try{sessionStorage.removeItem('ilce-game-v1-lang-visit')}catch{}};
+visitLang(); // only kept for the other pages
 // The three sets. Each speaks its own language.
 const SETS={
 us:{who:PEOPLE,step:50,lang:'en',h1:'Who is this US president?',ph:t=>`Who is this? ${t}`,since:y=>`since ${y}`,go:'Guess',next:'Next',end:'Finish',again:'New game',rand:'Random',hint:n=>n?`Hint (${n} left)`:'Show the name',

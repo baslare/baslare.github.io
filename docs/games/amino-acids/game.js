@@ -32,7 +32,9 @@ tr:{h:'20 amino asidi say',ph:'Bir amino asit yaz',go:'Gir',hint:'İpucu: ilk ha
  yes:'Doğru! ',dup:n=>`${n} zaten var.`,near:q=>`“${q}” çok yakın, yazımını kontrol et.`,not:q=>`“${q}” bu 20 taneden biri değil.`,letter:'İpucu: ',starts:l=>`İşaretli molekülün ilk harfi ${l}.`,unk:'Adsız molekül',withL:l=>`İlk harfi ${l}`,
  sure:'Oyunu bitirelim mi?',sureP:'Bilemediğin adlar gösterilir ve bu oyuna dönemezsin.',keep:'Devam et',full:'20\'de 20!',up:'Süre doldu',over:'Oyun bitti',
  res:(k,t,h)=>`20 amino asitten ${k} tanesini bildin. Süre ${t}, ipucu ${h}.`,share:(k,t,h)=>`Amino asitler: ${k} / 20, süre ${t}, ipucu ${h}. Sen kaçını sayabilirsin?`,see:'Moleküllere bak',board:'Skor tablosu',nm:'Adın',saveIt:'Kaydet',saved:n=>`Kaydedildi. Sıran: ${n}`,heldS:'Kaydedildi. Skorun kontrol edildikten sonra listede görünecek.',failS:'Kaydedilemedi. Biraz sonra tekrar dene.',failB:'Skor tablosuna ulaşılamadı.',none:'Henüz skor yok. İlk sen ol.',noH:'ipucusuz',anon:'Biten oyunlar isimsiz olarak istatistiğe eklenir.',order:'Önce en çok bilen, sonra en hızlı olan.',close:'Kapat',copy:'Sonucu kopyala',copied:'Kopyalandı',nocopy:'Kopyalanamadı',after:'Bilemediklerin kırmızı.'}};
-let lang=LS.get(SITE+'-lang');if(!Object.hasOwn(TX,lang||''))lang='en';
+// ?lang=de (or en, tr) in a link sets the language for this visit: it goes before the saved one, and stays until the tab closes or another language is picked.
+const visitLang=()=>{const k='ilce-game-v1-lang-visit';try{const u=new URL(location.href),q=u.searchParams.get('lang');if(q!==null){u.searchParams.delete('lang');history.replaceState(history.state,'',u);const l=q.toLowerCase().slice(0,2);if(['tr','en','de'].includes(l))sessionStorage.setItem(k,l)}return sessionStorage.getItem(k)}catch{return null}},endVisitLang=()=>{try{sessionStorage.removeItem('ilce-game-v1-lang-visit')}catch{}};
+let lang=visitLang()||LS.get(SITE+'-lang');if(!Object.hasOwn(TX,lang||''))lang='en';
 const X=()=>TX[lang],name=i=>AA[i][AT[lang]],first=i=>name(i)[0],codes=i=>`${i[0].toUpperCase()+i.slice(1)}, ${AA[i][0]}`;
 
 // Colours follow the other games. As an artifact, they follow the viewer's light or dark theme.
@@ -103,7 +105,7 @@ const fit=()=>{const vv=self.visualViewport;if(vv&&vv.scale===1)root.style.setPr
  if(best[0]<105){const c=Math.max(3,Math.min(5,W/150|0));best=[0,c,Math.min((W-8*(c-1))/c+34,220)]}
  root.style.setProperty('--c',best[1]);root.style.setProperty('--rh',Math.floor(best[2])+'px')};
 const words=()=>{root.lang=lang;document.title=$('h').textContent=X().h;$('q').placeholder=X().ph;$('q').ariaLabel=X().ph;$('go').textContent=X().go;$('hint').textContent=X().hint;$('hint').title=X().hintT||'';$('lang').value=lang;$('lang').ariaLabel=X().lang;$('dark').ariaLabel=$('dark').title=X().dark;$('home').ariaLabel=X().home;$('hs').textContent=$('hs').ariaLabel=$('hs').title=X().board;$('nm').placeholder=$('nm').ariaLabel=X().nm;$('sv').textContent=X().saveIt;$('an').textContent=X().anon};
-$('lang').onchange=()=>{lang=$('lang').value;LS.set(SITE+'-lang',lang);words();all();tell([null,S.over?X().after:S.end?'':X().hello]);fit()};
+$('lang').onchange=()=>{lang=$('lang').value;endVisitLang();LS.set(SITE+'-lang',lang);words();all();tell([null,S.over?X().after:S.end?'':X().hello]);fit()};
 $('dark').onclick=()=>{own=!dark;if(!HOST)LS.set(SITE+'-dark',own?'1':'0');theme()};
 new MutationObserver(()=>{own=null;theme()}).observe(root,{attributes:true,attributeFilter:['data-theme']});mq.addEventListener('change',theme);
 self.visualViewport?.addEventListener('resize',fit);new ResizeObserver(fit).observe($('main'));

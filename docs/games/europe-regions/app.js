@@ -8,7 +8,9 @@ const el=(t,p={},...k)=>{const e=D.createElement(t);for(const a in p)a in e&&a!=
 const css=v=>{const p=el('span');p.style.cssText='display:none;color:var('+v+')';D.body.append(p);const c=getComputedStyle(p).color;p.remove();return c};
 let S={maps:[],cur:0,lang:'en',tool:'click',size:0,oN:true,oI:true,oU:true,oC:true},stored=true;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.maps))S={...S,...s}}catch{stored=false}
-if(SITE)try{S.lang=localStorage.getItem(SITE+'-lang')||S.lang}catch{}if(!TX[S.lang])S.lang='en';
+// ?lang=de (or en, tr) in a link sets the language for this visit: it goes before the saved one, and stays until the tab closes or another language is picked.
+const visitLang=()=>{const k='ilce-game-v1-lang-visit';try{const u=new URL(location.href),q=u.searchParams.get('lang');if(q!==null){u.searchParams.delete('lang');history.replaceState(history.state,'',u);const l=q.toLowerCase().slice(0,2);if(['tr','en','de'].includes(l))sessionStorage.setItem(k,l)}return sessionStorage.getItem(k)}catch{return null}},endVisitLang=()=>{try{sessionStorage.removeItem('ilce-game-v1-lang-visit')}catch{}};
+if(SITE)try{S.lang=visitLang()||localStorage.getItem(SITE+'-lang')||S.lang}catch{}if(!TX[S.lang])S.lang='en';
 const isDark=()=>D.documentElement.dataset.theme==='dark';
 let T=TX[S.lang],U=[],P=[],A=[],own,regs=[],act=0,openR=-1,past=[],next=[],ids=new Map(),missing=[];
 let CN;const setCN=()=>{try{CN=new Intl.DisplayNames([S.lang],{type:'region'})}catch{CN=null}};
@@ -272,7 +274,7 @@ $('share').onclick=async()=>{if(!used().length){toast(T.empty);return}
 
 /* ---------- start ---------- */
 function words(){T=TX[S.lang];setCN();D.documentElement.lang=S.lang;for(const e of D.querySelectorAll('[data-t]'))e.textContent=T[e.dataset.t];$('q').placeholder=$('q').ariaLabel=T.find;$('lang').value=S.lang;$('lang').ariaLabel={en:'Language',de:'Sprache',tr:'Dil'}[S.lang];$('home').ariaLabel=T.home;$('dark').title=$('dark').ariaLabel=T.dark;$('dark').ariaChecked=String(isDark());if(U.length)side()}
-$('lang').onchange=()=>{S.lang=$('lang').value;if(SITE)try{localStorage.setItem(SITE+'-lang',S.lang)}catch{}words();if(U.length)save()};
+$('lang').onchange=()=>{S.lang=$('lang').value;endVisitLang();if(SITE)try{localStorage.setItem(SITE+'-lang',S.lang)}catch{}words();if(U.length)save()};
 if(SITE){$('home').hidden=$('dark').hidden=false;$('dark').onclick=()=>{const d=!isDark();D.documentElement.dataset.theme=d?'dark':'light';$('dark').ariaChecked=String(d);try{localStorage.setItem(SITE+'-dark',d?'1':'0')}catch{}}}
 function example(){const by=(c,re)=>cmem[c].filter(i=>re.test(U[i].nm[0])),pr=(c,re)=>cmem[c].filter(i=>U[i].p>=0&&re.test(P[U[i].p][0])),id=l=>l.map(i=>U[i].id);
  return{title:T.exT,ex:1,regions:[{name:T.exA,color:PAL[2],u:id([...by('DE',/^(Landkreis Konstanz|Bodenseekreis|Landkreis Lindau.*|Landkreis Ravensburg)$/),...pr('AT',/^Vorarlberg/),...pr('CH',/^(Thurgau|St\. Gallen|Sankt Gallen|Schaffhausen|Appenzell.*)/),...cmem.LI])},
