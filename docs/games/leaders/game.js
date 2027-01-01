@@ -36,6 +36,12 @@ tr:{min:2,k:'LT',m:n=>`${n} dk`,w:'Süreli,\u00a0',h:n=>`${n} dakikada bulabildi
 de:{min:2,k:'LD',m:n=>`${n} Min.`,w:'Auf Zeit,\u00a0',h:n=>`So viele wie möglich in ${n} Minuten`,p:'Mit Start geht es los. Die Uhr läuft, bis die Zeit um ist, auch wenn du die Seite schließt.',go:'Start',free:'Ohne Limit',not:'Ohne Zeitlimit spielen',up:'Die Zeit ist um!',wait:'Mit Start geht es los.',
  nm:'Dein Name',saveIt:'Speichern',saved:n=>`Gespeichert. Dein Platz: ${n}`,heldS:'Gespeichert. Dein Ergebnis erscheint nach einer Prüfung in der Liste.',failS:'Speichern hat nicht geklappt. Versuch es gleich noch einmal.',noH:'ohne Tipp',anon:'Beendete Spiele zählen ohne Namen in der Statistik.',board:'Bestenliste'}};
 
+// How to play, in the language of each game.
+const HOW={
+us:['How to play','Got it',[['Goal','Name all 45 US presidents from their pixel figures.'],['Guess','Pick a figure with the slider, the arrows or a click. Type the name and press Enter. The last name is enough.'],['Hints','Each figure has three: two clues, then the letters of the name. After that you can show the name, but it will not count.'],['Timed','You have 5 minutes and cannot pause. The most names win, and the faster time breaks a tie. Games without hints are marked in the highscores.'],['Untimed','Take as long as you like. Your game is saved, so you can close the page and come back. There are no highscores.']]],
+tr:['Nasıl oynanır?','Anladım',[['Amaç','12 Türkiye cumhurbaşkanını piksel figürlerinden tanı.'],['Tahmin','Kaydırıcıyla, oklarla ya da tıklayarak bir figür seç. Adını yazıp Enter\'a bas. Soyadı yeterli.'],['İpuçları','Her figür için üç tane var: iki bilgi, sonra adın harfleri. Ardından adı gösterebilirsin, ama sayılmaz.'],['Süreli','2 dakikan var ve duraklatamazsın. En çok bilen kazanır, eşitlikte hızlı olan öne geçer. İpucusuz oyunlar skor tablosunda belirtilir.'],['Süresiz','Acele yok. Oyunun kaydedilir, sayfayı kapatıp sonra devam edebilirsin. Skor tablosu yoktur.']]],
+de:['So geht’s','Alles klar',[['Ziel','Erkenne alle 10 Kanzler an ihren Pixelfiguren.'],['Raten','Wähl eine Figur mit dem Regler, den Pfeilen oder per Klick. Tippe den Namen ein und drück die Eingabetaste. Der Nachname reicht.'],['Tipps','Zu jeder Figur gibt es drei: zwei Hinweise, dann die Buchstaben des Namens. Danach kannst du den Namen zeigen, aber er zählt nicht.'],['Auf Zeit','Du hast 2 Minuten und kannst nicht pausieren. Wer am meisten erkennt, gewinnt, bei Gleichstand die schnellere Zeit. Spiele ohne Tipp sind in der Bestenliste markiert.'],['Ohne Limit','Lass dir Zeit. Dein Spiel wird gespeichert, du kannst die Seite schließen und später weiterspielen. Eine Bestenliste gibt es hier nicht.']]]};
+
 // Time runs in fractional years.
 const yf=s=>{const d=s?new Date(s+'T00:00Z'):new Date(),y=d.getUTCFullYear();return y+(d-Date.UTC(y,0,1))/(Date.UTC(y+1,0,1)-Date.UTC(y,0,1))};
 const norm=s=>s.replace(/ı/g,'i').replace(/ß/g,'ss').normalize('NFD').toLowerCase().replace(/[^a-z]/g,'');
@@ -67,7 +73,7 @@ const arrow=el('div');arrow.id='arrow';let moved=false;
 const open=(id,tm=first(id))=>{
  if(ID)save();ID=id;timed=tm;M=TIMED[id];LIMIT=M.min*60000;L=SETS[id];WHO=L.who;load();document.documentElement.lang=L.lang;LS.set('guess-leader-set',id);
  for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===id);
- {const [w,x]=$('tm').querySelectorAll('span');w.textContent=M.w;x.textContent=M.m(M.min);$('op').textContent=M.free;$('tm').setAttribute('aria-pressed',timed);$('op').setAttribute('aria-pressed',!timed)}
+ {const [w,x]=$('tm').querySelectorAll('span');w.textContent=M.w;x.textContent=M.m(M.min);$('op').textContent=M.free;$('hb').title=HOW[id][0];$('hb').setAttribute('aria-label',HOW[id][0]);$('tm').setAttribute('aria-pressed',timed);$('op').setAttribute('aria-pressed',!timed)}
  $('h1').textContent=L.h1;$('N').textContent=WHO.length;$('go').textContent=L.go;$('rand').textContent=L.rand;$('pv').setAttribute('aria-label',L.prev);$('nx').setAttribute('aria-label',L.nxt);$('r').setAttribute('aria-label',L.move);
  TERMS=WHO.flatMap((p,i)=>p.t.map(([no,a,b])=>({i,no,a:yf(a),b:yf(b),txt:b?(a.slice(0,4)===b.slice(0,4)?a.slice(0,4):a.slice(0,4)+'–'+b.slice(0,4)):L.since(a.slice(0,4))}))).sort((x,y)=>x.no-y.no);
  for(const t of TERMS)t.m=(t.a+t.b)/2;Y0=TERMS[0].a-.6;Y1=yf(null)+.6;SPAN=Y1-Y0;
@@ -76,7 +82,8 @@ const open=(id,tm=first(id))=>{
   t.bar=el('div','term');t.mini=el('u');t.mini.style.left=(t.a-Y0)/SPAN*100+'%';t.mini.style.width=Math.max(.12,(t.b-t.a)/SPAN*100)+'%';$('in').append(t.bar,b);$('mini').append(t.mini)}
  for(let y=Math.ceil(Y0/L.step)*L.step;y<Y1-L.step*.2;y+=L.step){const s=el('span','',y);s.style.left=(y-Y0)/SPAN*100+'%';$('yr').append(s)}
  sel=null;all();size(true);const t=TERMS.find(t=>!done(t.i))||TERMS[0];sc.scrollLeft=(t.m-Y0)*PX;pick(t);tell(S.over?[`${S.found.length} / ${WHO.length}, ${clock(S.ms)}. `,L.after]:[null,timed?S.on?'':M.wait:S.on?L.cont:L.hello]);onScroll();
- if(timed){if(!S.on)intro();else if(!S.over&&run()>=LIMIT)over();else if(S.over&&!S.sent)send().catch(()=>{});else tellServer()}};
+ const unseen=!LS.get('guess-leader-how-'+id)&&(!S.on||S.over);if(unseen)how();
+ if(timed){if(!S.on){if(!unseen)intro()}else if(!S.over&&run()>=LIMIT)over();else if(S.over&&!S.sent)send().catch(()=>{});else tellServer()}};
 const label=(t,now)=>{const p=WHO[t.i],ok=has(t.i),miss=!ok&&done(t.i);t.lab.replaceChildren(ok||miss?el('strong','',p.n):el('i'),el('em','',t.txt));t.el.className='f'+(miss?' miss':'')+(now?' now':'')+(t===sel?' sel':'');t.bar.className='term'+(ok?' ok':miss?' miss':'');t.mini.className=ok?'ok':miss?'miss':'';t.el.setAttribute('aria-label',(ok||miss?p.n:L.unk)+', '+t.txt)};
 const all=now=>{TERMS.forEach(t=>label(t,now===t.i));$('n').textContent=S.found.length;$('t').textContent=face();$('end').textContent=S.over?L.again:L.end;controls()};
 const controls=()=>{if(!sel)return;const d=done(sel.i),left=TERMS.some(t=>!done(t.i));$('go').textContent=d?L.next:L.go;$('go').disabled=d&&!left;$('hint').textContent=L.hint(3-(S.hints[sel.i]||0));$('hint').hidden=d;$('rand').hidden=!left;$('q').placeholder=d?WHO[sel.i].n:L.ph(sel.txt);$('q').setAttribute('aria-label',L.ph(sel.txt));$('q').readOnly=d};
@@ -170,10 +177,12 @@ const tell=(parts,bad)=>{const m=$('msg');m.replaceChildren(...(parts[0]?[el('b'
 let last=0;setInterval(()=>{const n=performance.now(),d=n-last;last=n;if(timed){if(S.on&&!S.over){$('t').textContent=face();if(S.ms>=LIMIT)over();else if(!S.told&&Date.now()-tried>20000)tellServer()}return}if(S.over||!S.on||document.hidden||$('d').open)return;S.ms+=Math.min(d,1500);$('t').textContent=clock(S.ms)},500);
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());
 const start=()=>{if(timed&&!S.on){intro();return false}if(timed&&run()>=LIMIT){over();return false}if(!S.on){S.on=true;last=performance.now()}return true};
+// The instructions: on the first visit to each game, and from the ? button. Closing them leads on to the start of a timed game.
+const how=()=>{const [h,ok,ls]=HOW[ID];LS.set('guess-leader-how-'+ID,'1');ask(h,'',[[ok,shut,1]]);$('dp').hidden=true;$('how').replaceChildren(...ls.flatMap(([a,b])=>[el('dt','',a),el('dd','',b)]));$('how').hidden=false;$('d').addEventListener('close',()=>{if(timed&&!S.on)intro();else key()},{once:true})};$('hb').onclick=()=>how();
 // What opens before a timed game: the rules, the scores so far and the button that starts the clock.
 const intro=()=>{ask(M.h(M.min),M.p,[[M.go,()=>{shut();S=fresh();S.on=true;S.end=Date.now()+LIMIT;S.id=crypto.randomUUID();save();tellServer();all();tell([null,'']);const t=TERMS.find(t=>!done(t.i));t===sel?controls():go(t);key()},1],[M.not,()=>{shut();turn(false)}]]);board()};
 
-const ask=(h,p,bs)=>{$('dh').textContent=h;$('dp').textContent=p;$('db').replaceChildren(...bs.map(([x,f,pri])=>{const b=el('button',pri?'pri':'',x);b.onclick=()=>f(b);return b}));for(const i of['sf','sm','top','th','an'])$(i).hidden=true;if(!$('d').open)$('d').showModal()},shut=()=>$('d').close();
+const ask=(h,p,bs)=>{$('dh').textContent=h;$('dp').textContent=p;$('db').replaceChildren(...bs.map(([x,f,pri])=>{const b=el('button',pri?'pri':'',x);b.onclick=()=>f(b);return b}));for(const i of['sf','sm','top','th','an','how'])$(i).hidden=true;$('dp').hidden=false;if(!$('d').open)$('d').showModal()},shut=()=>$('d').close();
 const over=()=>{if(S.over)return;run();S.over=true;save();all();const k=S.found.length,n=WHO.length,t=clock(S.ms),c=clean();tell([`${k} / ${n}, ${t}. `,L.after]);
  ask(k===n?L.full:timed&&S.ms>=LIMIT?M.up:L.over,L.res(k,n,c,t),[[L.see,shut,1],[L.copy,b=>navigator.clipboard?.writeText(L.share(k,n,c,t)+(timed?` (${M.w}${M.m(M.min)})`:'')+(HOST?'':`\n${location.origin}${location.pathname}#${ID}${timed?'-timed':'-open'}`)).then(()=>b.textContent=L.copied,()=>b.textContent=L.nocopy)],[L.again,again]]);
  if(timed&&API){if(k){$('nm').placeholder=M.nm;$('nm').setAttribute('aria-label',M.nm);$('nm').value=LS.get('ilce-game-v1-name')||'';$('sv').textContent=M.saveIt;$('an').textContent=M.anon;$('sf').hidden=$('an').hidden=false}send().catch(()=>{}).finally(board)}};
