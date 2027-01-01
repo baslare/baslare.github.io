@@ -7,10 +7,19 @@ dragon:['....hh..hh..............','.....hhh.hhh............','.......hhghhgg...
 spider:['........................','........................','...b................b...','..bb................bb..','..b....b........b....b..','.bb...bb........bb...bb.','.b....b..bbbbbb..b....b.','.b...bb.bBBbbbbb.bb...b.','.bb..b.bBBbbbbbbb.b..bb.','..b..bbbBbbbbbbbbbb..b..','..bb..bbbbbbpbbbbb..bb..','...bb.bbbbbpppbbbb.bb...','....bbbbbbbbpbbbbbbb....','......bbbbbbbbbbbb......','..bbbbbbbbbbbbbbbbbbbb..','.bb...bbbbbbbbbbbb...bb.','.b...bbbbbbbbbbbbbb...b.','bb..bb.bbrbbbbrbb.bb..bb','b...b..bbbrbbrbbb..b...b','b..bb...brbbbbrb...bb..b','...b.....bbffbb.....b...','..bb.....b.ff.b.....bb..','..b......f....f......b..','..b..................b..'],
 morgoth:null};
 const AC={dragon:{g:'#c98a2c',G:'#e8b84a',y:'#f4dc92',h:'#7a3a1c',w:'#fff6e0',r:'#5a1a18',k:'#3a2018',e:'#ff3b1e',f:'#ff8a2a',F:'#ffd05a'},spider:{b:'#2b2536',B:'#4a4160',p:'#8f2f4a',r:'#ff5a4a',f:'#d9d2c4'}};
+// only for dragons that could fly
+const WING=['b.....b.....b.....b...b.','bb....bb...bmb...bmb.bb.','bmb...bmb..bmmb.bmmbbmb.','bmmb..bmmb.bmmmbmmmbmmb.','bmmmb.bmmmbmmmmmmmmbmb..','bmmmmbmmmmbmmmmmmmbmmb..','.bmmmbmmmmmbmmmmmbmmb...','.bmmmmbmmmmbmmmmbmmb....','.bmmmmbmmmmmbmmbmmb.....','..bmmmmbmmmmb...........','..bmmmmbmmmmm...........','..bbmmmmbmmmm...........','...b.bmmbmmm............','......bmmbmm............','.......bmbmm............','........bbm.............'];
 function figure(P){
  const g=Array.from({length:SH},()=>Array(SW).fill(null)),cx=12;
  const set=(x,y,c)=>{if(c&&x>=0&&x<SW&&y>=0&&y<SH)g[y][x]=c},rect=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,c)};
- if(ART[P.k]){const a=ART[P.k],o=SH-1-a.length;a.forEach((r,y)=>[...r].forEach((c,x)=>set(x,y+o,AC[P.k][c])))}
+ if(ART[P.k]){const a=ART[P.k],o=SH-1-a.length,q={...AC[P.k],...P.pal};a.forEach((r,y)=>[...r].forEach((c,x)=>set(x,y+o,q[c])));
+  if(P.wings)WING.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.'&&(!g[y][x]||x<12&&g[y][x]===q.h))set(x,y,c==='b'?q.h:c==='m'?q.g:dk(q.g,.3))}))}
+ else if(P.k==='balrog'){const a='#231a20',b='#3a2628',c='#15101a',f='#ff8a2a',F='#ffd05a',r='#d8402a';
+  rect(5,10,14,16,a);rect(3,12,4,10,a);rect(17,12,4,10,c);rect(6,9,12,2,b);rect(5,11,2,13,b);rect(7,24,4,6,a);rect(13,24,4,6,c);rect(6,29,6,2,c);rect(13,29,6,2,c);
+  rect(8,3,8,7,a);rect(8,3,1,6,b);for(const[x,y]of[[6,2],[5,1],[5,0],[7,3],[17,2],[18,1],[18,0],[16,3]])set(x,y,'#8a7a70');set(9,5,F);set(10,5,f);set(13,5,f);set(14,5,F);rect(10,8,4,1,f);set(11,8,F);set(12,8,F);
+  for(const[x,h]of[[8,1],[9,2],[10,3],[11,2],[12,3],[13,2],[14,1]])for(let i=0;i<h;i++)set(x,2-i,i===h-1?F:f);for(const[x,y]of[[7,10],[16,10],[6,8],[17,8],[5,9],[18,9]]){set(x,y,f);set(x,y-1,r)}
+  for(const[x,y]of[[10,13],[11,14],[11,15],[12,16],[13,15],[14,13],[9,18],[10,19],[13,19],[14,20],[8,26],[15,26]])set(x,y,r);set(11,16,f);set(12,15,f);
+  rect(20,21,2,2,a);for(let i=0;i<13;i++)set(21+(i%4>1?1:0),20-i,i%3?f:F);rect(2,21,3,2,a);for(const[x,y]of[[2,23],[1,24],[1,25],[0,26],[1,27],[2,28],[3,28],[4,27]])set(x,y,y%2?f:r)}
  else if(P.k==='morgoth'){const a='#2c2836',b='#45405a',c='#191622',f='#5d5670';
   rect(3,11,18,19,'#14111b');rect(2,16,20,14,'#1d1826');rect(7,10,10,18,a);rect(7,10,2,18,b);rect(15,10,2,18,c);rect(3,10,5,4,b);rect(16,10,5,4,a);rect(2,9,4,2,f);rect(18,9,4,2,f);set(2,8,f);set(21,8,f);rect(4,14,3,8,a);rect(17,14,3,8,c);rect(8,15,8,1,f);rect(8,20,8,2,'#6b2430');rect(11,20,2,2,'#c9a13c');rect(7,28,4,3,c);rect(13,28,4,3,c);rect(9,4,6,6,'#c9bcb8');rect(14,4,1,6,'#9d8f90');rect(8,4,1,7,'#17141d');rect(15,4,1,7,'#17141d');rect(10,6,1,1,'#ff5a2e');rect(13,6,1,1,'#ff5a2e');rect(10,5,2,1,'#3a2f36');rect(12,5,2,1,'#3a2f36');rect(10,8,4,1,'#6b4a4f');
   rect(8,2,8,2,'#6a6675');for(const x of[8,10,13,15]){set(x,1,'#8a8698');set(x,0,'#6a6675')}set(9,2,'#fff');set(12,2,'#fff');set(14,2,'#fff');set(12,3,'#bfe6ff');

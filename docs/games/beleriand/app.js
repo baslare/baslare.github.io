@@ -43,7 +43,7 @@ const{yn,ys,parse,span}=MAP,stepOf=y=>{let q=0;while(q+1<Y.length&&Y[q+1]<=y)q++
 let song='',yr=0,k=0,at=[],sel=-1,who='',ev=-1,spot=-1,hov=-1,tab='now',timer=0,comps=[],V={x:0,y:0,s:1},W=0,H=0,dpr=1,C={},boxes=[];
 const ruler=(r,y)=>{let v='';for(const[a,p]of r.o)if(a<=y)v=p;return v},sunk=()=>Y[k]>=MAP.sunk,isles=()=>Y[k]>=(MAP.risen??MAP.sunk);
 const SEAT=MAP.seat;
-function calc(){const y=Y[k];at=R.map(r=>ruler(r,y));comps=[];const seen=new Set();R.forEach((r,i)=>{if(seen.has(i)||!PE[at[i]])return;const q=[i];seen.add(i);for(const a of q)for(const b of near[a])if(!seen.has(b)&&at[b]===at[i]){seen.add(b);q.push(b)}const s=q.find(j=>R[j].id===SEAT[at[i]])??q.reduce((a,b)=>R[b].a>R[a].a?b:a);comps.push({p:at[i],l:q,s,a:q.reduce((t,j)=>t+R[j].a,0)})});
+function calc(){const y=Y[k];for(const q in MAP.names)R[IX[q]].name=ruler({o:MAP.names[q]},y);at=R.map(r=>ruler(r,y));comps=[];const seen=new Set();R.forEach((r,i)=>{if(seen.has(i)||!PE[at[i]])return;const q=[i];seen.add(i);for(const a of q)for(const b of near[a])if(!seen.has(b)&&at[b]===at[i]){seen.add(b);q.push(b)}const s=q.find(j=>R[j].id===SEAT[at[i]])??q.reduce((a,b)=>R[b].a>R[a].a?b:a);comps.push({p:at[i],l:q,s,a:q.reduce((t,j)=>t+R[j].a,0)})});
 }
 /* ---------- colours ---------- */
 const isDark=()=>D.documentElement.dataset.theme?D.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
