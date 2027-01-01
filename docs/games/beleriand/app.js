@@ -17,7 +17,7 @@ const IX=Object.fromEntries(R.map((r,i)=>[r.id,i])),near=R.map(()=>[]);for(const
 const IX2=Object.fromEntries(R.map(r=>[r.name,1]));
 const lines=Object.values(AR).map(a=>({...a,path:path(a.p)}));
 const edge=p=>{for(let i=0;i<p.length;i+=2)if(p[i]>MAP.rim[0]&&p[i]<MAP.rim[2]&&p[i+1]>MAP.rim[1]&&p[i+1]<MAP.rim[3])return false;return true};
-const river=RV.map((r,i)=>{let o=[],seg=[];const end=()=>{if(seg.length>2)o.push(...rough(seg,.7,'r'+i+o.length).slice(o.length?2:0));seg=[]};for(let j=0;j<r.length;j++){const v=r[j];if(typeof v==='number'){seg.push(v,r[++j])}else{const prev=r[j-1],l=typeof prev==='string'&&between(prev,v);if(l){end();o.push(...(o.length?l.slice(2):l))}else{seg.push(...PT[v]);end()}if(typeof r[j+1]==='number')seg=[...PT[v]]}}end();return{path:path(o),w:MAP.wide[i]||1.5}});
+const river=RV.map((r,i)=>{let o=[],seg=[];const end=()=>{if(seg.length>2)o.push(...rough(seg,.7,'r'+i+o.length).slice(o.length?2:0));seg=[]};for(let j=0;j<r.length;j++){const v=r[j];if(typeof v==='number'){seg.push(v,r[++j])}else{const prev=r[j-1],l=typeof prev==='string'&&between(prev,v);if(l){end();o.push(...(o.length?l.slice(2):l))}else{seg.push(...PT[v]);end()}if(typeof r[j+1]==='number')seg=[...PT[v]]}}end();return{p:o,path:path(o),w:MAP.wide[i]||1.5}});
 // trees and mountains are pixel stamps
 const stamp=(rows,c)=>{const k=el('canvas',{width:rows[0].length,height:rows.length}),q=k.getContext('2d');rows.forEach((r,y)=>[...r].forEach((v,x)=>{if(c[v]){q.fillStyle=c[v];q.fillRect(x,y,1,1)}}));return k};
 const MR=['.....a......','....aab.....','...aaabb....','...aacbb....','..aaccbbb...','..accccbbb..','.accccccbbb.','.cccccccdbb.','ccccccccddbb'],TR=['..aa..','.aabb.','aaabbb','abbbbc','.bbcc.','..tt..','..tt..'],PR=['..a..','..a..','.aab.','.abb.','aabbb','.abb.','abbbb','..t..'];
@@ -32,11 +32,12 @@ EM.forEach(([z,rows,...m],i)=>{const r=rng('e'+i);for(let j=2;j<m.length;j+=2){c
 EF.forEach(([n,pine,...f],i)=>{const r=rng('f'+i),p=path(f,1),X=f.filter((v,j)=>!(j%2)),Q=f.filter((v,j)=>j%2),x0=Math.min(...X),y0=Math.min(...Q),w=Math.max(...X)-x0,h=Math.max(...Q)-y0,own=[];for(let t=0;t<n*14&&own.length<n;t++){const x=x0+r()*w,y=y0+r()*h;if(g0.isPointInPath(p,x,y)&&!own.some(o=>Math.hypot(o.x-x,(o.y-y)*1.3)<11))own.push({k:pine?'p':'t',x,y,s:1.35+r()*.45})}deco.push(...own)});
 const wood=EF.map(([,,...f],i)=>path(rough([...f,f[0],f[1]],1.3,'w'+i),1));
 const gulf=rough(GULF,1.1,'gulf'),gulfIn=path(gulf,1),gulfOut=path(gulf),lhun=path(rough(LOW,.8,'lhun'));
-const east=ER.map(([w,...p],i)=>({w,path:path(rough(p,.8,'er'+i))})),rhun=path(rough([...ERH,ERH[0],ERH[1]],1,'rhun'),1),tolf=path(rough([...EI,EI[0],EI[1]],1,'tolf'),1);
+const east=ER.map(([w,...p],i)=>{p=rough(p,.8,'er'+i);return{w,p,path:path(p)}}),rhun=path(rough([...ERH,ERH[0],ERH[1]],1,'rhun'),1),tolf=path(rough([...EI,EI[0],EI[1]],1,'tolf'),1);
 deco.sort((a,b)=>a.y-b.y);for(const d of deco)d.g=g0.isPointInPath(gulfIn,d.x,d.y)||g0.isPointInPath(gulfIn,d.x,d.y-5);for(const d of deco)d.r=MAP.beyond?.(d.x,d.y)?IX.out:R.findIndex(r=>g0.isPointInPath(r.path,d.x,d.y));
 const SR=PL.map(p=>R.findIndex(r=>g0.isPointInPath(r.path,p[1],p[2])));
 const blob=(x,y,a,b,k)=>{const p=[];for(let i=0;i<=8;i++){const t=i/8*6.2832;p.push(x+Math.cos(t)*a,y+Math.sin(t)*b)}return path(rough(p,1.2,k),1)};
 const ISLE={};for(const q in MAP.isles){const[n,x,y,a,b,k]=MAP.isles[q];ISLE[q]={p:blob(x,y,a,b,k),n,x,y,big:a>40}}
+const geo=GEO.map(([n,k,v,f,h=7])=>{const p=k==='r'?river[v].p:k==='e'?east[v].p:v,x=p.filter((a,i)=>!(i%2));return{n,f,h,m:k==='m',p,dry:x.reduce((a,b)=>a+b)/x.length>900}});
 /* ---------- years ---------- */
 const Y=[...new Set([...Object.values(OW).flatMap(o=>o.map(v=>v[0])),...EV.map(e=>e[0]),LAST])].sort((a,b)=>a-b);
 const{yn,ys,parse,span}=MAP,stepOf=y=>{let q=0;while(q+1<Y.length&&Y[q+1]<=y)q++;return q};
@@ -83,9 +84,23 @@ function paint(){if(!W||!at.length)return;const s=V.s,z=s*dpr,dk_=isDark(),low=s
  // places: first beside the mark, then below and above it
  for(const o of spots){const{x,y,t,w,h,n,i}=o,on=i===spot;if(on&&t){g.fillStyle=C.ev;g.globalAlpha=.9;g.beginPath();g.arc(x,y,Math.max(w,h)*.75,0,7);g.fill();g.globalAlpha=1}if(t){g.imageSmoothingEnabled=false;g.drawImage(t,Math.round((x-w/2)*dpr)/dpr,Math.round((y-h/2)*dpr)/dpr,w,h);boxes.push([[x-Math.max(13,w/2),y-Math.max(13,h/2),x+Math.max(13,w/2),y+Math.max(13,h/2)],1e3+i])}
   if(boxes.some(([b,q])=>q<1e3&&q>=0&&R[q].name===n&&Math.hypot((b[0]+b[2])/2-x,(b[1]+b[3])/2-y)<100))continue;const f=t?13:13.5,tx=tw(n,f,400);for(const[a,b]of t?[[w/2+3+tx/2,0],[-w/2-3-tx/2,0],[0,h/2+8],[0,-h/2-8]]:[[0,0],[0,14],[0,-14]]){const bx=[x+a-tx/2-1,y+b-7,x+a+tx/2+1,y+b+7];if(bx[0]<2||bx[2]>W-2||!on&&hit(bx))continue;used.push(bx);if(on||i===hov){g.fillStyle=C.ev;g.beginPath();g.roundRect(bx[0]-3,bx[1]-3,bx[2]-bx[0]+6,20,3);g.fill();g.font=`400 ${f}px "Asap Condensed",sans-serif`;g.fillStyle=C.evon;g.fillText(n,x+a,y+b)}else txt(n,x+a,y+b,f,400,t?at[o.r]:'');boxes.push([bx,1e3+i]);break}}
+ names(hit,used,low,dk_);
  for(const o of now){const{x,y}=o,on=o.i===ev;g.strokeStyle=C.ev;g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(Math.max(o.b[0]+6,Math.min(o.b[2]-6,x)),o.b[1]>y?o.b[1]:o.b[3]);g.stroke();g.fillStyle=C.ev;g.beginPath();for(let i=0;i<10;i++){const t=-1.5708+i*.62832,q=i%2?4.2:on?12:9.5;g.lineTo(x+Math.cos(t)*q,y-8+Math.sin(t)*q)}g.closePath();g.fill();g.lineWidth=1.5;g.strokeStyle=C.evon;g.stroke();
   g.fillStyle=C.ev;g.beginPath();g.roundRect(o.b[0],o.b[1],o.b[2]-o.b[0],22,3);g.fill();g.font='500 14px "Asap Condensed",sans-serif';g.fillStyle=C.evon;g.fillText(o.e[3],(o.b[0]+o.b[2])/2,o.b[1]+11.5);boxes.unshift([o.b,-1-o.i],[[x-12,y-22,x+12,y+4],-1-o.i])}
 }
+// Names of rivers and mountains follow their line, in the free space nearest to where they should sit. If there is none, they are left out.
+function names(hit,used,low,dark){const s=V.s,f=Math.max(11,Math.min(14,10+s)),D=5;g.font=`italic 400 ${f}px "Asap Condensed",sans-serif`;g.lineWidth=2.5;const seen=[],wet=(x,y)=>{const i=R.findIndex(r=>g0.isPointInPath(r.path,x,y));return i<0||at[i]==='~'||at[i]==='i'||g0.isPointInPath(gulfIn,x,y)};
+ for(const o of geo){if(low&&!o.dry)continue;const gap=o.m?1.2:.5,ch=[...o.n],cw=ch.map(c=>g.measureText(c).width+gap),w=cw.reduce((a,b)=>a+b),n=Math.ceil(w/D);
+  // points every D pixels, then smoothed so that the letters do not wobble
+  let q=[],left=0;for(let i=2;i<o.p.length;i+=2){const ax=(o.p[i-2]-V.x)*s,ay=(o.p[i-1]-V.y)*s,bx=(o.p[i]-V.x)*s,by=(o.p[i+1]-V.y)*s,l=Math.hypot(bx-ax,by-ay);let t=left;for(;t<l;t+=D)q.push([ax+(bx-ax)*t/l,ay+(by-ay)*t/l]);left=t-l}
+  if(q.length<n+2)continue;const K=Math.min(7,q.length>>2);q=q.map((_,i)=>{const k=Math.min(K,i,q.length-1-i);let x=0,y=0;for(let j=i-k;j<=i+k;j++){x+=q[j][0];y+=q[j][1]}return[x/(2*k+1),y/(2*k+1)]});
+  const last=q.length-1-n,mid=Math.round(o.f*(q.length-1)-n/2);let put=null;
+  for(let t=0;t<=q.length/2+n&&!put;t+=3)for(const i0 of t?[mid+t,mid-t]:[Math.max(0,Math.min(last,mid))]){if(i0<0||i0>last||put)continue;const a=q[i0],b=q[i0+n];if(Math.min(a[0],b[0])<4||Math.max(a[0],b[0])>W-4||Math.min(a[1],b[1])<8||Math.max(a[1],b[1])>H-8)continue;
+   const back=b[0]<a[0]-2||Math.abs(b[0]-a[0])<=2&&b[1]>a[1],turn=Math.atan2(b[1]-a[1],b[0]-a[0]);let bad=0;const along=d=>{const e=back?i0+n-d/D:i0+d/D,i=Math.max(0,Math.min(q.length-2,Math.floor(e))),u=e-i,[x,y]=q[i],[X,Y]=q[i+1],lo=q[Math.max(0,i-2)],hi=q[Math.min(q.length-1,i+3)];let r=Math.atan2(hi[1]-lo[1],hi[0]-lo[0]);const v=Math.abs(Math.atan2(Math.sin(r-turn),Math.cos(r-turn)));if(v>.6)bad=1;if(back)r+=Math.PI;return[x+(X-x)*u,y+(Y-y)*u,r]};
+   let d=0;const L=cw.map(c=>{const v=along(d+c/2);d+=c;return v});if(bad)continue;
+   for(const off of o.m?[o.h*s+f*.6,-o.h*s-f*.6]:[-f*.72,f*.72]){const G=L.map(([x,y,r])=>[x-Math.sin(r)*off,y+Math.cos(r)*off,r]);const c=G[G.length>>1];if(!seen.some(v=>v[0]===o.n&&Math.hypot(v[1]-c[0],v[2]-c[1])<220)&&!(low&&G.some(([x,y])=>wet(V.x+x/s,V.y+y/s)))&&!G.some(([x,y])=>hit([x-f*.42,y-f*.5,x+f*.42,y+f*.5]))){put=G;break}}}
+  if(!put)continue;const c=put[put.length>>1],X=V.x+c[0]/s,Q=V.y+c[1]/s,inv=dark||PE[at[R.findIndex(r=>g0.isPointInPath(r.path,X,Q))]]?.[2]==='enemy';seen.push([o.n,c[0],c[1]]);
+  g.strokeStyle=dark?'#171a2ab0':inv?'#33263ab0':'#ffffffb0';g.fillStyle=o.m?inv?'#cfc8da':'#4d475a':inv?'#a9c4ee':'#33598c';g.globalAlpha=.85;for(const fill of[0,1])put.forEach(([x,y,r],i)=>{g.save();g.translate(x,y);g.rotate(r);fill?g.fillText(ch[i],0,0):g.strokeText(ch[i],0,0);g.restore()});g.globalAlpha=1;for(const[x,y]of put)used.push([x-f*.45,y-f*.5,x+f*.45,y+f*.5])}}
 /* ---------- view ---------- */
 let whole=false;const{WORLD,ALL,HOME,WD,SOUTH}=MAP;
 // The view stays inside WD. South of SOUTH[1] it also stays east of SOUTH[0].

@@ -19,5 +19,7 @@ const F={lor:'Lothlórien',gwn:'Woodland Realm',khd:'Moria',brn:'Brown Lands'};f
 RG.find(r=>r[0]==='gwn')[2]='Y1 GY E8 GX Y2 V7';
 const used=new Set;for(const[,,c]of RG){const n=c.split(' ');n.forEach((a,i)=>{const b=n[(i+1)%n.length];if(!LN[a+b]&&!LN[b+a])LN[a+b]=[[],.7];used.add(LN[a+b]?a+b:b+a)})}for(const k in LN)if(!used.has(k))delete LN[k];
 RV[1]=[1292,268,1310,320].map(v=>v/2).concat('D0','D1','X1','BM');RV.push(['H5','H6']);
+// the Grey Mountains are a region here, so they have a name already
+GEO.splice(GEO.findIndex(g=>g[0]==='Grey Mountains'),1);GEO.find(g=>g[0]==='Baranduin')[0]='Brandywine';GEO.push(['Harnen','r',RV.length-1,.5],['Mountains of Angmar','m',[1600,92,1690,55,1750,52,1840,80].map(v=>v/2),.5,11]);
 // Númenor cut down the great forest in the Second Age, and the Entwives' gardens burnt
 const gone=['m1','m2','e1','e2','gar','lor'];FR.splice(0,FR.length,...FR.filter(f=>!gone.includes(f[0])),['lor',14,0],['dru',7,0]);FX.dru=[1925,905,1965,895,1990,930,1950,950,1925,935].map(v=>v/2)}
