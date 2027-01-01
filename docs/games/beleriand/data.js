@@ -192,3 +192,17 @@ const GP={mor:'Morgoth',sau:'Sauron',glr:'Glaurung',ung:'Ungoliant',lor:'Lorgan'
 const GM={mag:"Maglor's Gap"};
 // one page for each event, in the order of EV
 const GE=['Darkening of Valinor','Lammoth','Kinslaying at Alqualondë','First Battle','Losgar','Dagor-nuin-Giliath','Maedhros','Helcaraxë','Fingon','Dagor Aglareb','Nargothrond','Gondolin','Glaurung','Bëor','Aredhel','Haleth','Eöl','Dagor Bragollach','Fingolfin','Tol Sirion','Lúthien','Finrod','Quest for the Silmaril','Dor Firn-i-Guinar','Nirnaeth Arnoediad','Húrin','Fall of the Falas','Amon Rûdh','Fall of Nargothrond','Túrin','Thingol','Battle of Sarn Athrad','Second Kinslaying','Maeglin','Fall of Gondolin','Third Kinslaying','Eärendil','War of Wrath','Morgoth'];
+// settings for app.js
+const MAP={first:-150,last:590,start:400,sunk:587,open:586,end:'End of the First Age',band:'Blind Guardian',songs:'Songs by Blind Guardian, Summoning and Ainur.',
+yn:y=>y<1?'Y.T. '+(1500+y):'Year '+y,ys:y=>y<1?'Y.T. '+(1500+y):''+y,hash:y=>y<1?'yt'+(1500+y):y,
+span:(a,b)=>a===b?MAP.ys(a):a<1&&b<1?'Y.T. '+(1500+a)+'–'+(1500+b):MAP.ys(a)+'–'+b,
+parse:s=>{const n=parseInt(String(s).replace(/\D+/g,''));if(isNaN(n))return null;return Math.max(-150,Math.min(590,/t/i.test(s)||n>590?Math.min(0,n-1500):Math.max(1,n)))},
+ticks:[-150,1,60,116,310,400,455,472,495,510,545,590],short:[1,116,400,472,495,545],
+// what the edge of the drawing is, which rivers are wide, where the lands to the east begin, and which trees burnt
+rim:[75,-890,4990,1940],wide:{0:3,9:2.4},beyond:(x,y)=>x>1100&&y>-60||x>1460,burnt:(id,y)=>id==='dor'&&y>=455,front:'tur',
+seat:{fgf:'hit',fgn:'hit',fin:'nar',thi:'ela',mor:'ang',amr:'eas',oro:'nar',mae:'him',cir:'fal',lor:'hit',tur:'tum',grn:'oss',den:'oss',sau:'dor'},
+isles:{dor:['Tol Fuin',560,128,74,26,'fuin'],him:['Himling',716,148,15,10,'himl'],bre:['Tol Morwen',388,238,12,8,'morw']},
+// the coast below Beleriand is invented, so the view never reaches it
+WORLD:[-60,-400,1900,972],ALL:[30,-165,1000,735],HOME:[40,-165,990,720],WD:[-420,-400,2980,1420],SOUTH:[1085,972],
+about:y=>[...(y<1?['Years of the Trees, before the first sunrise. They are longer than our years.']:[]),...(y>=587?['Beleriand has sunk. Only the east and a few islands remain, and the sea has broken through the Blue Mountains.']:[])],
+foot:'Zoom in to see more places, and click one to read about it. A fan map, drawn by Claude, an AI. Positions follow the published map in The Silmarillion, and region borders are approximate. The lands east of the Blue Mountains follow the map in The Lord of the Rings, with some guesses about how they looked before the War of Wrath. Years follow Tolkien’s late chronology as listed on Tolkien Gateway, and his own notes differ by a year or more in places. Names and “Read more” link to Tolkien Gateway, a fan encyclopedia. All names and stories belong to the Tolkien Estate.'};

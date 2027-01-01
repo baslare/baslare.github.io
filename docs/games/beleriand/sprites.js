@@ -1,4 +1,4 @@
-// Small pixel figures, 24 by 32, drawn from a short description.
+// Small pixel figures, 24 by 32, drawn from a short description. Both maps use them.
 const SW=24,SH=32;
 const mix=(a,b,t)=>{const h=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const dk=(c,t=.28)=>mix(c,'#140f22',t),lt=(c,t=.28)=>mix(c,'#fff6e0',t);
@@ -15,12 +15,19 @@ function figure(P){
   rect(3,11,18,19,'#14111b');rect(2,16,20,14,'#1d1826');rect(7,10,10,18,a);rect(7,10,2,18,b);rect(15,10,2,18,c);rect(3,10,5,4,b);rect(16,10,5,4,a);rect(2,9,4,2,f);rect(18,9,4,2,f);set(2,8,f);set(21,8,f);rect(4,14,3,8,a);rect(17,14,3,8,c);rect(8,15,8,1,f);rect(8,20,8,2,'#6b2430');rect(11,20,2,2,'#c9a13c');rect(7,28,4,3,c);rect(13,28,4,3,c);rect(9,4,6,6,'#c9bcb8');rect(14,4,1,6,'#9d8f90');rect(8,4,1,7,'#17141d');rect(15,4,1,7,'#17141d');rect(10,6,1,1,'#ff5a2e');rect(13,6,1,1,'#ff5a2e');rect(10,5,2,1,'#3a2f36');rect(12,5,2,1,'#3a2f36');rect(10,8,4,1,'#6b4a4f');
   rect(8,2,8,2,'#6a6675');for(const x of[8,10,13,15]){set(x,1,'#8a8698');set(x,0,'#6a6675')}set(9,2,'#fff');set(12,2,'#fff');set(14,2,'#fff');set(12,3,'#bfe6ff');
   rect(20,11,1,19,'#6a5a4c');rect(18,7,5,5,'#57536a');rect(18,7,5,1,'#8a86a0');rect(19,20,3,3,'#45405a')}
+ else if(P.k==='ent'){const F=P.f,b=F?'#a9743f':'#75603f',d=dk(b),l=lt(b,.22),m=F?'#c9a23c':'#7f8f5a',lf=F?'#a8b84a':'#5f8a44',L=lt(lf,.3);
+  rect(F?9:8,9,F?6:8,17,b);rect(F?9:8,9,1,17,l);rect(F?14:15,9,1,17,d);for(const[x,y,h]of[[11,17,5],[13,19,6],[10,22,3]])rect(x,y,1,h,d);
+  for(const[x,w]of[[7,4],[13,4]]){rect(x,25,w-1,5,b);rect(x+w-2,25,1,5,d);rect(x-1,29,w+1,2,d);set(x-2,30,d);set(x+w,30,d)}
+  rect(5,11,4,2,b);rect(4,12,2,7,b);rect(3,18,2,3,b);set(2,21,d);set(4,21,d);rect(15,11,4,2,d);rect(18,8,2,4,b);rect(19,5,1,4,b);set(20,4,d);set(18,5,d);
+  rect(9,12,2,2,'#f4ecc8');rect(13,12,2,2,'#f4ecc8');set(10,13,F?'#6a4a1c':'#3f7a34');set(13,13,F?'#6a4a1c':'#3f7a34');rect(11,13,2,3,l);
+  if(F){rect(11,17,2,1,'#8a4430');for(const[x,y]of[[8,5],[13,4],[16,7],[6,8]]){set(x,y,'#d8402a');set(x+1,y,'#d8402a')}}else{rect(9,16,6,4,m);rect(10,20,4,3,m);rect(11,23,2,2,m);for(const x of[9,11,13])rect(x,17,1,3,dk(m));rect(11,17,2,1,'#4a3a26')}
+  for(const[x,y,w]of[[7,7,10],[6,5,12],[7,3,9],[9,1,6],[4,7,3],[16,6,4]]){rect(x,y,w,2,lf);for(let i=x;i<x+w;i+=3)set(i,y,L);for(let i=x+1;i<x+w;i+=4)set(i,y+1,dk(lf))}if(F)for(const[x,y]of[[8,5],[13,3],[16,7],[10,7]]){rect(x,y,2,2,'#d8402a');set(x,y,'#ff8a6a')}}
  else{const sk=P.skin||'#f0c8a4',s1=dk(sk,.18),hc=P.hair,h1=dk(hc,.25),h2=lt(hc,.25),C=P.coat,c1=dk(C),c2=lt(C,.18),T=P.trim,dw=P.dwarf?5:0,top=(P.tall?4:5)+dw,N=top+8,bw=P.dwarf||P.fat?6:P.woman?4:5,F=SH-2;
   if(P.cape){for(let y=N+1;y<F-1;y++){const e=bw+1+(y-N>6?1:0)+(y-N>12?1:0);rect(cx-e,y,2*e,1,y%5===4?dk(P.cape,.15):P.cape)}}
   if(P.long){const L=P.long>1?N+8:N+4;for(let y=top+2;y<L;y++)rect(cx-5+(y>L-2?1:0),y,10-(y>L-2?2:0),1,y%3?hc:h1)}
   const hip=N+9-(P.dwarf?1:0);
   if(P.robe){for(let y=hip;y<F;y++){const e=bw-1+Math.floor((y-hip)/4);rect(cx-e,y,2*e,1,C);rect(cx+e-2,y,2,1,c1);set(cx-e+1,y,c2);rect(cx-1,y,2,1,T)}const e=bw-1+Math.floor((F-1-hip)/4);rect(cx-e,F-1,2*e,1,T)}
-  else{const p=P.armor?'#7d8496':dk(C,.45),bo='#3a2a22';for(const s of[0,1]){const x=s?cx+1:cx-4;rect(x,hip,3,F-hip,p);rect(x+2,hip,1,F-hip,dk(p));rect(x,F-3,3,3,bo);set(x,F-3,lt(bo,.2))}rect(cx-bw+1,hip,2*bw-2,2,C);rect(cx+bw-3,hip,2,2,c1)}
+  else{const p=P.armor?'#7d8496':dk(C,.45),bo=P.boot||'#3a2a22';for(const s of[0,1]){const x=s?cx+1:cx-4;rect(x,hip,3,F-hip,p);rect(x+2,hip,1,F-hip,dk(p));rect(x,F-3,3,3,bo);set(x,F-3,lt(bo,.2))}rect(cx-bw+1,hip,2*bw-2,2,C);rect(cx+bw-3,hip,2,2,c1)}
   rect(cx-bw,N+1,2*bw,hip-N-1,C);rect(cx-bw+1,N,2*bw-2,1,C);rect(cx+bw-2,N+1,2,hip-N-1,c1);rect(cx-bw+1,N+1,1,hip-N-2,c2);
   if(P.armor){rect(cx-3,N+1,6,5,'#a7afc0');rect(cx-3,N+1,2,5,'#ccd3de');rect(cx+2,N+1,1,5,'#7d8496');rect(cx-1,N+2,2,2,T);rect(cx-bw-1,N+1,3,2,'#b6bdcb');rect(cx+bw-2,N+1,3,2,'#8a91a3')}else{rect(cx-1,N,2,hip-N-1,T);rect(cx-2,N,1,1,T);rect(cx+1,N,1,1,T)}
   rect(cx-bw+1,hip-1,2*bw-2,1,dk(T,.35));set(cx,hip-1,lt(T,.4));
@@ -35,6 +42,7 @@ function figure(P){
   // headwear
   const H=P.hc,Hd=H&&dk(H),y=top-1;
   if(P.hat==='crown'){rect(cx-4,y+1,8,1,H);rect(cx+2,y+1,2,1,Hd);for(const x of[-4,-1,0,3])set(cx+x,y,H);set(cx-1,y-1,lt(H,.5));set(cx,y-1,H);set(cx,y+1,'#6fc3e8')}
+  if(P.hat==='feather'){rect(cx-6,y+1,12,1,H);rect(cx-4,y-1,8,2,H);rect(cx-3,y-2,6,1,lt(H));rect(cx-4,y,8,1,Hd);for(let i=0;i<5;i++)set(cx+3+(i>2?1:0),y-1-i,i%2?'#7fb4f0':'#4f8fe0')}
   if(P.hat==='band'){rect(cx-4,top+2,8,1,H);set(cx,top+2,'#fff')}
   if(P.hat==='leaf'){for(let x=-4;x<4;x++)set(cx+x,y+1+(x&1),x%3?H:dk(H));set(cx-4,y,H);set(cx+3,y,H);set(cx,y-1,H)}
   if(P.hat==='spikes'){rect(cx-4,y+1,8,2,H);for(const x of[-4,-2,1,3]){rect(cx+x,y-1,1,2,H);set(cx+x,y-2,lt(H))}set(cx,y+1,'#ff9a2e')}
