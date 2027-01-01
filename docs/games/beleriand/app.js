@@ -15,7 +15,7 @@ const R=RG.map(([id,name,c,at],i)=>{let p=[];if(typeof c==='string'){const n=c.s
 const IX=Object.fromEntries(R.map((r,i)=>[r.id,i])),near=R.map(()=>[]);for(const k in AR){const[a,b]=AR[k].r;if(b!==undefined){near[a].push(b);near[b].push(a)}}
 const IX2=Object.fromEntries(R.map(r=>[r.name,1]));
 const lines=Object.values(AR).map(a=>({...a,path:path(a.p)}));
-const edge=p=>{for(let i=0;i<p.length;i+=2)if(p[i]>60&&p[i]<1498&&p[i+1]>-418&&p[i+1]<998)return false;return true};
+const edge=p=>{for(let i=0;i<p.length;i+=2)if(p[i]>75&&p[i]<4990&&p[i+1]>-890&&p[i+1]<1940)return false;return true};
 const river=RV.map((r,i)=>{let o=[],seg=[];const end=()=>{if(seg.length>2)o.push(...rough(seg,.7,'r'+i+o.length).slice(o.length?2:0));seg=[]};for(let j=0;j<r.length;j++){const v=r[j];if(typeof v==='number'){seg.push(v,r[++j])}else{const prev=r[j-1],l=typeof prev==='string'&&between(prev,v);if(l){end();o.push(...(o.length?l.slice(2):l))}else{seg.push(...PT[v]);end()}if(typeof r[j+1]==='number')seg=[...PT[v]]}}end();return{path:path(o),w:i===0?3:r.includes('GF')&&r.length>5?2.4:1.5}});
 // trees and mountains are pixel stamps
 const stamp=(rows,c)=>{const k=el('canvas',{width:rows[0].length,height:rows.length}),q=k.getContext('2d');rows.forEach((r,y)=>[...r].forEach((v,x)=>{if(c[v]){q.fillStyle=c[v];q.fillRect(x,y,1,1)}}));return k};
@@ -26,7 +26,13 @@ const PC={o:'#1c1628',f:'#f4ead0',s:'#cbbb98',r:'#b5533a',b:'#4f7fb5'},PM={c:sta
 const mark=k=>({City:'c',Town:'c',Fortress:'t',Haven:'h',Grave:'g',Lake:'',Forest:''})[k]??'d',ZOOM=[,.7,1.6,2.6];
 const deco=[];MT.forEach((m,i)=>{const r=rng('m'+i);for(let j=2;j<m.length;j+=2){const[ax,ay,bx,by]=m.slice(j-2,j+2),n=Math.max(1,Math.round(Math.hypot(bx-ax,by-ay)/9));for(let q=0;q<n;q++)deco.push({k:'m',x:ax+(bx-ax)*q/n+(r()-.5)*5,y:ay+(by-ay)*q/n+(r()-.5)*5,s:.95+r()*.55})}});
 const g0=el('canvas').getContext('2d');FR.forEach(([id,n,pine])=>{const r=rng(id),p=FX[id]?path(FX[id],1):R[IX[id]].path,b=FX[id]?[0,2,4,6,8,10].reduce((b,i)=>FX[id][i]===undefined?b:[Math.min(b[0],FX[id][i]),Math.min(b[1],FX[id][i+1]),Math.max(b[2],FX[id][i]),Math.max(b[3],FX[id][i+1])],[1e9,1e9,-1e9,-1e9]):R[IX[id]].b,own=[];for(let t=0;t<4000&&own.length<n;t++){const x=b[0]+r()*(b[2]-b[0]),y=b[1]+r()*(b[3]-b[1]);if(g0.isPointInPath(p,x,y)&&g0.isPointInPath(p,x,y+5)&&!own.some(o=>Math.hypot(o.x-x,(o.y-y)*1.3)<8.5))own.push({k:pine?'p':'t',x,y,s:1+r()*.3})}deco.push(...own)});
-deco.sort((a,b)=>a.y-b.y);for(const d of deco)d.r=R.findIndex(r=>g0.isPointInPath(r.path,d.x,d.y));
+// lands to the east: several rows of peaks for a wide range, larger and looser than in Beleriand
+EM.forEach(([z,rows,...m],i)=>{const r=rng('e'+i);for(let j=2;j<m.length;j+=2){const[ax,ay,bx,by]=m.slice(j-2,j+2),l=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.round(l/(8.5*z))),nx=(by-ay)/l,ny=-(bx-ax)/l;for(let q=0;q<n;q++)for(let w=0;w<rows;w++){const o=(w-(rows-1)/2)*10*z+(r()-.5)*9*z,t=(q+r()*.7)/n;deco.push({e:1,k:'m',x:ax+(bx-ax)*t+nx*o,y:ay+(by-ay)*t+ny*o*.8,s:z*(w===0||w===rows-1&&rows>2?.75:1)*(.85+r()*.45)})}}});
+EF.forEach(([n,pine,...f],i)=>{const r=rng('f'+i),p=path(f,1),X=f.filter((v,j)=>!(j%2)),Q=f.filter((v,j)=>j%2),x0=Math.min(...X),y0=Math.min(...Q),w=Math.max(...X)-x0,h=Math.max(...Q)-y0,own=[];for(let t=0;t<n*14&&own.length<n;t++){const x=x0+r()*w,y=y0+r()*h;if(g0.isPointInPath(p,x,y)&&!own.some(o=>Math.hypot(o.x-x,(o.y-y)*1.3)<11))own.push({k:pine?'p':'t',x,y,s:1.35+r()*.45})}deco.push(...own)});
+const wood=EF.map(([,,...f],i)=>path(rough([...f,f[0],f[1]],1.3,'w'+i),1));
+const gulf=rough(GULF,1.1,'gulf'),gulfIn=path(gulf,1),gulfOut=path(gulf),lhun=path(rough(LOW,.8,'lhun'));
+const east=ER.map(([w,...p],i)=>({w,path:path(rough(p,.8,'er'+i))})),rhun=path(rough([...ERH,ERH[0],ERH[1]],1,'rhun'),1),tolf=path(rough([...EI,EI[0],EI[1]],1,'tolf'),1);
+deco.sort((a,b)=>a.y-b.y);for(const d of deco)d.g=g0.isPointInPath(gulfIn,d.x,d.y)||g0.isPointInPath(gulfIn,d.x,d.y-5);for(const d of deco)d.r=d.x>1100&&d.y>-60||d.x>1460?IX.out:R.findIndex(r=>g0.isPointInPath(r.path,d.x,d.y));
 const SR=PL.map(p=>R.findIndex(r=>g0.isPointInPath(r.path,p[1],p[2])));
 const blob=(x,y,a,b,k)=>{const p=[];for(let i=0;i<=8;i++){const t=i/8*6.2832;p.push(x+Math.cos(t)*a,y+Math.sin(t)*b)}return path(rough(p,1.2,k),1)};
 const ISLE={dor:{p:blob(560,128,74,26,'fuin'),n:'Tol Fuin',x:560,y:128},him:{p:blob(716,148,15,10,'himl'),n:'Himling',x:716,y:148},bre:{p:blob(388,238,12,8,'morw'),n:'Tol Morwen',x:388,y:238}};
@@ -49,16 +55,16 @@ function paint(){if(!W||!at.length)return;const s=V.s,z=s*dpr,dk_=isDark(),low=s
  g.setTransform(z,0,0,z,-V.x*z,-V.y*z);g.lineJoin='round';g.imageSmoothingEnabled=false;
  const coast=lines.filter(l=>l.r.length===1&&!edge(l.p)),dry=i=>at[i]!=='~'&&at[i]!=='i';
  if(!low){g.strokeStyle=C.wave;for(const w of[26,16,7]){g.globalAlpha=w===26?.35:w===16?.55:.9;g.lineWidth=w;for(const l of coast)g.stroke(l.path)}g.globalAlpha=1}
- g.fillStyle=low?C.sea:C.land;g.fillRect(402,999,3000,2000);
  R.forEach((r,i)=>{if(!dry(i)){g.fillStyle=C.wave;g.globalAlpha=.55;g.fill(r.path);g.globalAlpha=1}});
  R.forEach((r,i)=>{if(!dry(i))return;g.fillStyle=g.strokeStyle=tone(at[i]);g.lineWidth=.7;g.globalAlpha=1;g.fill(r.path);g.stroke(r.path)});
  if(low)for(const q in ISLE){g.fillStyle=C.land;g.fill(ISLE[q].p);g.strokeStyle=C.coast;g.lineWidth=1.2/s;g.stroke(ISLE[q].p)}
  if(who||sel>=0){g.fillStyle=C.bg;g.globalAlpha=.5;R.forEach((r,i)=>{if(dry(i)&&(sel>=0?i!==sel&&(!at[sel]||at[i]!==at[sel]):at[i]!==who))g.fill(r.path)});g.globalAlpha=1}
- g.strokeStyle=dk_?'#5f7fb0':'#5b82b3';g.lineCap='round';if(!low)for(const r of river){g.lineWidth=r.w/Math.max(1,Math.sqrt(s));g.stroke(r.path)}
+ g.strokeStyle=dk_?'#5f7fb0':'#5b82b3';g.lineCap='round';g.fillStyle=dk_?'#3f6147':'#a9c08c';g.globalAlpha=.42;for(const p of wood)g.fill(p);g.globalAlpha=1;for(const r of east){g.lineWidth=r.w/Math.max(.55,Math.sqrt(s));g.stroke(r.path)}if(!low){g.lineWidth=1.6/Math.max(.55,Math.sqrt(s));g.stroke(lhun)}g.fillStyle=dk_?'#1b2538':'#a9c0d8';g.fill(rhun);g.strokeStyle=C.coast;g.lineWidth=1.3/s;g.stroke(rhun);g.fillStyle=C.land;g.fill(tolf);g.stroke(tolf);g.fillStyle=dk_?'#4b689a':'#7fa3cd';for(const[x,y,a,b]of EL){g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()}g.strokeStyle=dk_?'#5f7fb0':'#5b82b3';if(!low)for(const r of river){g.lineWidth=r.w/Math.max(1,Math.sqrt(s));g.stroke(r.path)}
  if(!low){g.fillStyle=dk_?'#4b689a':'#7fa3cd';for(const[x,y,a,b]of LK){g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()}}
  for(const l of lines){if(l.r.length<2)continue;const[a,b]=l.r,A=dry(a),B=dry(b);if(!A&&!B)continue;const d=at[a]!==at[b];g.strokeStyle=A!==B?C.coast:C.bord;g.lineWidth=(d?1.5:.7)/s;g.globalAlpha=d?.85:.3;g.stroke(l.path)}g.globalAlpha=1;
  g.strokeStyle=C.coast;g.lineWidth=1.3/s;for(const l of coast)if(dry(l.r[0]))g.stroke(l.path);
- for(const d of deco){if(d.r>=0&&!dry(d.r))continue;if(low&&d.r<0)continue;const burnt=d.r>=0&&(R[d.r].id==='dor')&&Y[k]>=455,t=ST[d.k==='p'&&burnt?'b':d.k+(dk_?'d':'')],w=t.width*d.s,h=t.height*d.s;g.drawImage(t,d.x-w/2,d.y-h*.7,w,h)}
+ if(low){g.fillStyle=C.sea;g.fill(gulfIn);g.fillStyle=C.wave;g.globalAlpha=.55;g.fill(gulfIn);g.globalAlpha=1;const c=new Path2D();R.forEach((r,i)=>{if(dry(i))c.addPath(r.path)});g.save();g.clip(c);g.strokeStyle=C.coast;g.lineWidth=2/s;g.stroke(gulfOut);g.restore()}
+ const vx=V.x-20,vy=V.y-20,wx=V.x+W/s+20,wy=V.y+H/s+20;for(const d of deco){if(d.x<vx||d.x>wx||d.y<vy||d.y>wy||d.r>=0&&!dry(d.r)||low&&d.g)continue;if(low&&d.r<0)continue;const burnt=d.r>=0&&(R[d.r].id==='dor')&&Y[k]>=455,t=ST[d.k==='p'&&burnt?'b':d.k+(dk_?'d':'')],q=d.e?d.s*Math.max(1,Math.min(1.5,.52/s)):d.s,w=t.width*q,h=t.height*q;g.drawImage(t,d.x-w/2,d.y-h*.7,w,h)}
  if(sel>=0&&dry(sel)){g.lineWidth=2.6/s;g.strokeStyle=C.ink;g.stroke(R[sel].path)}
  // everything below keeps its size on screen
  g.setTransform(dpr,0,0,dpr,0,0);g.textAlign='center';g.textBaseline='middle';boxes=[];const used=[],P=(x,y)=>[(x-V.x)*s,(y-V.y)*s],hit=b=>used.some(o=>o[0]<b[2]&&o[2]>b[0]&&o[1]<b[3]&&o[3]>b[1]);
@@ -72,7 +78,7 @@ function paint(){if(!W||!at.length)return;const s=V.s,z=s*dpr,dk_=isDark(),low=s
  for(const c of [...comps].sort((a,b)=>(b.p==='tur')-(a.p==='tur')||b.a-a.a)){const r=R[c.s],[X,Q]=P(r.x,r.y);if(X<-40||Q<-60||X>W+40||Q>H+60)continue;const f=Math.max(12.5,Math.min(19,11+s*2.2)),w=tw(r.name,f)+4,h=f+2+fh;
   let ok=0;for(const[a,b]of[[0,0],[0,-.35],[0,.3],[-.5,0],[.5,0],[-.5,-.4],[.5,-.4],[0,-.7],[0,.55],[-.9,0],[.9,0]]){const x=X+a*Math.max(w,fw)*.9,y=Q-h/2+b*h,bx=[x-Math.max(w,fw*.8)/2,y,x+Math.max(w,fw*.8)/2,y+h],room=s>1.15||r.a*s*s>900;if(!room)break;if(y<2)continue;if((a||b)&&!g0.isPointInPath(r.path,V.x+x/s,V.y+(y+h*.6)/s)&&Math.abs(a)>.4)continue;if(!hit(bx)){ok=1;used.push(bx);g.imageSmoothingEnabled=false;g.fillStyle='#1c162833';g.beginPath();g.ellipse(x,y+h-px,fw*.3,px*2,0,0,7);g.fill();g.drawImage(sprite(c.p),Math.round((x-fw/2)*dpr)/dpr,Math.round((y+f+1)*dpr)/dpr,fw,fh);txt(r.name,x,y+f/2,f,500,c.p);boxes.push([bx,c.s]);done.add(c.s);break}}}
  // the other names
- R.map((r,i)=>i).filter(i=>!done.has(i)).sort((a,b)=>R[b].a-R[a].a).forEach(i=>{const r=R[i];if(at[i]==='~'||at[i]==='i')return;const[X,Q]=P(r.x,r.y),f=Math.max(11.5,Math.min(17,9.5+s*2)),w=tw(r.name,f)+2;if(w>(r.b[2]-r.b[0])*s*1.25||X<0||Q<0||X>W||Q>H)return;for(const d of[0,f,-f,2*f,-2*f]){const b=[X-w/2,Q+d-f/2,X+w/2,Q+d+f/2];if(!hit(b)){used.push(b);g.globalAlpha=.9;txt(r.name,X,Q+d,f,500,at[i]);g.globalAlpha=1;break}}});
+ R.map((r,i)=>i).filter(i=>R[i].name&&!done.has(i)).sort((a,b)=>R[b].a-R[a].a).forEach(i=>{const r=R[i];if(at[i]==='~'||at[i]==='i')return;const[X,Q]=P(r.x,r.y),f=Math.max(11.5,Math.min(17,9.5+s*2)),w=tw(r.name,f)+2;if(w>(r.b[2]-r.b[0])*s*1.25||X<0||Q<0||X>W||Q>H)return;for(const d of[0,f,-f,2*f,-2*f]){const b=[X-w/2,Q+d-f/2,X+w/2,Q+d+f/2];if(!hit(b)){used.push(b);g.globalAlpha=.9;txt(r.name,X,Q+d,f,500,at[i]);g.globalAlpha=1;break}}});
  if(low)for(const q in ISLE){const i=ISLE[q],[x,y]=P(i.x,i.y);txt(i.n,x,y+(q==='dor'?0:20),14)}
  // places: first beside the mark, then below and above it
  for(const o of spots){const{x,y,t,w,h,n,i}=o,on=i===spot;if(on&&t){g.fillStyle=C.ev;g.globalAlpha=.9;g.beginPath();g.arc(x,y,Math.max(w,h)*.75,0,7);g.fill();g.globalAlpha=1}if(t){g.imageSmoothingEnabled=false;g.drawImage(t,Math.round((x-w/2)*dpr)/dpr,Math.round((y-h/2)*dpr)/dpr,w,h);boxes.push([[x-Math.max(13,w/2),y-Math.max(13,h/2),x+Math.max(13,w/2),y+Math.max(13,h/2)],1e3+i])}
@@ -81,11 +87,12 @@ function paint(){if(!W||!at.length)return;const s=V.s,z=s*dpr,dk_=isDark(),low=s
   g.fillStyle=C.ev;g.beginPath();g.roundRect(o.b[0],o.b[1],o.b[2]-o.b[0],22,3);g.fill();g.font='500 14px "Asap Condensed",sans-serif';g.fillStyle=C.evon;g.fillText(o.e[3],(o.b[0]+o.b[2])/2,o.b[1]+11.5);boxes.unshift([o.b,-1-o.i],[[x-12,y-22,x+12,y+4],-1-o.i])}
 }
 /* ---------- view ---------- */
-const ALL=[30,-165,1000,735],HOME=[40,-165,990,720];
-const clamp=()=>{const lo=Math.min(W/1010,H/930)*.8;V.s=Math.max(lo,Math.min(7,V.s));V.x=Math.max(-W/V.s*.5,Math.min(1010-W/V.s*.5,V.x));V.y=Math.max(-190-H/V.s*.5,Math.min(740-H/V.s*.5,V.y))};
+let whole=false;const WORLD=[-60,-400,1900,972],ALL=[30,-165,1000,735],HOME=[40,-165,990,720];
+// SOUTH: the coast below Beleriand is invented, so the view never reaches it. South of this line it stays east of the Blue Mountains.
+const WD=[-420,-400,2980,1420],SOUTH=[1085,972],low_=()=>Math.max(W/(WD[2]-WD[0]),H/(SOUTH[1]-WD[1])),clamp=()=>{V.s=Math.max(low_(),Math.min(7,V.s));V.x=Math.max(WD[0],Math.min(WD[2]-W/V.s,V.x));V.y=Math.max(WD[1],Math.min(WD[3]-H/V.s,V.y));const up=V.y+H/V.s-SOUTH[1],right=SOUTH[0]-V.x;if(up>0&&right>0)if(right<up&&SOUTH[0]+W/V.s<=WD[2])V.x=SOUTH[0];else V.y-=up};
 function fit(b){V.s=Math.min(W/(b[2]-b[0]),H/(b[3]-b[1]));V.x=(b[0]+b[2])/2-W/V.s/2;V.y=(b[1]+b[3])/2-H/V.s/2;clamp();draw()}
-function zoom(f,x=W/2,y=H/2){const a=V.x+x/V.s,b=V.y+y/V.s;V.s*=f;V.s=Math.max(Math.min(W/1010,H/930)*.8,Math.min(7,V.s));V.x=a-x/V.s;V.y=b-y/V.s;clamp();draw()}
-const pick=(x,y)=>{const b=boxes.find(([b])=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]);if(b)return b[1];const X=V.x+x/V.s,Q=V.y+y/V.s;g.setTransform(1,0,0,1,0,0);const i=R.findIndex(r=>g.isPointInPath(r.path,X,Q));return i<0||at[i]==='~'||at[i]==='i'?null:i};
+function zoom(f,x=W/2,y=H/2){const a=V.x+x/V.s,b=V.y+y/V.s;V.s*=f;V.s=Math.max(low_(),Math.min(7,V.s));V.x=a-x/V.s;V.y=b-y/V.s;clamp();draw()}
+const pick=(x,y)=>{const b=boxes.find(([b])=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]);if(b)return b[1];const X=V.x+x/V.s,Q=V.y+y/V.s;g.setTransform(1,0,0,1,0,0);const i=R.findIndex(r=>g.isPointInPath(r.path,X,Q));return i<0||!R[i].name||at[i]==='~'||at[i]==='i'?null:i};
 /* ---------- year bar ---------- */
 function go(q,y){k=Math.max(0,Math.min(Y.length-1,q));y??=Y[k];yr=y;calc();if(ev>=0&&EV[ev][0]!==Y[k])ev=-1;if(who&&!at.includes(who))who='';$('sl').value=k;$('yr').value=ys(y);$('span').textContent=k+1===Y.length?'End of the First Age':'Next change: '+ys(Y[k+1]);$('sl').setAttribute('aria-valuetext',yn(y));$('pv').disabled=!k;$('nx').disabled=k===Y.length-1;side();draw();try{history.replaceState(0,'','#'+(y<1?'yt'+(1500+y):y))}catch{}}
 const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='Play'};
@@ -118,10 +125,10 @@ function side(){const a=$('side'),key=tab+sel+'.'+spot+who+(tab==='now'?yr:''),k
   o.push(el('h3',{textContent:'Who ruled here'}));r.o.forEach(([s,q],i)=>{const e=i+1<r.o.length?r.o[i+1][0]-1:LAST;o.push(row(q,title(q),why(r,s)||(PE[q]?GR[PE[q][2]][0]:''),span(s,e),()=>{stop();go(stepOf(s))},y>=s&&y<=e))});o.push(back())}
  else if(who){o.push(el('div',{className:'who'},copy(who),el('div',{},named(who),el('p',{textContent:GR[PE[who][2]][0]}))),el('p',{textContent:PE[who][1]}),el('h3',{textContent:'Lands over time'}));
   R.flatMap(r=>r.o.map(([s,q],j)=>({r,s,q,e:j+1<r.o.length?r.o[j+1][0]-1:LAST}))).filter(v=>v.q===who).sort((a,b)=>a.s-b.s).forEach(({r,s,e})=>o.push(row(who,r.name,why(r,s),span(s,e),()=>{stop();go(stepOf(s))},y>=s&&y<=e)));o.push(back())}
- else{o.push(el('h2',{textContent:yn(yr)}));if(y<1)o.push(el('p',{textContent:'Years of the Trees, before the first sunrise. They are longer than our years.'}));if(sunk())o.push(el('p',{textContent:'Beleriand has sunk. Only the east and a few islands remain.'}));
+ else{o.push(el('h2',{textContent:yn(yr)}));if(y<1)o.push(el('p',{textContent:'Years of the Trees, before the first sunrise. They are longer than our years.'}));if(sunk())o.push(el('p',{textContent:'Beleriand has sunk. Only the east and a few islands remain, and the sea has broken through the Blue Mountains.'}));
   const n=EV.map((e,i)=>i).filter(i=>EV[i][0]===y);if(n.length){o.push(el('h3',{textContent:y===yr?'What happened':'Latest event'}));n.forEach(i=>o.push(card(i)))}
   const m=new Map();for(const c of comps)m.set(c.p,(m.get(c.p)||[]).concat(c.l.map(i=>R[i])));o.push(el('h3',{textContent:'Rulers'}));for(const[p,l]of[...m].sort((a,b)=>b[1].reduce((t,r)=>t+r.a,0)-a[1].reduce((t,r)=>t+r.a,0))){l.sort((a,b)=>b.a-a.a);o.push(row(p,PE[p][0],l.slice(0,3).map(r=>r.name).join(', ')+(l.length>3?` and ${l.length-3} more`:''),'',()=>pickWho(p)))}}
- o.push(el('p',{className:'src',textContent:'Zoom in to see more places, and click one to read about it. A fan map, drawn by Claude, an AI. Positions follow the published map in The Silmarillion, and region borders are approximate. Years follow Tolkien’s late chronology as listed on Tolkien Gateway, and his own notes differ by a year or more in places. Names and “Read more” link to Tolkien Gateway, a fan encyclopedia. All names and stories belong to the Tolkien Estate.'}));a.replaceChildren(...o);a.dataset.key=key;a.scrollTop=keep}
+ o.push(el('p',{className:'src',textContent:'Zoom in to see more places, and click one to read about it. A fan map, drawn by Claude, an AI. Positions follow the published map in The Silmarillion, and region borders are approximate. The lands east of the Blue Mountains follow the map in The Lord of the Rings, with some guesses about how they looked before the War of Wrath. Years follow Tolkien’s late chronology as listed on Tolkien Gateway, and his own notes differ by a year or more in places. Names and “Read more” link to Tolkien Gateway, a fan encyclopedia. All names and stories belong to the Tolkien Estate.'}));a.replaceChildren(...o);a.dataset.key=key;a.scrollTop=keep}
 const back=()=>el('button',{textContent:'Show all rulers',onclick(){sel=spot=-1;who='';side();draw()}});
 /* ---------- pointer ---------- */
 const pts=new Map();let moved=0,pinch=0;
@@ -132,7 +139,7 @@ cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p){if(e.pointerType==='mou
 cv.onpointerup=cv.onpointercancel=e=>{const tap=pts.size===1&&moved<=5&&e.type==='pointerup';pts.delete(e.pointerId);pinch=0;if(!tap)return;stop();const i=pick(e.offsetX,e.offsetY);tab='now';who='';if(i!==null&&i<0){ev=-1-i;sel=spot=-1}else if(i>=1e3){ev=sel=-1;spot=i-1e3}else{ev=spot=-1;sel=i===null||i===sel?-1:i}side();$('side').scrollTop=0;draw()};
 cv.onpointerleave=()=>{$('tip').hidden=true;if(hov>=0){hov=-1;draw()}};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),e.offsetX,e.offsetY)},{passive:false});
-$('zi').onclick=()=>zoom(1.5);$('zo').onclick=()=>zoom(1/1.5);$('zr').onclick=()=>fit(ALL);
+$('zi').onclick=()=>zoom(1.5);$('zo').onclick=()=>zoom(1/1.5);$('zr').onclick=()=>fit((whole=!whole)?WORLD:ALL);
 $('dark').onclick=()=>{D.documentElement.dataset.theme=isDark()?'light':'dark';if(SITE)try{localStorage.setItem(SITE+'-dark',isDark()?'1':'0')}catch{}};$('home').hidden=!SITE;
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowRight')$('nx').click();if(e.key==='ArrowLeft')$('pv').click();if(e.key===' '&&e.target===D.body){e.preventDefault();$('play').click()}});
 new MutationObserver(()=>{$('dark').ariaChecked=String(isDark());colours()}).observe(D.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',colours);
