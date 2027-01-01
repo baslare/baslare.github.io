@@ -26,7 +26,7 @@ de:{who:DE,step:10,lang:'de',h1:'Wer regierte da im Kanzleramt?',ph:t=>`Wer ist 
 
 // The timed games: minutes for each (keep in step with worker/games.mjs) and their texts.
 const TIMED={
-us:{min:5,k:'LU',m:n=>`${n} min`,w:'Timed,\u00a0',h:n=>`As many presidents as you can in ${n} minutes`,p:'Press Start to begin. The clock keeps running until the time is up, even if you close the page.',go:'Start',free:'Open-ended',not:'Play open-ended',up:'Time’s up!',wait:'Press Start to begin.',
+us:{min:5,k:'LU',m:n=>`${n} min`,w:'Timed,\u00a0',h:n=>`As many presidents as you can in ${n} minutes`,p:'Press Start to begin. The clock keeps running until the time is up, even if you close the page.',go:'Start',free:'Untimed',not:'Play untimed',up:'Time’s up!',wait:'Press Start to begin.',
  nm:'Your name',saveIt:'Save',saved:n=>`Saved. Your rank: ${n}`,heldS:'Saved. Your score will show in the list after it has been checked.',failS:'Could not save. Try again in a moment.',noH:'no hints',anon:'Finished games are added to the statistics without a name.',board:'Highscores'},
 tr:{min:2,k:'LT',m:n=>`${n} dk`,w:'Süreli,\u00a0',h:n=>`${n} dakikada bulabildiğin kadar cumhurbaşkanı`,p:'Başla\'ya basınca süre işlemeye başlar. Sayfayı kapatsan da süre durmaz.',go:'Başla',free:'Süresiz',not:'Süresiz oyna',up:'Süre doldu!',wait:'Başlamak için Başla\'ya bas.',
  nm:'Adın',saveIt:'Kaydet',saved:n=>`Kaydedildi. Sıran: ${n}`,heldS:'Kaydedildi. Skorun kontrol edildikten sonra listede görünecek.',failS:'Kaydedilemedi. Biraz sonra tekrar dene.',noH:'ipucusuz',anon:'Biten oyunlar isimsiz olarak istatistiğe eklenir.',board:'Skor tablosu'},
