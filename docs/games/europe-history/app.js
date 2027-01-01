@@ -12,10 +12,14 @@ const cv=$('cv'),g=cv.getContext('2d');
 const thin=(a,t)=>{const n=a.length,o=[a[0],a[1]];let x=a[0],y=a[1];for(let i=2;i<n-2;i+=2)if(Math.hypot(a[i]-x,a[i+1]-y)>=t){x=a[i];y=a[i+1];o.push(x,y)}o.push(a[n-2],a[n-1]);return o};
 function ring(p,l,r){let first=true;for(const j of r){const a=l[j<0?~j:j],n=a.length/2;for(let q=first?0:1;q<n;q++){const w=2*(j<0?n-1-q:q);first&&!q?p.moveTo(a[w],a[w+1]):p.lineTo(a[w],a[w+1])}first=false}p.closePath()}
 const line=(p,a)=>{p.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)p.lineTo(a[i],a[i+1])};
+// Divides one district (Berlin) along a line: cuts its outer border where the line ends, adds the line, and puts a second district at the end of the list.
+function split(d,p){if(!p)return;const all=f=>{for(const u of d.units)u[7]=u[7].map(y=>y.map(f));d.ctx=d.ctx.map(y=>y.map(f))};
+ for(const [j,q] of p.cuts){const a=d.arcs[j],n=d.arcs.length;let x=0,y=0;for(let i=0;i<=q;i++){x+=a[2*i];y+=a[2*i+1]}d.arcs.push([x,y,...a.slice(2*q+2)]);d.arcs[j]=a.slice(0,2*q+2);all(r=>r.flatMap(v=>v===j?[j,n]:v===~j?[~n,~j]:[v]))}
+ d.arcs.push(p.wall);const b=d.units[p.u];p.parts.forEach(([nm,a,g],i)=>{const u=[b[0]+i,b[1],b[2],...nm,a,[[g]],1];if(i)d.units.push(u);else d.units[p.u]=u})}
 function decode(d){
  const [sx,sy,tx,ty]=d.t,dec=a=>{const o=new Float64Array(a.length);let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o[i]=(x*sx+tx)/1000;o[i+1]=-(y*sy+ty)/1000}return o};
  A=d.arcs.map(dec);LV=TOL.map(t=>t?A.map(a=>thin(a,t)):A);aL=new Int32Array(A.length).fill(-1);aR=new Int32Array(A.length).fill(-1);
- U=d.units.map((r,i)=>{const u={c:r[1],nms:[r[3],r[4],r[5]],a:r[6],g:r[7],b:[1e9,1e9,-1e9,-1e9]};let best=-1;
+ U=d.units.map((r,i)=>{const u={c:r[1],nms:[r[3],r[4],r[5]],part:r[8],a:r[6],g:r[7],b:[1e9,1e9,-1e9,-1e9]};let best=-1;
   for(const poly of u.g)poly.forEach((rg,h)=>{let s=0,cx=0,cy=0,fx,fy,px,py;for(const j of rg){const m=j<0?~j:j,a=A[m];if(aL[m]<0)aL[m]=i;else if(aL[m]!==i)aR[m]=i;const n=a.length/2;
     for(let q=0;q<n;q++){const w=2*(j<0?n-1-q:q),x=a[w],y=a[w+1];u.b=[Math.min(u.b[0],x),Math.min(u.b[1],y),Math.max(u.b[2],x),Math.max(u.b[3],y)];
      if(fx===undefined){fx=x;fy=y}else{const c=(px-fx)*(y-fy)-(x-fx)*(py-fy);s+=c;cx+=c*(px+x-2*fx);cy+=c*(py+y-2*fy)}px=x;py=y}}
@@ -26,7 +30,7 @@ function decode(d){
  adj=U.map(()=>[]);for(let i=0;i<A.length;i++)if(aR[i]>=0){adj[aL[i]].push(aR[i]);adj[aR[i]].push(aL[i])}
 }
 // state of every district at step k
-const uname=u=>(lang==='tr'&&u.nms[2])||u.nms[1]||u.nms[0];
+const uname=u=>(lang==='tr'&&u.nms[2])||(lang==='de'&&/^(DE|AT|CH|LI)$/.test(u.c)&&u.nms[0])||u.nms[1]||u.nms[0];
 const stateAt=(i,q)=>{const t=H.t[H.u[i]];let v=0;for(let j=0;j<t.length&&t[j]<=q;j+=2)v=t[j+1];return v};
 function calc(){at=U.map((_,i)=>stateAt(i,k));comps=new Map();const seen=new Uint8Array(U.length);
  for(let i=0;i<U.length;i++)if(at[i]&&!seen[i]){const q=[i],v=at[i];let a=0,x=0,y=0;seen[i]=1;for(let h=0;h<q.length;h++){const n=q[h],u=U[n];a+=u.a;x+=u.a*u.x;y+=u.a*u.y;for(const m of adj[n])if(!seen[m]&&at[m]===v){seen[m]=1;q.push(m)}}
@@ -63,10 +67,10 @@ $('yr').onfocus=()=>{stop();$('yr').select()};$('yr').onchange=()=>{const y=Math
 /* ---------- panel ---------- */
 const row=(v,txt,sm,fn,on)=>{const i=el('i');i.style.background=cols.s?cols.s[v]:'';return el('button',{className:'li'+(on?' on':''),onclick:fn},i,el('span',{textContent:txt}),el('small',{textContent:sm}))};
 const km=a=>(+a.toPrecision(3)).toLocaleString(lang)+' km²',nameOf=v=>v?S[v][{en:0,de:3,tr:4}[lang]]:X.none;
-const focusState=v=>{stop();sel=sel===v?-1:v;unit=-1;side();draw();if(sel>0){const b=comps.get(v).b,x=(comps.get(v).x-V.x)*V.s,y=(comps.get(v).y-V.y)*V.s;if(x<0||y<0||x>W||y>HH)fit([b[0]-150,b[1]-150,b[2]+150,b[3]+150])}};
+const focusState=v=>{stop();sel=sel===v?-1:v;unit=-1;side();draw();if(sel>0){const b=comps.get(v).b,x=(comps.get(v).x-V.x)*V.s,y=(comps.get(v).y-V.y)*V.s;const m=Math.max(b[2]-b[0],b[3]-b[1]);if(x<0||y<0||x>W||y>HH||m*V.s<40){const g=Math.min(150,m*2);fit([b[0]-g,b[1]-g,b[2]+g,b[3]+g])}}};
 let life;
 function side(){const a=$('side'),keep=a.scrollTop,o=[];
- if(unit>=0){const u=U[unit],t=H.t[H.u[unit]],v=at[unit];o.push(el('h2',{textContent:nameOf(v)}),el('p',{textContent:(v?X.held:(a,y)=>a+', '+y)(uname(u)+(uname(u)!==u.nms[0]?' ('+u.nms[0]+')':''),$('yr').value)}));info(o,v);o.push(el('h3',{textContent:X.who}));
+ if(unit>=0){const u=U[unit],t=H.t[H.u[unit]],v=at[unit];o.push(el('h2',{textContent:nameOf(v)}),el('p',{textContent:(v?X.held:(a,y)=>a+', '+y)(uname(u)+(uname(u)!==u.nms[0]&&!u.part?' ('+u.nms[0]+')':''),$('yr').value)}));info(o,v);o.push(el('h3',{textContent:X.who}));
   for(let j=0;j<t.length;j+=2){const s=t[j],e=j+2<t.length?Y[t[j+2]]-1:2024;o.push(row(t[j+1],nameOf(t[j+1]),sp(Y[s],e),()=>{stop();go(s)},k>=s&&Y[k]<=e))}o.push(back())}
  else if(sel>0){o.push(el('h2',{textContent:nameOf(sel)}));info(o,sel);o.push(back())}
  else{const l=[...comps].sort((a,b)=>b[1].a-a[1].a);o.push(el('h2',{textContent:X.year($('yr').value)}),el('p',{textContent:X.n(l.length)}));for(const [v,c] of l)o.push(row(v,nameOf(v),km(c.a),()=>focusState(v)))}
@@ -92,7 +96,7 @@ function words(){X=TX[lang];D.documentElement.lang=lang;D.title=$('h').textConte
 $('lang').onchange=()=>{lang=$('lang').value;if(SITE)try{localStorage.setItem(SITE+'-lang',lang)}catch{}words();if(at)go(k,$('yr').value)};if(SITE)$('home').hidden=false;words();
 function size(){const r=$('map').getBoundingClientRect(),first=!W,cx=V.x+W/V.s/2,cy=V.y+HH/V.s/2;W=r.width;HH=r.height;dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=HH*dpr;if(first)fit(HOME);else{V.x=cx-W/V.s/2;V.y=cy-HH/V.s/2;paint()}}
 (async()=>{try{const [e,h]=await Promise.all([SITE?'../europe-regions/data/europe.json':'data/europe.json','data/history.json'].map(n=>fetch(n).then(r=>{if(!r.ok)throw r.status;return r.json()})));
- H=h;Y=h.y;S=h.s;let c;H.t=h.t.map(t=>{c=0;return t.map((v,i)=>i%2?v:c+=v)});decode(e);
+ H=h;Y=h.y;S=h.s;let c;H.t=h.t.map(t=>{c=0;return t.map((v,i)=>i%2?v:c+=v)});split(e,h.split);decode(e);
  life=S.map(()=>[1e9,-1]);for(const t of H.t)for(let j=0;j<t.length;j+=2){const L=life[t[j+1]];L[0]=Math.min(L[0],t[j]);L[1]=Math.max(L[1],j+2<t.length?t[j+2]-1:Y.length-1)}
  $('sl').max=Y.length-1;for(const y of[1,400,500,700,900,1000,1200,1400,1500,1600,1700,1800,1850,1900,1945,2024]){const q=stepOf(y);$('tk').append(el('button',{textContent:y,className:[400,700,900,1200,1400,1600,1700,1850,1945].includes(y)?'m':'',style:`left:${100*q/(Y.length-1)}%`,onclick(){stop();go(q,y)}}))}
  const y=Math.max(1,Math.min(2024,parseInt(location.hash.slice(1))||117));colours();go(stepOf(y),y);new ResizeObserver(size).observe($('map'));$('load').remove();D.fonts?.ready.then(draw);
