@@ -26,11 +26,11 @@ de:{who:DE,step:10,lang:'de',h1:'Wer regierte da im Kanzleramt?',ph:t=>`Wer ist 
 
 // The timed games: minutes for each (keep in step with worker/games.mjs) and their texts.
 const TIMED={
-us:{min:5,k:'LU',m:n=>`${n} min`,w:'Timed, ',h:n=>`As many presidents as you can in ${n} minutes`,p:'Press Start to begin. The clock keeps running until the time is up, even if you close the page.',go:'Start',not:'Not now',up:'Time’s up!',wait:'Press Start to begin.',
+us:{min:5,k:'LU',m:n=>`${n} min`,w:'Timed,\u00a0',h:n=>`As many presidents as you can in ${n} minutes`,p:'Press Start to begin. The clock keeps running until the time is up, even if you close the page.',go:'Start',free:'Open-ended',not:'Play open-ended',up:'Time’s up!',wait:'Press Start to begin.',
  nm:'Your name',saveIt:'Save',saved:n=>`Saved. Your rank: ${n}`,heldS:'Saved. Your score will show in the list after it has been checked.',failS:'Could not save. Try again in a moment.',noH:'no hints',anon:'Finished games are added to the statistics without a name.',board:'Highscores'},
-tr:{min:2,k:'LT',m:n=>`${n} dk`,w:'Süreli, ',h:n=>`${n} dakikada bulabildiğin kadar cumhurbaşkanı`,p:'Başla\'ya basınca süre işlemeye başlar. Sayfayı kapatsan da süre durmaz.',go:'Başla',not:'Şimdi değil',up:'Süre doldu!',wait:'Başlamak için Başla\'ya bas.',
+tr:{min:2,k:'LT',m:n=>`${n} dk`,w:'Süreli,\u00a0',h:n=>`${n} dakikada bulabildiğin kadar cumhurbaşkanı`,p:'Başla\'ya basınca süre işlemeye başlar. Sayfayı kapatsan da süre durmaz.',go:'Başla',free:'Süresiz',not:'Süresiz oyna',up:'Süre doldu!',wait:'Başlamak için Başla\'ya bas.',
  nm:'Adın',saveIt:'Kaydet',saved:n=>`Kaydedildi. Sıran: ${n}`,heldS:'Kaydedildi. Skorun kontrol edildikten sonra listede görünecek.',failS:'Kaydedilemedi. Biraz sonra tekrar dene.',noH:'ipucusuz',anon:'Biten oyunlar isimsiz olarak istatistiğe eklenir.',board:'Skor tablosu'},
-de:{min:2,k:'LD',m:n=>`${n} Min.`,w:'Auf Zeit, ',h:n=>`So viele wie möglich in ${n} Minuten`,p:'Mit Start geht es los. Die Uhr läuft, bis die Zeit um ist, auch wenn du die Seite schließt.',go:'Start',not:'Nicht jetzt',up:'Die Zeit ist um!',wait:'Mit Start geht es los.',
+de:{min:2,k:'LD',m:n=>`${n} Min.`,w:'Auf Zeit,\u00a0',h:n=>`So viele wie möglich in ${n} Minuten`,p:'Mit Start geht es los. Die Uhr läuft, bis die Zeit um ist, auch wenn du die Seite schließt.',go:'Start',free:'Ohne Limit',not:'Ohne Zeitlimit spielen',up:'Die Zeit ist um!',wait:'Mit Start geht es los.',
  nm:'Dein Name',saveIt:'Speichern',saved:n=>`Gespeichert. Dein Platz: ${n}`,heldS:'Gespeichert. Dein Ergebnis erscheint nach einer Prüfung in der Liste.',failS:'Speichern hat nicht geklappt. Versuch es gleich noch einmal.',noH:'ohne Tipp',anon:'Beendete Spiele zählen ohne Namen in der Statistik.',board:'Bestenliste'}};
 
 // Time runs in fractional years.
@@ -48,7 +48,8 @@ const clean=()=>S.found.filter(i=>!S.tries[i]&&!S.hints[i]).length;
 
 // The timed game runs to a moment in time, S.end, so closing the page does not stop it.
 const run=()=>{if(timed&&S.on&&!S.over)S.ms=Math.max(0,Math.min(LIMIT,LIMIT-S.end+Date.now()));return S.ms},face=()=>clock(timed&&!S.over?Math.ceil((LIMIT-run())/1000)*1000:S.ms);
-const going=id=>{try{const o=JSON.parse(LS.get(KEY(id,true)));return !!o.on&&!o.over}catch{return false}};
+// The timed game comes first, unless the other one was picked last or is not finished yet.
+const first=id=>{const v=LS.get('guess-leader-pick');if(v)return v!=='open';try{const o=JSON.parse(LS.get(KEY(id,false)));return !o?.on||!!o.over}catch{return true}};
 
 // The score server, for the timed games. It is told when one starts, so that it can check the time, and gets every finished one.
 const API=location.hostname==='localhost'?'http://localhost:8787':['blog.baslare.net','baslare.github.io'].includes(location.hostname)?'https://ilce-scores.baslare.workers.dev':'';
@@ -60,10 +61,10 @@ const list=top=>{$('top').replaceChildren(...top.map((g,i)=>{const li=el('li',g.
 const board=async()=>{if(!API)return;const h=$('dh').textContent;try{const r=await fetch(`${API}/games?game=${GID()}`);if(!r.ok)return;const {top}=await r.json();if($('d').open&&$('dh').textContent===h)list(top)}catch{}};
 
 const arrow=el('div');arrow.id='arrow';let moved=false;
-const open=(id,tm=going(id))=>{
+const open=(id,tm=first(id))=>{
  if(ID)save();ID=id;timed=tm;M=TIMED[id];LIMIT=M.min*60000;L=SETS[id];WHO=L.who;load();document.documentElement.lang=L.lang;LS.set('guess-leader-set',id);
  for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===id);
- {const w=el('span','wide',M.w);$('tm').replaceChildren(w,M.m(M.min));$('tm').setAttribute('aria-pressed',timed);$('tm').setAttribute('aria-label',M.w+M.m(M.min))}
+ {const [w,x]=$('tm').querySelectorAll('span');w.textContent=M.w;x.textContent=M.m(M.min);$('op').textContent=M.free;$('tm').setAttribute('aria-pressed',timed);$('op').setAttribute('aria-pressed',!timed)}
  $('h1').textContent=L.h1;$('N').textContent=WHO.length;$('go').textContent=L.go;$('rand').textContent=L.rand;$('pv').setAttribute('aria-label',L.prev);$('nx').setAttribute('aria-label',L.nxt);$('r').setAttribute('aria-label',L.move);
  TERMS=WHO.flatMap((p,i)=>p.t.map(([no,a,b])=>({i,no,a:yf(a),b:yf(b),txt:b?(a.slice(0,4)===b.slice(0,4)?a.slice(0,4):a.slice(0,4)+'–'+b.slice(0,4)):L.since(a.slice(0,4))}))).sort((x,y)=>x.no-y.no);
  for(const t of TERMS)t.m=(t.a+t.b)/2;Y0=TERMS[0].a-.6;Y1=yf(null)+.6;SPAN=Y1-Y0;
@@ -167,15 +168,15 @@ let last=0;setInterval(()=>{const n=performance.now(),d=n-last;last=n;if(timed){
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());
 const start=()=>{if(timed&&!S.on){intro();return false}if(timed&&run()>=LIMIT){over();return false}if(!S.on){S.on=true;last=performance.now()}return true};
 // What opens before a timed game: the rules, the scores so far and the button that starts the clock.
-const intro=()=>{ask(M.h(M.min),M.p,[[M.go,()=>{shut();S=fresh();S.on=true;S.end=Date.now()+LIMIT;S.id=crypto.randomUUID();save();tellServer();all();tell([null,'']);const t=TERMS.find(t=>!done(t.i));t===sel?controls():go(t);key()},1],[M.not,()=>{shut();if(!S.on)open(ID,false)}]]);board()};
+const intro=()=>{ask(M.h(M.min),M.p,[[M.go,()=>{shut();S=fresh();S.on=true;S.end=Date.now()+LIMIT;S.id=crypto.randomUUID();save();tellServer();all();tell([null,'']);const t=TERMS.find(t=>!done(t.i));t===sel?controls():go(t);key()},1],[M.not,()=>{shut();turn(false)}]]);board()};
 
 const ask=(h,p,bs)=>{$('dh').textContent=h;$('dp').textContent=p;$('db').replaceChildren(...bs.map(([x,f,pri])=>{const b=el('button',pri?'pri':'',x);b.onclick=()=>f(b);return b}));for(const i of['sf','sm','top','th','an'])$(i).hidden=true;if(!$('d').open)$('d').showModal()},shut=()=>$('d').close();
 const over=()=>{if(S.over)return;run();S.over=true;save();all();const k=S.found.length,n=WHO.length,t=clock(S.ms),c=clean();tell([`${k} / ${n}, ${t}. `,L.after]);
- ask(k===n?L.full:timed&&S.ms>=LIMIT?M.up:L.over,L.res(k,n,c,t),[[L.see,shut,1],[L.copy,b=>navigator.clipboard?.writeText(L.share(k,n,c,t)+(timed?` (${M.w}${M.m(M.min)})`:'')+(HOST?'':`\n${location.origin}${location.pathname}#${ID}${timed?'-timed':''}`)).then(()=>b.textContent=L.copied,()=>b.textContent=L.nocopy)],[L.again,again]]);
+ ask(k===n?L.full:timed&&S.ms>=LIMIT?M.up:L.over,L.res(k,n,c,t),[[L.see,shut,1],[L.copy,b=>navigator.clipboard?.writeText(L.share(k,n,c,t)+(timed?` (${M.w}${M.m(M.min)})`:'')+(HOST?'':`\n${location.origin}${location.pathname}#${ID}${timed?'-timed':'-open'}`)).then(()=>b.textContent=L.copied,()=>b.textContent=L.nocopy)],[L.again,again]]);
  if(timed&&API){if(k){$('nm').placeholder=M.nm;$('nm').setAttribute('aria-label',M.nm);$('nm').value=LS.get('ilce-game-v1-name')||'';$('sv').textContent=M.saveIt;$('an').textContent=M.anon;$('sf').hidden=$('an').hidden=false}send().catch(()=>{}).finally(board)}};
 $('sf').onsubmit=async e=>{e.preventDefault();const n=$('nm').value.trim();if(!n){$('nm').focus();return}$('sv').disabled=true;const g=S;let t;try{const r=await send(n);LS.set('ilce-game-v1-name',n);if(g!==S)return;$('sf').hidden=true;t=r.held?M.heldS:M.saved(r.rank);list(r.top)}catch{t=M.failS}finally{$('sv').disabled=false}$('sm').textContent=t;$('sm').hidden=false};
 const again=()=>{if(timed)return intro();shut();S=fresh();save();open(ID,false);key()};
-$('tm').onclick=()=>{open(ID,!timed);if(timed&&S.over)intro();key()};
+const turn=t=>{LS.set('guess-leader-pick',t?'time':'open');if(t!==timed)open(ID,t);if(timed&&S.over)intro();key()};$('tm').onclick=()=>!timed||S.over||!S.on?turn(true):key();$('op').onclick=()=>timed&&turn(false);
 $('end').onclick=()=>S.over?again():ask(L.sure,L.sureP,[[L.keep,shut],[L.end,()=>{shut();over()},1]]);
 const settle=()=>{if(WHO.every((p,i)=>done(i))){const id=ID;setTimeout(()=>{if(ID===id)over()},timed?0:1800)}};
 
@@ -193,8 +194,8 @@ for(const b of document.querySelectorAll('[data-s]'))b.onclick=()=>{if(b.dataset
 const vv=self.visualViewport,fit=()=>{if(vv&&vv.scale===1)document.documentElement.style.setProperty('--vh',vv.height+'px')};vv?.addEventListener('resize',fit);
 const paintAll=()=>{theme();fit();colours();document.documentElement.style.setProperty('--z',z);draw()};
 new MutationObserver(paintAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});mq.addEventListener('change',paintAll);
-const hash=()=>{const h=location.hash.slice(1);const [id,t]=h.split('-');return Object.hasOwn(SETS,id)?[id,t==='timed'||undefined]:null};
+const hash=()=>{const h=location.hash.slice(1);const [id,t]=h.split('-');return Object.hasOwn(SETS,id)?[id,{timed:true,open:false}[t]]:null};
 fit();colours();open(...hash()||[(Object.hasOwn(SETS,LS.get('guess-leader-set')||'')?LS.get('guess-leader-set'):'us')]);
-addEventListener('hashchange',()=>{const h=hash();if(h&&(h[0]!==ID||h[1]&&!timed))open(...h)});
+addEventListener('hashchange',()=>{const h=hash();if(h&&(h[0]!==ID||h[1]!=null&&h[1]!==timed))open(...h)});
 const ro=new ResizeObserver(()=>size());ro.observe($('stage'));key();
 }
