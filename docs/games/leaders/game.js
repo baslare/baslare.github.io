@@ -24,6 +24,15 @@ de:{who:DE,step:10,lang:'de',h1:'Wer regierte da im Kanzleramt?',ph:t=>`Wer ist 
  sure:'Spiel beenden?',sureP:'Alle fehlenden Namen werden gezeigt, und du kannst nicht zu diesem Spiel zurück.',keep:'Weiterspielen',over:'Spiel vorbei',full:'Alle erkannt!',res:(k,n,c,t)=>`Du hast ${k} von ${n} in ${t} erkannt.\n${c} davon beim ersten Versuch und ohne Tipp.`,share:(k,n,c,t)=>`Deutsche Kanzler: ${k} von ${n} in ${t}, ${c} beim ersten Versuch ohne Tipp. Wie viele erkennst du?`,
  see:'Zeitleiste ansehen',copy:'Ergebnis kopieren',copied:'Kopiert',nocopy:'Kopieren nicht möglich',after:'Fehlende Namen sind rot. Klick eine Figur an, um mehr zu lesen.',unk:'Unbenannt',prev:'Vorige unbenannte Figur',nxt:'Nächste unbenannte Figur',move:'Durch die Zeit bewegen'}};
 
+// The timed games: minutes for each (keep in step with worker/games.mjs) and their texts.
+const TIMED={
+us:{min:5,k:'LU',m:n=>`${n} min`,w:'Timed, ',h:n=>`As many presidents as you can in ${n} minutes`,p:'Press Start to begin. The clock keeps running until the time is up, even if you close the page.',go:'Start',not:'Not now',up:'Time’s up!',wait:'Press Start to begin.',
+ nm:'Your name',saveIt:'Save',saved:n=>`Saved. Your rank: ${n}`,heldS:'Saved. Your score will show in the list after it has been checked.',failS:'Could not save. Try again in a moment.',noH:'no hints',anon:'Finished games are added to the statistics without a name.',board:'Highscores'},
+tr:{min:2,k:'LT',m:n=>`${n} dk`,w:'Süreli, ',h:n=>`${n} dakikada bulabildiğin kadar cumhurbaşkanı`,p:'Başla\'ya basınca süre işlemeye başlar. Sayfayı kapatsan da süre durmaz.',go:'Başla',not:'Şimdi değil',up:'Süre doldu!',wait:'Başlamak için Başla\'ya bas.',
+ nm:'Adın',saveIt:'Kaydet',saved:n=>`Kaydedildi. Sıran: ${n}`,heldS:'Kaydedildi. Skorun kontrol edildikten sonra listede görünecek.',failS:'Kaydedilemedi. Biraz sonra tekrar dene.',noH:'ipucusuz',anon:'Biten oyunlar isimsiz olarak istatistiğe eklenir.',board:'Skor tablosu'},
+de:{min:2,k:'LD',m:n=>`${n} Min.`,w:'Auf Zeit, ',h:n=>`So viele wie möglich in ${n} Minuten`,p:'Mit Start geht es los. Die Uhr läuft, bis die Zeit um ist, auch wenn du die Seite schließt.',go:'Start',not:'Nicht jetzt',up:'Die Zeit ist um!',wait:'Mit Start geht es los.',
+ nm:'Dein Name',saveIt:'Speichern',saved:n=>`Gespeichert. Dein Platz: ${n}`,heldS:'Gespeichert. Dein Ergebnis erscheint nach einer Prüfung in der Liste.',failS:'Speichern hat nicht geklappt. Versuch es gleich noch einmal.',noH:'ohne Tipp',anon:'Beendete Spiele zählen ohne Namen in der Statistik.',board:'Bestenliste'}};
+
 // Time runs in fractional years.
 const yf=s=>{const d=s?new Date(s+'T00:00Z'):new Date(),y=d.getUTCFullYear();return y+(d-Date.UTC(y,0,1))/(Date.UTC(y+1,0,1)-Date.UTC(y,0,1))};
 const norm=s=>s.replace(/ı/g,'i').replace(/ß/g,'ss').normalize('NFD').toLowerCase().replace(/[^a-z]/g,'');
@@ -31,16 +40,30 @@ const lev=(a,b)=>{let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i+
 for(const s of Object.values(SETS))for(const p of s.who){const w=p.n.split(' ');p.keys=new Set([p.n,p.n==='Martin Van Buren'?'Van Buren':w.at(-1),...p.a,...(p.g||[]),...(w.length>2&&/^[A-Z]\.$/.test(w[1])?[w[0]+w.at(-1)]:[])].map(norm))}
 const clock=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600);return(h?h+':'+String(Math.floor(s/60)%60).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')};
 
-let ID,L,WHO,TERMS,S,sel=null,Y0,Y1,SPAN;
-const fresh=()=>({found:[],shown:[],tries:{},hints:{},ms:0,on:false,over:false}),KEY=()=>'guess-leader-v2-'+ID;
-const load=()=>{S=fresh();try{let o=JSON.parse(LS.get(KEY())||'null');if(!o&&ID==='us')o=JSON.parse(LS.get('us-presidents-v1')||'null');const ok=a=>Array.isArray(a)?a.filter(i=>WHO[i]):[];if(o)S={...S,found:ok(o.found),shown:ok(o.shown),tries:o.tries||{},hints:o.hints||{},ms:+o.ms||0,on:!!(o.on||o.found?.length),over:!!o.over}}catch{}};
+let ID,L,WHO,TERMS,S,timed=false,M,LIMIT,sel=null,Y0,Y1,SPAN;
+const fresh=()=>({found:[],shown:[],tries:{},hints:{},ms:0,on:false,over:false,end:0,id:'',told:false,sent:false,saved:false}),KEY=(id=ID,t=timed)=>'guess-leader-v2-'+id+(t?'-time':'');
+const load=()=>{S=fresh();try{let o=JSON.parse(LS.get(KEY())||'null');if(!o&&ID==='us'&&!timed)o=JSON.parse(LS.get('us-presidents-v1')||'null');const ok=a=>Array.isArray(a)?a.filter(i=>WHO[i]):[];if(o)S={...S,found:ok(o.found),shown:ok(o.shown),tries:o.tries||{},hints:o.hints||{},ms:+o.ms||0,on:!!(o.on||o.found?.length),over:!!o.over,end:+o.end||0,id:typeof o.id==='string'?o.id:'',told:!!o.told,sent:!!o.sent,saved:!!o.saved}}catch{}};
 const save=()=>LS.set(KEY(),JSON.stringify(S)),has=i=>S.found.includes(i),done=i=>has(i)||S.shown.includes(i)||S.over;
 const clean=()=>S.found.filter(i=>!S.tries[i]&&!S.hints[i]).length;
 
+// The timed game runs to a moment in time, S.end, so closing the page does not stop it.
+const run=()=>{if(timed&&S.on&&!S.over)S.ms=Math.max(0,Math.min(LIMIT,LIMIT-S.end+Date.now()));return S.ms},face=()=>clock(timed&&!S.over?Math.ceil((LIMIT-run())/1000)*1000:S.ms);
+const going=id=>{try{const o=JSON.parse(LS.get(KEY(id,true)));return !!o.on&&!o.over}catch{return false}};
+
+// The score server, for the timed games. It is told when one starts, so that it can check the time, and gets every finished one.
+const API=location.hostname==='localhost'?'http://localhost:8787':['blog.baslare.net','baslare.github.io'].includes(location.hostname)?'https://ilce-scores.baslare.workers.dev':'';
+const post=async(p,b)=>{const r=await fetch(API+p,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw r.status;return r.json()};
+const GID=()=>'lead-'+ID+'-time';let telling=null,tried=0;
+const tellServer=()=>{if(!API||!timed||!S.id||S.told||telling)return;const g=S,k=KEY();tried=Date.now();telling=post('/run',{id:g.id,game:GID(),on:true}).then(()=>{g.told=true;LS.set(k,JSON.stringify(g))}).catch(()=>{}).finally(()=>telling=null)};
+const send=async name=>{if(!API||!timed||!S.found.length)return null;const g=S,k=KEY(),b={id:g.id,game:GID(),found:g.found.map(i=>M.k+String(i+1).padStart(2,'0')),ms:Math.round(g.ms),hard:!Object.keys(g.hints).length,...(name?{name}:{})};await telling;const r=await post('/games',b);g.sent=true;if(name)g.saved=true;if(g===S)LS.set(k,JSON.stringify(g));return r};
+const list=top=>{$('top').replaceChildren(...top.map((g,i)=>{const li=el('li',g.id===S.id?'me':''),b=el('b','',g.name);if(g.hard)b.append(el('small','',M.noH));li.append(el('span','',i+1),b,el('span','',`${g.ilce} / ${WHO.length}`),el('span','',clock(g.ms)));return li}));$('th').textContent=M.board;$('th').hidden=$('top').hidden=!top.length};
+const board=async()=>{if(!API)return;const h=$('dh').textContent;try{const r=await fetch(`${API}/games?game=${GID()}`);if(!r.ok)return;const {top}=await r.json();if($('d').open&&$('dh').textContent===h)list(top)}catch{}};
+
 const arrow=el('div');arrow.id='arrow';let moved=false;
-const open=id=>{
- if(ID)save();ID=id;L=SETS[id];WHO=L.who;load();document.documentElement.lang=L.lang;LS.set('guess-leader-set',id);
+const open=(id,tm=going(id))=>{
+ if(ID)save();ID=id;timed=tm;M=TIMED[id];LIMIT=M.min*60000;L=SETS[id];WHO=L.who;load();document.documentElement.lang=L.lang;LS.set('guess-leader-set',id);
  for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===id);
+ {const w=el('span','wide',M.w);$('tm').replaceChildren(w,M.m(M.min));$('tm').setAttribute('aria-pressed',timed);$('tm').setAttribute('aria-label',M.w+M.m(M.min))}
  $('h1').textContent=L.h1;$('N').textContent=WHO.length;$('go').textContent=L.go;$('rand').textContent=L.rand;$('pv').setAttribute('aria-label',L.prev);$('nx').setAttribute('aria-label',L.nxt);$('r').setAttribute('aria-label',L.move);
  TERMS=WHO.flatMap((p,i)=>p.t.map(([no,a,b])=>({i,no,a:yf(a),b:yf(b),txt:b?(a.slice(0,4)===b.slice(0,4)?a.slice(0,4):a.slice(0,4)+'–'+b.slice(0,4)):L.since(a.slice(0,4))}))).sort((x,y)=>x.no-y.no);
  for(const t of TERMS)t.m=(t.a+t.b)/2;Y0=TERMS[0].a-.6;Y1=yf(null)+.6;SPAN=Y1-Y0;
@@ -48,9 +71,10 @@ const open=id=>{
  for(const t of TERMS){const b=el('button','f'),c=el('canvas');b.type='button';paint(c,WHO[t.i].s);t.lab=el('span');b.append(c,t.lab);t.el=b;b.onclick=()=>{if(!moved)go(t)};
   t.bar=el('div','term');t.mini=el('u');t.mini.style.left=(t.a-Y0)/SPAN*100+'%';t.mini.style.width=Math.max(.12,(t.b-t.a)/SPAN*100)+'%';$('in').append(t.bar,b);$('mini').append(t.mini)}
  for(let y=Math.ceil(Y0/L.step)*L.step;y<Y1-L.step*.2;y+=L.step){const s=el('span','',y);s.style.left=(y-Y0)/SPAN*100+'%';$('yr').append(s)}
- sel=null;all();size(true);const t=TERMS.find(t=>!done(t.i))||TERMS[0];sc.scrollLeft=(t.m-Y0)*PX;pick(t);tell(S.over?[`${S.found.length} / ${WHO.length}, ${clock(S.ms)}. `,L.after]:[null,S.on?L.cont:L.hello]);onScroll()};
+ sel=null;all();size(true);const t=TERMS.find(t=>!done(t.i))||TERMS[0];sc.scrollLeft=(t.m-Y0)*PX;pick(t);tell(S.over?[`${S.found.length} / ${WHO.length}, ${clock(S.ms)}. `,L.after]:[null,timed?S.on?'':M.wait:S.on?L.cont:L.hello]);onScroll();
+ if(timed){if(!S.on)intro();else if(!S.over&&run()>=LIMIT)over();else if(S.over&&!S.sent)send().catch(()=>{});else tellServer()}};
 const label=(t,now)=>{const p=WHO[t.i],ok=has(t.i),miss=!ok&&done(t.i);t.lab.replaceChildren(ok||miss?el('strong','',p.n):el('i'),el('em','',t.txt));t.el.className='f'+(miss?' miss':'')+(now?' now':'')+(t===sel?' sel':'');t.bar.className='term'+(ok?' ok':miss?' miss':'');t.mini.className=ok?'ok':miss?'miss':'';t.el.setAttribute('aria-label',(ok||miss?p.n:L.unk)+', '+t.txt)};
-const all=now=>{TERMS.forEach(t=>label(t,now===t.i));$('n').textContent=S.found.length;$('t').textContent=clock(S.ms);$('end').textContent=S.over?L.again:L.end;controls()};
+const all=now=>{TERMS.forEach(t=>label(t,now===t.i));$('n').textContent=S.found.length;$('t').textContent=face();$('end').textContent=S.over?L.again:L.end;controls()};
 const controls=()=>{if(!sel)return;const d=done(sel.i),left=TERMS.some(t=>!done(t.i));$('go').textContent=d?L.next:L.go;$('go').disabled=d&&!left;$('hint').textContent=L.hint(3-(S.hints[sel.i]||0));$('hint').hidden=d;$('rand').hidden=!left;$('q').placeholder=d?WHO[sel.i].n:L.ph(sel.txt);$('q').setAttribute('aria-label',L.ph(sel.txt));$('q').readOnly=d};
 
 // Hints come in order: what they did, a second clue, then the letters of the name.
@@ -139,22 +163,27 @@ const key=()=>{if(matchMedia('(hover:hover)').matches)$('q').focus({preventScrol
 $('rand').onclick=()=>{const o=TERMS.filter(t=>!done(t.i)&&t!==sel);if(o.length)go(o[Math.random()*o.length|0]);key()};
 
 const tell=(parts,bad)=>{const m=$('msg');m.replaceChildren(...(parts[0]?[el('b','',parts[0])]:[]),parts[1]||'');m.scrollTop=0;m.classList.remove('shake');if(bad){void m.offsetWidth;m.classList.add('shake')}};
-let last=0;setInterval(()=>{const n=performance.now(),d=n-last;last=n;if(S.over||!S.on||document.hidden||$('d').open)return;S.ms+=Math.min(d,1500);$('t').textContent=clock(S.ms)},500);
+let last=0;setInterval(()=>{const n=performance.now(),d=n-last;last=n;if(timed){if(S.on&&!S.over){$('t').textContent=face();if(S.ms>=LIMIT)over();else if(!S.told&&Date.now()-tried>20000)tellServer()}return}if(S.over||!S.on||document.hidden||$('d').open)return;S.ms+=Math.min(d,1500);$('t').textContent=clock(S.ms)},500);
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());
-const start=()=>{if(!S.on){S.on=true;last=performance.now()}};
+const start=()=>{if(timed&&!S.on){intro();return false}if(timed&&run()>=LIMIT){over();return false}if(!S.on){S.on=true;last=performance.now()}return true};
+// What opens before a timed game: the rules, the scores so far and the button that starts the clock.
+const intro=()=>{ask(M.h(M.min),M.p,[[M.go,()=>{shut();S=fresh();S.on=true;S.end=Date.now()+LIMIT;S.id=crypto.randomUUID();save();tellServer();all();tell([null,'']);const t=TERMS.find(t=>!done(t.i));t===sel?controls():go(t);key()},1],[M.not,()=>{shut();if(!S.on)open(ID,false)}]]);board()};
 
-const ask=(h,p,bs)=>{$('dh').textContent=h;$('dp').textContent=p;$('db').replaceChildren(...bs.map(([x,f,pri])=>{const b=el('button',pri?'pri':'',x);b.onclick=()=>f(b);return b}));if(!$('d').open)$('d').showModal()},shut=()=>$('d').close();
-const over=()=>{if(S.over)return;S.over=true;save();all();const k=S.found.length,n=WHO.length,t=clock(S.ms),c=clean();tell([`${k} / ${n}, ${t}. `,L.after]);
- ask(k===n?L.full:L.over,L.res(k,n,c,t),[[L.see,shut,1],[L.copy,b=>navigator.clipboard?.writeText(L.share(k,n,c,t)).then(()=>b.textContent=L.copied,()=>b.textContent=L.nocopy)],[L.again,again]])};
-const again=()=>{shut();S=fresh();save();open(ID);key()};
+const ask=(h,p,bs)=>{$('dh').textContent=h;$('dp').textContent=p;$('db').replaceChildren(...bs.map(([x,f,pri])=>{const b=el('button',pri?'pri':'',x);b.onclick=()=>f(b);return b}));for(const i of['sf','sm','top','th','an'])$(i).hidden=true;if(!$('d').open)$('d').showModal()},shut=()=>$('d').close();
+const over=()=>{if(S.over)return;run();S.over=true;save();all();const k=S.found.length,n=WHO.length,t=clock(S.ms),c=clean();tell([`${k} / ${n}, ${t}. `,L.after]);
+ ask(k===n?L.full:timed&&S.ms>=LIMIT?M.up:L.over,L.res(k,n,c,t),[[L.see,shut,1],[L.copy,b=>navigator.clipboard?.writeText(L.share(k,n,c,t)+(timed?` (${M.w}${M.m(M.min)})`:'')+(HOST?'':`\n${location.origin}${location.pathname}#${ID}${timed?'-timed':''}`)).then(()=>b.textContent=L.copied,()=>b.textContent=L.nocopy)],[L.again,again]]);
+ if(timed&&API){if(k){$('nm').placeholder=M.nm;$('nm').setAttribute('aria-label',M.nm);$('nm').value=LS.get('ilce-game-v1-name')||'';$('sv').textContent=M.saveIt;$('an').textContent=M.anon;$('sf').hidden=$('an').hidden=false}send().catch(()=>{}).finally(board)}};
+$('sf').onsubmit=async e=>{e.preventDefault();const n=$('nm').value.trim();if(!n){$('nm').focus();return}$('sv').disabled=true;const g=S;let t;try{const r=await send(n);LS.set('ilce-game-v1-name',n);if(g!==S)return;$('sf').hidden=true;t=r.held?M.heldS:M.saved(r.rank);list(r.top)}catch{t=M.failS}finally{$('sv').disabled=false}$('sm').textContent=t;$('sm').hidden=false};
+const again=()=>{if(timed)return intro();shut();S=fresh();save();open(ID,false);key()};
+$('tm').onclick=()=>{open(ID,!timed);if(timed&&S.over)intro();key()};
 $('end').onclick=()=>S.over?again():ask(L.sure,L.sureP,[[L.keep,shut],[L.end,()=>{shut();over()},1]]);
-const settle=()=>{if(WHO.every((p,i)=>done(i))){const id=ID;setTimeout(()=>{if(ID===id)over()},1800)}};
+const settle=()=>{if(WHO.every((p,i)=>done(i))){const id=ID;setTimeout(()=>{if(ID===id)over()},timed?0:1800)}};
 
-$('hint').onclick=()=>{const i=sel.i;if(done(i))return;start();const n=S.hints[i]||0;
+$('hint').onclick=()=>{const i=sel.i;if(done(i)||!start())return;const n=S.hints[i]||0;
  if(n<3){S.hints[i]=n+1;save();const c=clues(i);tell([L.clue+': ',c.reverse().join(' ')]);controls()}
  else{S.shown.push(i);save();all();tell(about(i));settle()}key()};
 $('f').onsubmit=e=>{e.preventDefault();const i=sel.i;if(done(i)){if(TERMS.some(t=>!done(t.i)))jump(1);return}
- const raw=$('q').value.trim(),k=norm(raw),p=WHO[i];if(!k)return;start();
+ const raw=$('q').value.trim(),k=norm(raw),p=WHO[i];if(!k||!start())return;
  if(p.keys.has(k)){S.found.push(i);save();$('q').value='';all(i);tell([L.yes+p.n,`. ${p.f}`]);settle();return}
  const d=k.length>7?2:k.length>3?1:0,o=WHO.find(q=>q!==p&&q.keys.has(k));
  if(!o&&d&&[...p.keys].some(q=>q.length>3&&lev(k,q)<=d)){tell([null,L.near(raw)],1);return}
@@ -164,8 +193,8 @@ for(const b of document.querySelectorAll('[data-s]'))b.onclick=()=>{if(b.dataset
 const vv=self.visualViewport,fit=()=>{if(vv&&vv.scale===1)document.documentElement.style.setProperty('--vh',vv.height+'px')};vv?.addEventListener('resize',fit);
 const paintAll=()=>{theme();fit();colours();document.documentElement.style.setProperty('--z',z);draw()};
 new MutationObserver(paintAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});mq.addEventListener('change',paintAll);
-const hash=()=>{const h=location.hash.slice(1);return Object.hasOwn(SETS,h)?h:null};
-fit();colours();open(hash()||(Object.hasOwn(SETS,LS.get('guess-leader-set')||'')?LS.get('guess-leader-set'):'us'));
-addEventListener('hashchange',()=>{const h=hash();if(h&&h!==ID)open(h)});
+const hash=()=>{const h=location.hash.slice(1);const [id,t]=h.split('-');return Object.hasOwn(SETS,id)?[id,t==='timed'||undefined]:null};
+fit();colours();open(...hash()||[(Object.hasOwn(SETS,LS.get('guess-leader-set')||'')?LS.get('guess-leader-set'):'us')]);
+addEventListener('hashchange',()=>{const h=hash();if(h&&(h[0]!==ID||h[1]&&!timed))open(...h)});
 const ro=new ResizeObserver(()=>size());ro.observe($('stage'));key();
 }
