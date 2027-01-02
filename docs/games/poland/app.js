@@ -1,11 +1,11 @@
-// Poland under the Piasts: a map you play through. The story and the questions are in data.js, the shapes in geo.js.
+// A history you play through on a map, used by Poland under the Piasts and The early Ottomans. The story, the questions and the page's own words (GAME) are in data.js, the shapes in geo.js.
 {
 const $=i=>document.getElementById(i),D=document,el=(t,p={},...k)=>{const e=D.createElement(t);Object.assign(e,p);e.append(...k.filter(v=>v!==null&&v!==undefined&&v!==false));return e};
 const SITE=self.claude?null:'ilce-game-v1'; // on the games site, dark mode is shared with the other pages
 const cv=$('cv'),g=cv.getContext('2d'),g0=el('canvas').getContext('2d');
 /* ---------- from longitude and latitude to the map (ETRS89 LAEA, in km from the top left corner) ---------- */
-const proj=(()=>{const a=6378137,f=1/298.257222101,e2=2*f-f*f,e=Math.sqrt(e2),R=Math.PI/180,q=p=>{const s=Math.sin(p);return(1-e2)*(s/(1-e2*s*s)-Math.log((1-e*s)/(1+e*s))/(2*e))},qp=q(Math.PI/2),p0=52*R,b0=Math.asin(q(p0)/qp),Rq=a*Math.sqrt(qp/2),Dd=a*Math.cos(p0)/Math.sqrt(1-e2*Math.sin(p0)**2)/(Rq*Math.cos(b0));
- return(lon,lat)=>{const b=Math.asin(q(lat*R)/qp),l=(lon-10)*R,B=Rq*Math.sqrt(2/(1+Math.sin(b0)*Math.sin(b)+Math.cos(b0)*Math.cos(b)*Math.cos(l)));return[(4321000+B*Dd*Math.cos(b)*Math.sin(l))/1000-GEO.x0,GEO.y1-(3210000+B/Dd*(Math.cos(b0)*Math.sin(b)-Math.sin(b0)*Math.cos(b)*Math.cos(l)))/1000]}})();
+const proj=(()=>{const a=6378137,f=1/298.257222101,e2=2*f-f*f,e=Math.sqrt(e2),R=Math.PI/180,q=p=>{const s=Math.sin(p);return(1-e2)*(s/(1-e2*s*s)-Math.log((1-e*s)/(1+e*s))/(2*e))},qp=q(Math.PI/2),[L0,F0,FE,FN]=GEO.p||[10,52,4321000,3210000],p0=F0*R,b0=Math.asin(q(p0)/qp),Rq=a*Math.sqrt(qp/2),Dd=a*Math.cos(p0)/Math.sqrt(1-e2*Math.sin(p0)**2)/(Rq*Math.cos(b0));
+ return(lon,lat)=>{const b=Math.asin(q(lat*R)/qp),l=(lon-L0)*R,B=Rq*Math.sqrt(2/(1+Math.sin(b0)*Math.sin(b)+Math.cos(b0)*Math.cos(b)*Math.cos(l)));return[(FE+B*Dd*Math.cos(b)*Math.sin(l))/1000-GEO.x0,GEO.y1-(FN+B/Dd*(Math.cos(b0)*Math.sin(b)-Math.sin(b0)*Math.cos(b)*Math.cos(l)))/1000]}})();
 /* ---------- shapes ---------- */
 const rng=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822519);h=Math.imul(h^h>>>13,3266489917);return((h^=h>>>16)>>>0)/4294967296}};
 const ARC=GEO.arcs.map(a=>{const o=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push(x*GEO.t[0]+GEO.t[2],y*GEO.t[1]+GEO.t[3])}return o});
@@ -40,10 +40,10 @@ deco.sort((a,b)=>a.y-b.y);
 const GN=[...PEAKS.map(p=>({n:p[0],m:1,at:proj(p[1],p[2])})),...SEAS.map(p=>({n:p[0],sea:1,at:proj(p[1],p[2])}))];
 /* ---------- who holds what ---------- */
 const last=(o,y)=>{let v;for(const[a,p]of o)if(a<=y)v=p;return v},owner=(i,y)=>last(L[i].o,y)||'',pname=(p,y)=>last(PW[p][0],y)||PW[p][0][0][1],lname=(id,y)=>LNAME[id]?last(LNAME[id],y):LANDS[id][0],figOf=(p,y)=>last(PW[p][3],y);
-const armsOf=(p,y)=>{let v=null;for(const a of ARMS[p]||[])if(a[0]<=y)v=a;return v},crest=(p,y)=>{const a=armsOf(p,y);return shield(a?a[1]:{round:PW[p][1]})};
+const armsOf=(p,y)=>{let v=null;for(const a of ARMS[p]||[])if(a[0]<=y)v=a;return v},crest=(p,y)=>{const a=armsOf(p,y);return shield(a?a[1]:typeof BANNER!=='undefined'&&BANNER.includes(p)?{flag:PW[p][1]}:GAME.plain?{f:PW[p][1]}:{round:PW[p][1]})};
 // how long after the event before: taken from the years in the two labels
-const years=t=>(t.match(/\d{3,4}/g)||[]).map(Number),gap=i=>{const d=years(EV[i].yl)[0]-years(EV[i-1].yl).pop(),t=d===1?'a year later':d+' years later';return d<=0?'Meanwhile':/about/.test(EV[i].yl+EV[i-1].yl)?'About '+t:t[0].toUpperCase()+t.slice(1)};
-const N=EV.length;let yr=960,at=[],from=null,mixT=1,comps=[],V={x:0,y:0,s:1},W=0,H=0,dpr=1,C={},boxes=[],hov=-1,tipAt=null;
+const years=t=>(t.match(/\d{3,4}/g)||[]).map(Number),gap=i=>{if(EV[i].gap)return EV[i].gap;const d=years(EV[i].yl)[0]-years(EV[i-1].yl).pop(),t=d===1?'a year later':d+' years later';return d<=0?'Meanwhile':/about|around|the \d/.test(EV[i].yl+EV[i-1].yl)?'About '+t:t[0].toUpperCase()+t.slice(1)};
+const N=EV.length;let yr=GAME.from,at=[],from=null,mixT=1,comps=[],V={x:0,y:0,s:1},W=0,H=0,dpr=1,C={},boxes=[],hov=-1,tipAt=null;
 // the game: step is the event being played, ans the answers so far (1 right, 0 wrong), view the event shown
 let step=-1,phase='start',ans=[],picks=[],order=[],pick=null,view=-1,tab='now',flash=[];
 function calc(){at=L.map((l,i)=>owner(i,yr));comps=[];const seen=new Set;L.forEach((l,i)=>{if(seen.has(i)||!at[i])return;const q=[i];seen.add(i);for(const a of q)for(const b of near[a])if(!seen.has(b)&&at[b]===at[i]){seen.add(b);q.push(b)}comps.push({p:at[i],l:q,a:q.reduce((t,j)=>t+L[j].a,0)})});
@@ -89,7 +89,7 @@ function paint(){if(!W||!at.length)return;const s=V.s,z=s*dpr,dk_=isDark(),e=cur
  // the people of the event: their room is kept now, and they are drawn after the rulers
  const cast=[];if(e&&e.cast&&(phase!=='end'||view>=0)&&phase!=='start')for(const[id,lon,lat]of e.cast){const[x,y]=P(...proj(lon,lat)),f=12.5,n=PE[id][0],w=Math.max(fw,tw(n,f,500)+4),b=[x-w/2,y-fh/2,x+w/2,y+fh/2+f+4];if(x<-20||y<-20||x>W+20||y>H+20)continue;used.push(b);cast.push({id,x,y,f,n,b})}
  // rulers stand in their lands
- const me=e?e.as||'pol':'pol';
+ const me=e&&e.as||GAME.me;
  // a ruler stands on his own ground: in his seat if there is room, otherwise in another of his lands
  const own=(c,x,y)=>{const X=V.x+x/s,Q=V.y+y/s;return c.l.some(j=>{const b=L[j].b;return X>=b[0]&&X<=b[2]&&Q>=b[1]&&Q<=b[3]&&g0.isPointInPath(L[j].path,X,Q)})};
  for(const c of[...comps].sort((a,b)=>(b.p===me)-(a.p===me)||b.a-a.a)){c.fig=0;const name=pname(c.p,yr),f=Math.max(12.5,Math.min(16,11.5+s*1.6)),ck=dpr<1.5?1:Math.round(1.5*dpr)/dpr,cw=CW*ck+4,w=tw(name,f,500)+6+cw,h=f+3+fh,you=c.p===me&&phase!=='start'&&phase!=='end';
@@ -115,7 +115,7 @@ function paint(){if(!W||!at.length)return;const s=V.s,z=s*dpr,dk_=isDark(),e=cur
  for(const o of GN){const[x,y]=P(...o.at),f=o.sea?Math.max(14,fg+3):fg,w=tw(o.n,f,400),b=[x-w/2,y-f/2,x+w/2,y+f/2];if(x<0||y<0||x>W||y>H||hit(b))continue;used.push(b);g.globalAlpha=.85;txt(o.n,x,y,f,400,{it:1,c:o.sea?(dk_?'#8fa6cf':'#4a6a9a'):dk_?'#c9c6d8':'#5a5668',halo:o.sea?'#0000':undefined});g.globalAlpha=1}
  if(pin){const{x,y,b}=pin;g.strokeStyle=C.ev;g.lineWidth=1.5;g.beginPath();g.moveTo(x,y-8);g.lineTo(Math.max(b[0]+6,Math.min(b[2]-6,x)),b[1]>y?b[1]:b[3]);g.stroke();g.fillStyle=C.ev;g.beginPath();for(let i=0;i<10;i++){const t=-1.5708+i*.62832,q=i%2?4.2:10;g.lineTo(x+Math.cos(t)*q,y-8+Math.sin(t)*q)}g.closePath();g.fill();g.lineWidth=1.5;g.strokeStyle=C.evon;g.stroke();
   g.fillStyle=C.ev;g.beginPath();g.roundRect(b[0],b[1],b[2]-b[0],24,3);g.fill();font(14,500);g.fillStyle=C.evon;g.fillText(e.t,(b[0]+b[2])/2,b[1]+12.5)}
- $('year').textContent=phase==='start'?'960':phase==='end'&&view<0?'1370':e?shownDone()?String(e.y1):String(e.y0):''}
+ $('year').textContent=phase==='start'?String(GAME.from):phase==='end'&&view<0?String(GAME.to):e?shownDone()?String(e.y1):String(e.y0):''}
 /* ---------- moving the map ---------- */
 const minS=()=>Math.max(W/GEO.w,H/GEO.h),clamp=()=>{V.s=Math.max(minS(),Math.min(6,V.s));V.x=Math.max(0,Math.min(GEO.w-W/V.s,V.x));V.y=Math.max(0,Math.min(GEO.h-H/V.s,V.y))};
 let fly=0;function fit(b,anim){const c=[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]],[(b[0]+b[2])/2,b[1]],[(b[0]+b[2])/2,b[3]]].map(p=>proj(...p)),x0=Math.min(...c.map(p=>p[0])),x1=Math.max(...c.map(p=>p[0])),y0=Math.min(...c.map(p=>p[1])),y1=Math.max(...c.map(p=>p[1]));
@@ -127,13 +127,15 @@ const boxAt=(x,y)=>boxes.find(([b])=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]);
 /* ---------- the game ---------- */
 const score=()=>ans.reduce((a,b)=>a+b*100,0),shuffle=n=>{const o=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o};
 function begin(){step=0;ans=[];picks=[];pick=null;view=-1;order=EV.map(e=>e.opts?shuffle(e.opts.length):null);tab='now';open()}
-function open(){phase='ask';pick=null;tipAt=null;const e=EV[step];setYear(e.y0,step>0);fit(e.fit,true);side();bar();$('side').scrollTop=0}
-function answer(v){const e=EV[step],ok=e.kind==='land'?e.land.includes(v):e.kind==='place'?v===e.place:v===0;ans[step]=ok?1:0;picks[step]=v;phase='done';pick=null;setYear(e.y1,true);side();bar();toResult();
- if(SITE&&step===N-1)try{const k=SITE+'-piast-best';if(score()>(+localStorage.getItem(k)||0))localStorage.setItem(k,score())}catch{}}
+// While a question is open the map shows the time just before the event, so that it does not give the answer away.
+const askY=e=>e.before??(e.y0===e.y1?e.y0-1:e.y0),doneY=e=>e.after??e.y1;
+function open(){phase='ask';pick=null;tipAt=null;const e=EV[step];setYear(askY(e),step>0);fit(e.fit,true);side();bar();$('side').scrollTop=0}
+function answer(v){const e=EV[step],ok=e.kind==='land'?e.land.includes(v):e.kind==='place'?v===e.place:v===0;ans[step]=ok?1:0;picks[step]=v;phase='done';pick=null;setYear(doneY(e),true);side();bar();toResult();
+ if(SITE&&step===N-1)try{const k=SITE+'-'+GAME.id+'-best';if(score()>(+localStorage.getItem(k)||0))localStorage.setItem(k,score())}catch{}}
 const toResult=()=>{const a=$('side'),r=a.querySelector('.res'),t=a.querySelector('.tabs'),A=a.getBoundingClientRect();a.scrollTop=0;if(r&&r.getBoundingClientRect().bottom>A.bottom)a.scrollTop=a.querySelector('.ev').getBoundingClientRect().top-A.top-(t?t.offsetHeight:0)-4};
-function next(){if(step<N-1){step++;open()}else{phase='end';step=N;view=-1;setYear(1370,true);fit(HOME,true);side();bar();$('side').scrollTop=0}}
-function look(i){view=i;tab='now';tipAt=null;const e=EV[i];setYear(e.y1,false);fit(e.fit,true);side();bar();$('side').scrollTop=0}
-function back(){view=-1;tab='now';$('side').scrollTop=0;if(phase==='end'){setYear(1370,false);fit(HOME,true)}else{const e=EV[step];setYear(phase==='done'?e.y1:e.y0,false);fit(e.fit,true)}side();bar()}
+function next(){if(step<N-1){step++;open()}else{phase='end';step=N;view=-1;setYear(GAME.to,true);fit(HOME,true);side();bar();$('side').scrollTop=0}}
+function look(i){view=i;tab='now';tipAt=null;const e=EV[i];setYear(doneY(e),false);fit(e.fit,true);side();bar();$('side').scrollTop=0}
+function back(){view=-1;tab='now';$('side').scrollTop=0;if(phase==='end'){setYear(GAME.to,false);fit(HOME,true)}else{const e=EV[step];setYear(phase==='done'?doneY(e):askY(e),false);fit(e.fit,true)}side();bar()}
 /* ---------- the panel ---------- */
 const big=(id,w=72)=>{const c=el('canvas',{width:SW,height:SH});c.style.width=w+'px';c.style.height=w*SH/SW+'px';c.getContext('2d').drawImage(sprite(id),0,0);return c};
 const arm=(p,y,k=2)=>{const c=el('canvas',{width:CW,height:CH,className:'arm'});c.style.width=CW*k+'px';c.style.height=CH*k+'px';c.getContext('2d').drawImage(crest(p,y),0,0);return c};
@@ -143,15 +145,15 @@ function side(){const a=$('side'),o=[],tabs=el('div',{className:'tabs'},...[['no
  if(tab==='log'){o.push(el('h2',{textContent:'Chronicle'}),el('p',{textContent:step>0||phase==='done'?'Tap an event to see it again, with the map as it was afterwards.':'The events you have played will be listed here.'}));
   EV.forEach((e,i)=>{if(ans[i]===undefined)return;if(e.since)o.push(el('div',{className:'since'},el('b',{textContent:gap(i)}),el('p',{textContent:e.since})));o.push(el('button',{className:'li'+(view===i?' on':''),onclick:()=>look(i)},el('b',{className:ans[i]?'ok':'no',textContent:ans[i]?'✓':'✗'}),el('span',{},e.t,el('small',{textContent:e.yl+(ans[i]?'':' · '+truth(e))}))))});if(view>=0)o.push(el('button',{className:'go',textContent:phase==='end'?'Back to your result':'Back to the game',onclick:back}))}
  else if(tab==='key'){o.push(el('h2',{textContent:'Who holds what in '+yr}),el('p',{textContent:'Every colour on the map is one ruler or people, with its coat of arms beside the name. Tap a land on the map to see who holds it.'}));
-  for(const p of[...new Set(at)].filter(p=>p).sort((a,b)=>(b==='pol')-(a==='pol')||at.reduce((t,q,i)=>t+(q===b?L[i].a:0)-(q===a?L[i].a:0),0))){const i=el('i');i.style.background=tone(p);const lands=L.filter((l,j)=>at[j]===p).map(l=>lname(l.id,yr));
+  for(const p of[...new Set(at)].filter(p=>p).sort((a,b)=>(b===GAME.me)-(a===GAME.me)||at.reduce((t,q,i)=>t+(q===b?L[i].a:0)-(q===a?L[i].a:0),0))){const i=el('i');i.style.background=tone(p);const lands=L.filter((l,j)=>at[j]===p).map(l=>lname(l.id,yr));
    o.push(el('div',{className:'pw'},big(figOf(p,yr),36),el('div',{},el('b',{},i,el('span',{textContent:pname(p,yr)}),arm(p,yr)),el('small',{textContent:lands.join(', ')}),PW[p][2]&&el('p',{textContent:PW[p][2]}),armsOf(p,yr)&&el('p',{className:'note',textContent:armsOf(p,yr)[2]}))))}
-  o.push(el('p',{className:'src',textContent:'Coats of arms came into use only in the late 12th and 13th centuries. For the years before, the map shows the arms a realm took later. Peoples and rulers who never had arms carry a plain round shield.'}),el('p',{className:'src'},'Borders follow today’s districts, grouped into the lands of the time, so they are approximate. Many medieval borders were wide forests, not lines. Map data: © ',el('a',{href:'https://www.openstreetmap.org/copyright',target:'_blank',rel:'noopener',textContent:'OpenStreetMap'}),', ',el('a',{href:'https://overturemaps.org',target:'_blank',rel:'noopener',textContent:'Overture Maps'}),' (ODbL), ',el('a',{href:'https://www.naturalearthdata.com/',target:'_blank',rel:'noopener',textContent:'Natural Earth'}),'.'))}
- else if(phase==='start'){o.push(el('div',{className:'who'},big('mie1',96),el('div',{},el('h2',{textContent:'Poland under the Piasts'}),el('p',{textContent:'960 to 1370, in '+N+' events'}))),
-  el('p',{className:'lead',textContent:'You sit on the throne of the Piasts, from the first duke, Mieszko, to the last king, Casimir the Great. At each turning point you are asked what you do, or what happens next.'}),
+  o.push(el('p',{className:'src',textContent:GAME.arms}),el('p',{className:'src'},GAME.borders+' Map data: © ',el('a',{href:'https://www.openstreetmap.org/copyright',target:'_blank',rel:'noopener',textContent:'OpenStreetMap'}),', ',el('a',{href:'https://overturemaps.org',target:'_blank',rel:'noopener',textContent:'Overture Maps'}),' (ODbL), ',el('a',{href:'https://www.naturalearthdata.com/',target:'_blank',rel:'noopener',textContent:'Natural Earth'}),'.'))}
+ else if(phase==='start'){o.push(el('div',{className:'who'},big(GAME.first,96),el('div',{},el('h2',{textContent:GAME.title}),el('p',{textContent:GAME.span+', in '+N+' events'}))),
+  el('p',{className:'lead',textContent:GAME.lead}),
   el('ul',{},el('li',{textContent:'History is fixed. You score 100 points each time your answer matches what really happened.'}),el('li',{textContent:'Some answers are on the map: tap a land or a town.'}),el('li',{textContent:'After each answer the map shows what changed. Colours show who holds each land.'})),
-  el('button',{className:'go',textContent:'Take the throne',onclick:begin}))}
- else if(phase==='end'&&view<0){const sc=score(),r=RANKS.filter(r=>sc/(N*100)>=r[0]).pop();let best=0;if(SITE)try{best=+localStorage.getItem(SITE+'-piast-best')||0}catch{}
-  o.push(el('div',{className:'who'},big('cas3',96),el('div',{},el('h3',{className:'kind',textContent:'The Piast line has ended'}),el('h2',{textContent:r[1]}),el('p',{textContent:`${sc} of ${N*100} points · ${ans.filter(v=>v).length} of ${N} right`}))),el('p',{className:'lead',textContent:r[2]}),best>sc&&el('p',{textContent:'Your best so far: '+best+' points.'}),
+  el('button',{className:'go',textContent:GAME.go,onclick:begin}))}
+ else if(phase==='end'&&view<0){const sc=score(),r=RANKS.filter(r=>sc/(N*100)>=r[0]).pop();let best=0;if(SITE)try{best=+localStorage.getItem(SITE+'-'+GAME.id+'-best')||0}catch{}
+  o.push(el('div',{className:'who'},big(GAME.last,96),el('div',{},el('h3',{className:'kind',textContent:GAME.over}),el('h2',{textContent:r[1]}),el('p',{textContent:`${sc} of ${N*100} points · ${ans.filter(v=>v).length} of ${N} right`}))),el('p',{className:'lead',textContent:r[2]}),best>sc&&el('p',{textContent:'Your best so far: '+best+' points.'}),
   el('button',{className:'go',textContent:'Play again',onclick:begin}),el('h3',{textContent:'Your reign, event by event'}));
   EV.forEach((e,i)=>o.push(el('button',{className:'li',onclick:()=>look(i)},el('b',{className:ans[i]?'ok':'no',textContent:ans[i]?'✓':'✗'}),el('span',{},e.t,el('small',{textContent:e.yl})))))}
  else{const i=view>=0?view:step,e=EV[i],done=shownDone();
@@ -173,7 +175,7 @@ function tap(x,y){const e=cur(),asking=phase==='ask'&&view<0,bx=boxAt(x,y);tip.h
  if(bx&&bx[1]==='place'){const p=PL[bx[2]];return showTip(x,y,p.n,p.kind,p.note)}
  if(bx&&bx[1]==='who')return showTip(x,y,PE[bx[2]][0],'',PE[bx[2]][1]);
  const i=landAt(x,y);if(i<0)return;if(asking&&e.kind==='land'){pick=L[i].id;side();return draw()}
- const p=at[i];showTip(x,y,lname(L[i].id,yr),p?el('span',{className:'pwr'},pname(p,yr)+', '+yr,arm(p,yr,1)):'Tribes with no ruler over them, '+yr,bx&&bx[1]==='power'?PE[figOf(p,yr)][0]+(PE[figOf(p,yr)][1]?'. '+PE[figOf(p,yr)][1]:''):'')}
+ const p=at[i];showTip(x,y,lname(L[i].id,yr),p?el('span',{className:'pwr'},pname(p,yr)+', '+yr,arm(p,yr,1)):(GAME.none||'Tribes with no ruler over them')+', '+yr,bx&&bx[1]==='power'?PE[figOf(p,yr)][0]+(PE[figOf(p,yr)][1]?'. '+PE[figOf(p,yr)][1]:''):'')}
 const pts=new Map;let moved=0,pinch=0;
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);if(pts.size===1)moved=0;pinch=0};
 cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p){if(e.pointerType==='mouse'){const h=landAt(e.offsetX,e.offsetY);if(h!==hov){hov=h;draw()}}return}
@@ -188,8 +190,8 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||tab!=='now')re
 function size(){const r=$('map').getBoundingClientRect(),first=!W,cx=V.x+W/V.s/2,cy=V.y+H/V.s/2;if(!r.width||!r.height)return;W=r.width;H=r.height;dpr=Math.min(2.5,devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(first){const e=cur();fit(e?e.fit:HOME)}else{V.x=cx-W/V.s/2;V.y=cy-H/V.s/2;clamp();paint()}}
 if(SITE)$('home').hidden=false;$('dark').ariaChecked=String(isDark());
 // a new version of the page reloads it: the game goes on where it was
-const hot=self.claude?.hot,start=d=>{if(d&&d.order&&d.phase&&d.phase!=='start'&&d.order.length===N){({step,phase,ans,picks,order}=d);if(phase!=='end')yr=phase==='done'?EV[step].y1:EV[step].y0;else yr=1370}calc();colours();side();bar();new ResizeObserver(size).observe($('map'));D.fonts?.ready.then(draw)};
+const hot=self.claude?.hot,start=d=>{if(d&&d.order&&d.phase&&d.phase!=='start'&&d.order.length===N){({step,phase,ans,picks,order}=d);if(phase!=='end')yr=phase==='done'?doneY(EV[step]):askY(EV[step]);else yr=GAME.to}calc();colours();side();bar();new ResizeObserver(size).observe($('map'));D.fonts?.ready.then(draw)};
 hot?.snapshot?.(()=>({step,phase,ans,picks,order}));hot?.ready?hot.ready(start):start(hot?.data??{});
 new MutationObserver(()=>{colours();side()}).observe(D.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{colours();side()});
-self.PIAST={get state(){return{step,phase,yr,ans,view,V,W,H}},proj,begin,answer,next,look,EVN:N};
+self.PLAY=self.PIAST={get state(){return{step,phase,yr,ans,view,V,W,H}},proj,begin,answer,next,look,EVN:N,show:y=>{setYear(y,false);fit(HOME,false);draw()}};
 }

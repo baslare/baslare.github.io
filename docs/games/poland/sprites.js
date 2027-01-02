@@ -62,6 +62,7 @@ function figure(P){
   if(P.hat==='mitre'){rect(cx-3,y-2,6,3,H);rect(cx-2,y-4,4,2,H);rect(cx-1,y-5,2,1,H);rect(cx-3,y+1,6,1,'#d3a83c');rect(cx-1,y-4,2,5,'#d3a83c');set(cx+2,y-1,Hd);set(cx+2,y,Hd)}
   if(P.hat==='fur'||P.hat==='steppe'){rect(cx-5,y+1,10,2,H);rect(cx-4,y,8,1,lt(H,.2));rect(cx+3,y+1,2,2,Hd);if(P.hat==='steppe'){rect(cx-3,y-2,6,2,P.top||'#3f5f9a');rect(cx-2,y-3,4,1,P.top||'#3f5f9a');rect(cx-1,y-5,2,2,P.top||'#3f5f9a');set(cx,y-6,'#d8402a')}else rect(cx-3,y-1,6,1,H)}
   if(P.cross){const k=P.cross;rect(cx-1,N+1,2,7,k);rect(cx-3,N+3,6,2,k)}
+  if(P.hat==='turban'){rect(cx-5,y,10,3,H);rect(cx-4,y-1,8,1,lt(H,.3));rect(cx+3,y,2,3,Hd);set(cx-2,y+1,Hd);set(cx-1,y,Hd);set(cx+1,y+2,Hd);set(cx+2,y+1,Hd);if(P.top){rect(cx-2,y-2,4,1,P.top);rect(cx-1,y-3,2,1,P.top)}}
   if(P.hat==='dragonhelm'){rect(cx-1,y-3,3,2,H);rect(cx+1,y-4,2,2,lt(H));set(cx+2,y-3,'#b02a2a');set(cx-2,y-2,Hd);set(cx-3,y-1,Hd)}
   // in hand
   const hx=P.left?aR+1:aR+1,hy=N+8,I=P.item,wd='#7a5434',st=P.dark?'#3b3a4c':'#dfe6ee';
@@ -79,11 +80,14 @@ function figure(P){
 const sheet={};function sprite(id){if(sheet[id])return sheet[id];const c=document.createElement('canvas');c.width=SW;c.height=SH;const q=c.getContext('2d');figure(PE[id][2]).forEach((r,y)=>r.forEach((v,x)=>{if(v){q.fillStyle=v;q.fillRect(x,y,1,1)}}));return sheet[id]=c}
 
 // Small coats of arms, 13 by 15. A description gives the field (f), the figure on it (c) and the figure's colour (k).
-// A field is one colour, or ['bars',a,b], ['pale',left,right], ['dots',a,b], ['cross',a,b]. {round:colour} is the plain round shield of a people without arms.
+// A field is one colour, or ['bars',a,b], ['pale',left,right], ['dots',a,b], ['cross',a,b]. {round:colour} is the plain round shield of a people without arms. {flag:colour} is a banner on a pole, with an optional mark.
 const CW=13,CH=15,TINT={r:'#c5303c',w:'#f6f2e9',y:'#ecbc3e',k:'#1c1628',b:'#2c5ea3',g:'#3f8a56'};
 const HEATER=['ooooooooooooo','o###########o','o###########o','o###########o','o###########o','o###########o','o###########o','o###########o','o###########o','o###########o','.o#########o.','.o#########o.','..o#######o..','...oo###oo...','.....ooo.....'];
 const TARGE=['.............','....ooooo....','..oo#####oo..','.o#########o.','.o#########o.','o###########o','o###########o','o###########o','o###########o','o###########o','.o#########o.','.o#########o.','..oo#####oo..','....ooooo....','.............'];
+const FLAG=['.oo..........','.oooooooooooo','.oo#########o','.oo#########o','.oo#########o','.oo#########o','.oo#########o','.oo#########o','.oo#########o','.oooooooooooo','.oo..........','.oo..........','.oo..........','.oo..........','.oo..........'];
 const CHARGE={
+eagle2:['##.....##','.##...##.','#.##.##.#','##.###.##','#########','.#######.','..#####..','.#.###.#.','..#.#.#..'],
+cross4:['....#....','.##.#.##.','.#..#..#.','.##.#.##.','#########','.##.#.##.','.#..#..#.','.##.#.##.','....#....'],
 eagle:['....##...','#..##...#','##..#..##','###.#.###','#########','.#######.','..#####..','.#..#..#.','...###...'],
 lion:['..##...#.','.###..#..','####...#.','..###..#.','#####.#..','..####...','.#####...','..#..##..','.##...##.'],
 griffin:['.##...#..','###..##..','.##.###..','.######.#','#####..#.','..####.#.','.#####...','..#..##..','.##...##.'],
@@ -95,8 +99,12 @@ tamga:['.........','.#.....#.','.#.....#.','.#.....#.','.#######.','....#....','
 sword:['....#....','...###...','....#....','.........','...###...','....#....','....#....','....#....','....#....'],
 lions:['..#####.#','.##.#.#..','.........','..#####.#','.##.#.#..','.........','..#####.#','.##.#.#..','.........'],
 crowns:['#.#...#.#','###...###','.........','.........','...#.#...','...###...','.........','.........','.........']};
-const tint=(f,x,y)=>typeof f==='string'?TINT[f]||f:f[0]==='bars'?TINT[f[1+(y+1)%2]]:f[0]==='pale'?tint(f[x<=6?1:2],x,y):f[0]==='dots'?TINT[f[y%3===2&&(x+(y-2)/3)%2===0?2:1]]:TINT[f[x===6||y===5?2:1]];
+const tint=(f,x,y)=>typeof f==='string'?TINT[f]||f:f[0]==='bars'?TINT[f[1+(y+1)%2]]:f[0]==='pale'?tint(f[x<=6?1:2],x,y):f[0]==='fess'?TINT[f[y>=5&&y<=9?2:1]]:f[0]==='dots'?TINT[f[y%3===2&&(x+(y-2)/3)%2===0?2:1]]:TINT[f[x===6||y===5?2:1]];
 const arms={};function shield(a){const key=JSON.stringify(a);if(arms[key])return arms[key];const c=document.createElement('canvas');c.width=CW;c.height=CH;const q=c.getContext('2d'),dot=(x,y,v)=>{q.fillStyle=v;q.fillRect(x,y,1,1)};
+ if(a.flag){FLAG.forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='o')dot(x,y,x<3&&(y<1||y>9)?'#5a4632':'#1c1628');else if(v==='#')dot(x,y,y>6?dk(a.flag,.12):a.flag)}));const k=TINT[a.k]||a.k;
+  if(a.mark==='star')for(const[x,y]of[[7,3],[7,4],[7,5],[7,6],[7,7],[5,4],[9,4],[5,6],[9,6],[6,5],[8,5]])dot(x,y,k);
+  if(a.mark==='three')for(const[x,y]of[[5,3],[8,3],[6,6]]){dot(x,y,k);dot(x+1,y,k);dot(x,y+1,k);dot(x+1,y+1,k)}
+  return arms[key]=c}
  (a.round?TARGE:HEATER).forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='o')dot(x,y,'#1c1628');else if(v==='#')dot(x,y,a.round?Math.hypot(x-6,y-7)>4.6?dk(a.round,.3):a.round:tint(a.f,x,y))}));
  if(a.round&&!a.c){for(const[x,y]of[[6,6],[5,7],[7,7],[6,8]])dot(x,y,'#e9e4d6');dot(6,7,'#6d6a78')}
  const put=(n,k,x0,x1)=>(n.endsWith('R')?CHARGE[n.slice(0,-1)].map(r=>[...r].reverse().join('')):CHARGE[n]).forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='#'&&x>=x0&&x<=x1)dot(x+2,y+(a.y??3),TINT[k]||k)}));
